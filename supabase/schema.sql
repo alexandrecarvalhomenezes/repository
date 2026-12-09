@@ -513,3 +513,301 @@ language sql stable security definer set search_path = public as $$
   select starts_at, ends_at, mechanic_id from appointments
   where shop_id = p_shop and status in ('pedido', 'confirmado') and starts_at < p_to and ends_at > p_from
 $$;
+
+-- ============================================================
+-- Orçamentos, ordem de serviço, lembretes, planos e motos
+-- ============================================================
+
+-- Plans: gratis, pro (orçamento, OS, retornos, CRM, resultados, sinal) and plus (+ vários mecânicos e login do mecânico).
+alter table shops add column plan text not null default 'gratis' check (plan in ('gratis', 'pro', 'plus'));
+alter table shops add column founder boolean not null default false;          -- "Parceiro fundador"
+alter table shops add column confirm_day_before boolean not null default true;
+alter table shops add column auto_return_reminders boolean not null default true;
+alter table shops add column deposit_enabled boolean not null default false;
+alter table shops add column deposit_value numeric(10,2) not null default 0 check (deposit_value >= 0);
+alter table shops add column pix_key text;
+
+create or replace function shop_plan(p_shop uuid) returns text language sql stable security definer set search_path = public as $$
+  select plan from shops where id = p_shop
+$$;
+
+-- WhatsApp notifications
+alter table profiles add column whatsapp text;
+alter table profiles add column whatsapp_opt_in boolean not null default false;
+
+-- Motorcycles and vehicle use (changes reminder intervals)
+alter table vehicles add column kind text not null default 'carro' check (kind in ('carro', 'moto'));
+alter table vehicles add column usage text not null default 'particular' check (usage in ('particular', 'app', 'frota'));
+
+-- Services declared by the owner (before using the app): no shop, no km, no seal
+alter table services alter column shop_id drop not null;
+alter table services add column declared boolean not null default false;
+alter table services add column declared_shop_name text;
+alter table services add column declared_receipt_path text;
+alter table services drop constraint services_status_check;
+alter table services add constraint services_status_check check (status in ('aguardando', 'confirmado', 'contestado', 'declarado'));
+alter table services drop constraint km_required_outside_detailing;
+alter table services add constraint km_required_outside_detailing check (odometer_km is not null or category = 'estetica' or declared);
+alter table services add constraint declared_shape check (
+  (declared and shop_id is null and odometer_km is null and status = 'declarado' and declared_shop_name is not null)
+  or (not declared and shop_id is not null and status <> 'declarado'));
+
+create policy "owner declares past service" on services for insert
+  with check (declared and plate in (select plate from vehicles where owner_id = auth.uid()));
+
+create or replace view shop_vehicle_history with (security_invoker = true) as
+select s.id, s.plate, s.category, s.service_date, s.odometer_km, s.problem, s.work_done, s.status, s.invoice_status,
+       case when s.shop_id = my_shop_id() then s.shop_id end as shop_id,
+       case when s.shop_id = my_shop_id() then s.labor_value end as labor_value,
+       case when s.shop_id = my_shop_id() then s.parts_value end as parts_value,
+       s.declared
+from services s
+where shop_has_access(s.plate);
+
+-- Selling the car: the history follows the plate; personal data stays with the seller
+create table vehicle_transfers (
+  id uuid primary key default gen_random_uuid(),
+  plate text not null references vehicles on delete cascade,
+  from_owner uuid not null references profiles,
+  to_contact text not null,                 -- buyer's WhatsApp or e-mail
+  to_owner uuid references profiles,        -- set when the buyer accepts
+  status text not null default 'pendente' check (status in ('pendente', 'aceita', 'cancelada')),
+  created_at timestamptz not null default now()
+);
+create unique index one_open_transfer on vehicle_transfers (plate) where status = 'pendente';
+
+-- Public sale report link (no personal data)
+create table share_links (
+  token text primary key,
+  plate text not null references vehicles on delete cascade,
+  owner_id uuid not null references profiles on delete cascade,
+  show_values boolean not null default false,
+  created_at timestamptz not null default now(),
+  revoked_at timestamptz
+);
+
+-- Owner consent for reminders and offers, per shop (LGPD)
+create table shop_consents (
+  owner_id uuid not null references profiles on delete cascade,
+  shop_id uuid not null references shops on delete cascade,
+  reminders boolean not null default false,
+  offers boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (owner_id, shop_id)
+);
+
+-- Quotes: requests to up to 3 shops, item-by-item approval
+create table quote_requests (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references profiles on delete cascade,
+  plate text not null references vehicles on delete cascade,
+  category text not null,
+  description text not null,
+  created_at timestamptz not null default now()
+);
+create table quote_request_shops (
+  request_id uuid not null references quote_requests on delete cascade,
+  shop_id uuid not null references shops on delete cascade,
+  primary key (request_id, shop_id)
+);
+create or replace function quote_request_max_three() returns trigger language plpgsql as $$
+begin
+  if (select count(*) from quote_request_shops where request_id = new.request_id) >= 3 then
+    raise exception 'A quote request goes to at most 3 shops';
+  end if;
+  return new;
+end $$;
+create trigger quote_request_limit before insert on quote_request_shops for each row execute function quote_request_max_three();
+
+create table quotes (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references shops on delete cascade,
+  owner_id uuid references profiles on delete set null,
+  contact_id uuid references crm_contacts on delete set null,
+  plate text references vehicles on delete set null,
+  request_id uuid references quote_requests on delete set null,
+  appointment_id uuid references appointments on delete set null,
+  title text not null,
+  note text,
+  lead_time text,
+  valid_until date not null,
+  status text not null default 'enviado' check (status in ('enviado', 'respondido', 'expirado')),
+  created_at timestamptz not null default now(),
+  answered_at timestamptz
+);
+create table quote_items (
+  id uuid primary key default gen_random_uuid(),
+  quote_id uuid not null references quotes on delete cascade,
+  description text not null,
+  kind text not null check (kind in ('peca', 'mao', 'svc')),
+  value numeric(10,2) not null check (value >= 0),
+  need text not null default 'nec' check (need in ('nec', 'rec')),   -- necessário / recomendado
+  part_id uuid references parts_catalog,
+  photo_path text,                          -- photo of the worn part
+  approved boolean                          -- null until the owner answers
+);
+
+-- Work order (OS) on the appointment: check-in and status the owner follows
+create type os_status as enum ('recebido', 'diagnostico', 'orcamento', 'peca', 'execucao', 'pronto', 'entregue');
+alter table appointments add column os_status os_status;
+alter table appointments add column presence_confirmed_at timestamptz;
+alter table appointments add column deposit_status text check (deposit_status in ('pendente', 'pago', 'devolvido'));
+alter table appointments add column deposit_value numeric(10,2);
+alter table appointments add column channel text not null default 'app' check (channel in ('app', 'balcao', 'telefone'));
+alter table appointments add column service_value numeric(10,2);   -- for the shop's results panel
+
+create table appointment_events (
+  id bigint generated always as identity primary key,
+  appointment_id uuid not null references appointments on delete cascade,
+  os_status os_status not null,
+  by_user uuid references profiles,
+  at timestamptz not null default now()
+);
+create table checkins (
+  appointment_id uuid primary key references appointments on delete cascade,
+  damages text[] not null default '{}',
+  fuel text,
+  objects text,
+  notes text,
+  photo_paths text[] not null check (cardinality(photo_paths) >= 4),
+  owner_confirmed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+-- Mechanic login (Plus): sees own agenda, updates status, never sees values
+alter table mechanics add column account_id uuid unique references profiles on delete set null;
+create or replace function my_mechanic_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from mechanics where account_id = auth.uid()
+$$;
+
+-- Retention: reminders sent and promotions (only to consenting owners)
+create table return_reminders (
+  id bigint generated always as identity primary key,
+  shop_id uuid not null references shops on delete cascade,
+  plate text not null references vehicles on delete cascade,
+  kind text not null default 'oleo',
+  sent_at timestamptz not null default now()
+);
+create table promotions (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references shops on delete cascade,
+  tag text,
+  body text not null check (length(body) between 1 and 500),
+  recipients int not null default 0,
+  created_at timestamptz not null default now()
+);
+create or replace function promotion_weekly_limit() returns trigger language plpgsql as $$
+begin
+  if exists (select 1 from promotions where shop_id = new.shop_id and created_at > now() - interval '7 days') then
+    raise exception 'One promotion per week';
+  end if;
+  return new;
+end $$;
+create trigger promotion_limit before insert on promotions for each row execute function promotion_weekly_limit();
+
+alter table vehicle_transfers enable row level security;
+alter table share_links enable row level security;
+alter table shop_consents enable row level security;
+alter table quote_requests enable row level security;
+alter table quote_request_shops enable row level security;
+alter table quotes enable row level security;
+alter table quote_items enable row level security;
+alter table appointment_events enable row level security;
+alter table checkins enable row level security;
+alter table return_reminders enable row level security;
+alter table promotions enable row level security;
+
+create policy "seller manages transfer" on vehicle_transfers for all using (from_owner = auth.uid()) with check (from_owner = auth.uid());
+create policy "owner manages share links" on share_links for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create policy "owner manages consent" on shop_consents for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create policy "shop reads consent" on shop_consents for select using (shop_id = my_shop_id());
+
+create policy "owner manages requests" on quote_requests for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create policy "shop sees requests sent to it" on quote_requests for select
+  using (id in (select request_id from quote_request_shops where shop_id = my_shop_id()));
+create policy "owner picks shops" on quote_request_shops for insert
+  with check (request_id in (select id from quote_requests where owner_id = auth.uid()));
+create policy "request shops visible" on quote_request_shops for select
+  using (shop_id = my_shop_id() or request_id in (select id from quote_requests where owner_id = auth.uid()));
+
+-- quotes are a Pro feature
+create policy "shop sends quotes" on quotes for insert with check (shop_id = my_shop_id() and shop_plan(shop_id) in ('pro', 'plus'));
+create policy "shop reads own quotes" on quotes for select using (shop_id = my_shop_id());
+create policy "owner reads own quotes" on quotes for select using (owner_id = auth.uid());
+create policy "owner answers quote" on quotes for update using (owner_id = auth.uid());
+create policy "items follow quote" on quote_items for select using (quote_id in (select id from quotes));
+create policy "shop writes items" on quote_items for insert
+  with check (quote_id in (select id from quotes where shop_id = my_shop_id() and status = 'enviado'));
+create policy "owner approves items" on quote_items for update
+  using (quote_id in (select id from quotes where owner_id = auth.uid() and status = 'enviado'));
+
+create or replace function quote_item_owner_guard() returns trigger language plpgsql as $$
+begin
+  if exists (select 1 from quotes where id = new.quote_id and owner_id = auth.uid())
+     and (new.value <> old.value or new.description <> old.description or new.kind <> old.kind or new.need <> old.need) then
+    raise exception 'Owners only approve or refuse items';
+  end if;
+  return new;
+end $$;
+create trigger quote_item_guard before update on quote_items for each row execute function quote_item_owner_guard();
+
+create policy "events follow appointment" on appointment_events for select using (appointment_id in (select id from appointments));
+create policy "shop or mechanic logs status" on appointment_events for insert
+  with check (appointment_id in (select id from appointments where shop_id = my_shop_id() or mechanic_id in (select my_mechanic_ids())));
+create policy "checkin follows appointment" on checkins for select using (appointment_id in (select id from appointments));
+create policy "shop or mechanic checks in" on checkins for insert
+  with check (appointment_id in (select id from appointments where shop_id = my_shop_id() or mechanic_id in (select my_mechanic_ids())));
+create policy "owner confirms checkin" on checkins for update
+  using (appointment_id in (select id from appointments where owner_id = auth.uid()));
+
+create policy "mechanic sees own agenda" on appointments for select using (mechanic_id in (select my_mechanic_ids()));
+create policy "mechanic updates status" on appointments for update using (mechanic_id in (select my_mechanic_ids()));
+-- mechanics change only the work-order status; owners only cancel or confirm presence
+create or replace function appointment_role_guard() returns trigger language plpgsql as $$
+begin
+  if new.shop_id = my_shop_id() or is_staff() then return new; end if;
+  if old.mechanic_id in (select my_mechanic_ids()) then
+    if (new.status, new.starts_at, new.ends_at, new.mechanic_id, new.deposit_status, new.service_value)
+       is distinct from (old.status, old.starts_at, old.ends_at, old.mechanic_id, old.deposit_status, old.service_value) then
+      raise exception 'Mechanics only update the work-order status';
+    end if;
+  end if;
+  return new;
+end $$;
+create trigger appointment_role_guard before update on appointments for each row execute function appointment_role_guard();
+-- the owner may also confirm presence and pay the deposit: allow those columns in the owner guard
+create or replace function owner_appointment_guard() returns trigger language plpgsql as $$
+begin
+  if new.shop_id = my_shop_id() or is_staff() or old.mechanic_id in (select my_mechanic_ids()) then return new; end if;
+  if tg_op = 'INSERT' then
+    if new.status <> 'pedido' or new.mechanic_id is not null or new.os_status is not null then
+      raise exception 'Owner bookings start as pedido without a mechanic';
+    end if;
+  elsif new.starts_at <> old.starts_at or new.mechanic_id is distinct from old.mechanic_id
+     or new.os_status is distinct from old.os_status or new.service_value is distinct from old.service_value
+     or (new.status <> old.status and new.status <> 'cancelado') then
+    raise exception 'Owners can only cancel, confirm presence or pay the deposit';
+  end if;
+  return new;
+end $$;
+
+create policy "shop logs reminders" on return_reminders for all using (shop_id = my_shop_id() and shop_plan(shop_id) in ('pro', 'plus'))
+  with check (shop_id = my_shop_id() and shop_plan(shop_id) in ('pro', 'plus'));
+create policy "shop sends promotions" on promotions for all using (shop_id = my_shop_id() and shop_plan(shop_id) in ('pro', 'plus'))
+  with check (shop_id = my_shop_id() and shop_plan(shop_id) in ('pro', 'plus'));
+
+-- More than one mechanic is a Plus feature
+create or replace function mechanics_plan_limit() returns trigger language plpgsql as $$
+begin
+  if shop_plan(new.shop_id) <> 'plus' and (select count(*) from mechanics where shop_id = new.shop_id and active) >= 1 then
+    raise exception 'Several mechanics need the Plus plan';
+  end if;
+  return new;
+end $$;
+create trigger mechanics_limit before insert on mechanics for each row execute function mechanics_plan_limit();
+
+-- What the mechanic's app reads: the agenda without any value
+create or replace view mechanic_agenda with (security_invoker = true) as
+select a.id, a.shop_id, a.plate, a.mechanic_id, a.service, a.starts_at, a.ends_at, a.status, a.os_status, a.note
+from appointments a
+where a.mechanic_id in (select my_mechanic_ids());

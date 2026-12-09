@@ -63,8 +63,44 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
    - **Agendamento pelo dono:** escolhe o carro, o serviço, o dia e um horário livre. Os horários ocupados aparecem cinza, sem dizer de quem são. O pedido chega como "Aguardando confirmação"; a empresa confirma, troca o horário ou recusa, e o dono recebe o aviso. O dono só pode cancelar o próprio pedido.
    - **Agenda da empresa:** visão por ano (quantidade de agendamentos por mês), por mês (calendário com número por dia; laranja quando há pedido aguardando) e por dia (horários das 8h às 17h em colunas por mecânico). A empresa cadastra os mecânicos, atribui cada serviço a um deles e pode lançar agendamentos de clientes que chegaram por telefone ou no balcão. O banco impede o mesmo mecânico em dois serviços no mesmo horário.
    - **CRM simples:** quem manda mensagem ou agenda vira automaticamente um contato da empresa, com etapa (Novo lead, Em conversa, Agendado, Cliente) que avança sozinha, etiquetas livres (por exemplo, VIP, Frota, Troca de óleo), notas, veículos, agendamentos e serviços. Filtros por etapa, etiqueta, nome e placa. Etiquetas e notas são privadas da empresa; o dono nunca vê.
-   - **LGPD:** o lead só existe porque o dono iniciou o contato. A empresa não exporta a lista nem envia mensagens em massa pelo app; mensagens de retorno (por exemplo, "sua revisão está chegando") ficam para uma fase com opt-in do dono.
-   - **Modelo de negócio:** agenda com vários mecânicos e o CRM são bons candidatos a plano pago da empresa; o chat e o agendamento ficam grátis para o dono.
+   - **LGPD:** o lead só existe porque o dono iniciou o contato. A empresa não exporta a lista nem envia mensagens em massa pelo app. Lembretes de retorno e promoções só vão para quem deu opt-in àquela empresa (regra 15).
+
+13. **Dono do carro: o que vem a mais**
+   - **Serviços antigos declarados:** o dono lança o que fez antes de usar o app (oficina, data, o que foi feito, foto do recibo opcional). Aparecem com o selo "Declarado pelo dono", sem km e sem selo de verificação, e nunca contam para a quilometragem.
+   - **Orçamento item por item:** a oficina manda o orçamento com cada peça e mão de obra, marcadas como necessárias ou recomendadas, com foto da peça gasta. O dono aprova ou recusa cada item; o total se ajusta. Um orçamento aprovado vira serviço com um toque.
+   - **Pedir orçamento a até 3 oficinas:** o dono descreve o problema, escolhe até 3 oficinas e compara as respostas lado a lado (total, prazo, nota).
+   - **Lembretes:** troca de óleo e revisão (estimadas pelo km médio e pelo uso do carro: particular, aplicativo ou frota), pneus, garantia de 90 dias do último serviço (CDC), licenciamento, IPVA pelo final da placa e recall. Cada lembrete tem "Agendar" ou "Achar oficina".
+   - **WhatsApp:** com opt-in, os avisos (orçamento, carro pronto, confirmação de presença) também chegam por WhatsApp.
+   - **Status do carro na oficina:** recebido, em diagnóstico, aguardando aprovação, aguardando peça, em execução, pronto, entregue. O dono acompanha em tempo real e confirma o checklist de entrada (avarias, combustível, objetos, fotos).
+   - **Garantia de 90 dias:** cada serviço mostra até quando vale a garantia legal e abre a conversa com a oficina.
+   - **Relatório para venda e transferência:** link ou QR com o histórico e o selo de km, sem dados pessoais e, por padrão, sem valores. Na venda, o dono transfere o carro para o comprador; o histórico segue a placa.
+   - **Motos e motoristas de aplicativo:** motos têm cadastro e ícone próprios; o uso "aplicativo" encurta os intervalos dos lembretes.
+
+14. **Empresa: o que vem a mais**
+   - **Convite pelo WhatsApp:** ao lançar uma placa sem dono no app, a oficina manda um convite pronto pelo WhatsApp; o dono entra e já encontra o serviço. Adesivo de troca de óleo com QR code para colar no carro.
+   - **Orçamento digital** (regra 13) e **ordem de serviço** com checklist de entrada (fotos de 4 lados, avarias, combustível, objetos) e status que o dono acompanha.
+   - **Kits prontos** (óleo + filtros, pastilhas, alinhamento e balanceamento, higienização…) e "Repetir último serviço" para lançar em segundos.
+   - **Lembretes de retorno:** lista de clientes com óleo ou revisão vencendo; envio um a um ou automático, só para quem deu opt-in.
+   - **Promoções por etiqueta do CRM:** no máximo uma por semana, só para quem aceitou ofertas daquela empresa.
+   - **Menos faltas:** confirmação automática no dia anterior e sinal opcional por Pix (valor definido pela empresa, abatido no serviço).
+   - **Painel de resultados:** faturamento, ticket médio, serviços, nota, clientes que voltaram, funil (contatos, agendaram, atendidos) e de onde vieram os clientes (app, balcão, telefone).
+   - **Modo apresentação:** demonstração com dados de exemplo para mostrar o app porta a porta.
+
+15. **Planos da empresa (preços a definir):**
+   - **Grátis:** perfil, ranking, chat, agenda com um mecânico, lançar serviços, convite e adesivo.
+   - **Pro:** orçamento digital, ordem de serviço com checklist, lembretes de retorno, promoções, painel de resultados, confirmação e sinal por Pix, CRM completo.
+   - **Plus:** tudo do Pro, mais vários mecânicos, agenda por mecânico e login do mecânico (ele vê a própria agenda e muda o status, nunca vê valores).
+   - **Parceiro fundador:** as primeiras empresas da cidade ganham condição especial e o selo.
+   - Sem comissão por serviço. O dono do carro nunca paga.
+
+16. **Respostas às objeções da empresa (venda porta a porta):**
+   - "Vou ficar exposto": a oficina honesta ganha destaque. Ninguém vê os valores de outra oficina, e a empresa responde publicamente às avaliações.
+   - "Nota fiscal me complica": a nota é um selo opcional que vende mais, não uma punição. Quem anexa sobe no ranking; quem não anexa não perde nada.
+   - "Não tenho tempo": kits, repetir último serviço e (fase 2) ditado por áudio. Lançar um serviço leva menos de um minuto.
+   - "Meu cliente não usa app": o convite vai pelo WhatsApp e o histórico já está lá quando ele entra.
+   - "Quanto custa": começa grátis, sem comissão.
+
+A parte da equipe interna (moderação, alertas de fraude, leitura de notas) será revista depois do retorno da equipe.
 
 ## De onde vêm os dados
 
@@ -79,7 +115,7 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
 
 ## Banco de dados
 
-Supabase (plano gratuito para o teste). Esquema em [`supabase/schema.sql`](../supabase/schema.sql), com Row Level Security garantindo as regras 3, 5 e 12 no próprio banco (o CRM é visível só para a empresa; o dono só pede e cancela horários).
+Supabase (plano gratuito para o teste). Esquema em [`supabase/schema.sql`](../supabase/schema.sql), com Row Level Security garantindo as regras 3, 5, 12, 13, 14 e 15 no próprio banco: o CRM é visível só para a empresa; o dono só pede e cancela horários, confirma presença e aprova itens do orçamento sem mudar valores; um pedido de orçamento vai a no máximo 3 oficinas; orçamento, retornos e promoções exigem o plano Pro; mais de um mecânico exige o Plus; o mecânico só muda o status da OS e lê a agenda por uma visão sem valores.
 
 Limites do plano gratuito (confirmar no site do Supabase): banco de 500 MB e 1 GB de armazenamento de arquivos. Fotos, vídeos e notas fiscais vão para o Storage, então os vídeos das oficinas devem ser comprimidos ou hospedados à parte quando o número de oficinas crescer.
 
