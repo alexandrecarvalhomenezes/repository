@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O Meu Mecânico — Protótipo v2</title>
-<meta name="claude:search" content="Protótipo navegável de um aplicativo de histórico de manutenção de carros, com área do proprietário e área da oficina. O dono cadastra veículos pela placa e guarda o histórico de mecânica e estética automotiva, aceita vínculos de oficinas, confirma serviços e avalia; a oficina registra manutenções com peças, mão de obra e nota fiscal. Cada serviço registra a quilometragem, que nunca pode diminuir. Visual de app de celular com placas no padrão Mercosul, parecido com um app de delivery para encontrar oficinas bem avaliadas.">
+<meta name="claude:search" content="Protótipo navegável de um aplicativo de histórico de manutenção de carros, com área do proprietário e área da oficina. O dono cadastra veículos pela placa e guarda o histórico de mecânica e estética automotiva, aceita vínculos de oficinas, confirma serviços e avalia; a oficina registra manutenções com peças, mão de obra e nota fiscal. Só empresas registram a quilometragem, com foto do painel, e ela nunca pode diminuir. Visual de app de celular com placas no padrão Mercosul, parecido com um app de delivery para encontrar oficinas bem avaliadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -176,6 +176,10 @@ input.plin{font:700 26px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-s
 .kmr b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .kmr .small{grid-column:2/4}
 .kmw{display:none}.kmw.on{display:block}
+.ck{list-style:none;padding:0;margin:10px 0 0;font-size:14px;display:grid;gap:4px}
+.ck li.ok{color:var(--ink)}.ck li.soon{color:var(--mut)}
+.odo{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 12px}
+.odo .nf{aspect-ratio:16/10;border-radius:12px}.odo .nf svg,.odo .nf img{height:100%;object-fit:cover}
 .ec{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
 .egrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .egrid button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;text-align:left;font-size:14px;font-weight:600;line-height:1.25;min-height:56px}
@@ -353,24 +357,24 @@ const REVIEWS={
  s4:[{who:'Patrícia L.',car:'VW Gol',d:'2026-09-18',now:4,post:4,txt:'Trocaram o para-brisa rápido.',reply:''}]
 };
 
-function seed(){return{v:3,role:'owner',logged:{owner:false,shop:false},nav:{owner:['login'],shop:['login'],team:['queue']},
+function seed(){return{v:4,role:'owner',logged:{owner:false,shop:false},nav:{owner:['login'],shop:['login'],team:['queue']},
  me:{name:'Rafael Lima',email:'rafael.lima@exemplo.com'},
- vehicles:[{plate:'RIO2A18',owner:'me',km:21450},{plate:'BRA2E19',owner:'me',km:48900},{plate:'QWE4F56',owner:'o2',km:61200},{plate:'KLM3D21',owner:'o3',km:39800}],
+ vehicles:[{plate:'RIO2A18',owner:'me',km:19900},{plate:'BRA2E19',owner:'me',km:48700},{plate:'QWE4F56',owner:'o2',km:61000},{plate:'KLM3D21',owner:'o3',km:39750}],
  links:[{shop:'s1',plate:'RIO2A18',st:'ativo'},{shop:'s2',plate:'RIO2A18',st:'ativo'},{shop:'s5',plate:'RIO2A18',st:'ativo'},{shop:'s3',plate:'BRA2E19',st:'ativo'},{shop:'s1',plate:'BRA2E19',st:'pendente'},{shop:'s1',plate:'QWE4F56',st:'ativo'},{shop:'s1',plate:'KLM3D21',st:'ativo'}],
  recs:[
-  {id:'r1',plate:'RIO2A18',shop:'s1',cat:'mec',date:'2026-08-14',km:18200,prob:'Revisão dos 20.000 km',done:'Troca de óleo e filtros. Inspeção de freios, suspensão e fluidos.',parts:[['oleo',4],['filtro_oleo',1],['filtro_ar',1],['filtro_cab',1]],hours:1.5,labor:180,partsVal:379,st:'confirmado',nf:'verificada',now:{a:5,s:5,p:4,t:5},post:5,postReady:true,comment:'Rápidos e organizados.',reply:'Obrigado, Rafael!'},
+  {id:'r1',plate:'RIO2A18',shop:'s1',cat:'mec',date:'2026-08-14',km:18200,prob:'Revisão dos 20.000 km',done:'Troca de óleo e filtros. Inspeção de freios, suspensão e fluidos.',parts:[['oleo',4],['filtro_oleo',1],['filtro_ar',1],['filtro_cab',1]],hours:1.5,labor:180,partsVal:379,st:'confirmado',nf:'verificada',kmPh:'sample',kmPhAt:'14/08/2026 09:12',now:{a:5,s:5,p:4,t:5},post:5,postReady:true,comment:'Rápidos e organizados.',reply:'Obrigado, Rafael!'},
   {id:'r2',plate:'RIO2A18',shop:'s2',cat:'fun',date:'2026-03-02',km:9800,prob:'Risco profundo na porta traseira direita',done:'Lixamento, repintura da porta e verniz. Polimento da lateral.',parts:[['tinta',1]],hours:6,labor:650,partsVal:350,st:'confirmado',nf:'nenhuma',now:{a:5,s:4,p:4,t:3},post:4,postReady:true,comment:'',reply:''},
-  {id:'r3',plate:'BRA2E19',shop:'s3',cat:'mec',date:'2026-12-05',km:48700,prob:'Ruído metálico ao frear',done:'Troca de pastilhas e discos dianteiros. Sangria do fluido de freio.',parts:[['pastilha',1],['disco',2]],hours:2,labor:240,partsVal:700,st:'confirmado',nf:'analise',nfImg:'',now:{a:4,s:5,p:5,t:4},post:null,postReady:true,comment:'',reply:''},
+  {id:'r3',plate:'BRA2E19',shop:'s3',cat:'mec',date:'2026-12-05',km:48700,prob:'Ruído metálico ao frear',done:'Troca de pastilhas e discos dianteiros. Sangria do fluido de freio.',parts:[['pastilha',1],['disco',2]],hours:2,labor:240,partsVal:700,kmPh:'sample',kmPhAt:'05/12/2026 14:05',st:'confirmado',nf:'analise',nfImg:'',now:{a:4,s:5,p:5,t:4},post:null,postReady:true,comment:'',reply:''},
   {id:'r4',plate:'RIO2A18',shop:'s1',cat:'pne',date:'2026-12-08',km:21400,prob:'Bolha no pneu dianteiro esquerdo',done:'Substituição dos 2 pneus dianteiros, balanceamento e alinhamento.',parts:[['pneu',2]],hours:1,labor:120,partsVal:1180,st:'aguardando',nf:'nenhuma',now:null,post:null,postReady:false,comment:'',reply:''},
   {id:'r5',plate:'QWE4F56',shop:'s1',cat:'mec',date:'2026-11-28',km:61000,prob:'Luz da injeção acesa e falha em marcha lenta',done:'Troca das 4 velas e limpeza do corpo de borboleta.',parts:[['vela',4]],hours:1.5,labor:220,partsVal:288,st:'confirmado',nf:'verificada',now:{a:5,s:5,p:5,t:5},post:5,postReady:true,comment:'',reply:''},
-  {id:'r7',plate:'RIO2A18',shop:'s5',cat:'est',date:'2026-10-10',km:19900,prob:'Pintura opaca e com marcas de lavagem',done:'Lavagem detalhada, descontaminação, polimento em duas etapas e vitrificação com 2 anos de garantia.',parts:[],svcs:['lav_det','descont','polimento','vitri'],svcVal:1450,hours:8,labor:0,partsVal:0,st:'confirmado',nf:'verificada',now:{a:5,s:5,p:5,t:4},post:5,postReady:true,comment:'Ficou com cara de carro novo.',reply:''},
+  {id:'r7',plate:'RIO2A18',shop:'s5',cat:'est',date:'2026-10-10',km:19900,prob:'Pintura opaca e com marcas de lavagem',done:'Lavagem detalhada, descontaminação, polimento em duas etapas e vitrificação com 2 anos de garantia.',parts:[],svcs:['lav_det','descont','polimento','vitri'],svcVal:1450,kmPh:'sample',kmPhAt:'10/10/2026 08:40',hours:8,labor:0,partsVal:0,st:'confirmado',nf:'verificada',now:{a:5,s:5,p:5,t:4},post:5,postReady:true,comment:'Ficou com cara de carro novo.',reply:''},
   {id:'r6',plate:'KLM3D21',shop:'s1',cat:'ele',date:'2026-12-02',km:39750,prob:'Bateria descarregando de um dia para o outro',done:'Troca da bateria e teste do alternador (ok).',parts:[['bateria',1]],hours:.5,labor:60,partsVal:520,st:'confirmado',nf:'nenhuma',now:{a:5,s:4,p:5,t:5},post:null,postReady:false,comment:'',reply:''}
  ],
- shopEdit:{},decisions:[],kmlog:[{plate:'RIO2A18',date:'2026-11-02',km:20800}],ui:{}};}
+ shopEdit:{},decisions:[],kmlog:[],ui:{}};}
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||S.v!==3)S=seed();
+if(!S||S.v!==4)S=seed();
 S.ui=S.ui||{};S.kmlog=S.kmlog||[];
 const save=()=>{try{const c={...S,ui:{}};localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 
@@ -383,19 +387,27 @@ const recTotal=r=>(+r.labor||0)+(+r.partsVal||0)+(+r.svcVal||0);
 const linkOf=(shop,plate)=>S.links.find(l=>l.shop===shop&&l.plate===plate);
 /* odometer: every service and every owner update is a reading; readings can never go down */
 function kmReadings(p,view){
- const rs=S.recs.filter(r=>r.plate===p&&r.st!=='contestado'&&r.km>0).map(r=>({date:r.date,km:+r.km,src:view==='shop'&&r.shop!==MYSHOP?'Outra oficina':shopInfo(r.shop).name,kind:'oficina',ok:r.st==='confirmado',flag:r.kmFlag||'',id:r.id}));
- const os=S.kmlog.filter(k=>k.plate===p).map(k=>({date:k.date,km:+k.km,src:'Dono do carro',kind:'dono',ok:true,flag:''}));
- return [...rs,...os].sort((a,b)=>a.date.localeCompare(b.date)||a.km-b.km);
+ /* only businesses that performed a service record the odometer; the owner never does */
+ const rs=S.recs.filter(r=>r.plate===p&&r.st!=='contestado'&&r.km>0).map(r=>({date:r.date,km:+r.km,src:view==='shop'&&r.shop!==MYSHOP?'Outra empresa':shopInfo(r.shop).name,kind:'oficina',ok:r.st==='confirmado',flag:r.kmFlag||'',ph:!!r.kmPh,id:r.id}));
+ return rs.sort((a,b)=>a.date.localeCompare(b.date)||a.km-b.km);
 }
 const lastKm=(p,exceptId)=>{const v=S.vehicles.find(x=>x.plate===p);return Math.max(v?+v.km||0:0,...kmReadings(p).filter(k=>k.id!==exceptId).map(k=>k.km),0)};
 const lastRead=p=>{const k=kmReadings(p);return k[k.length-1]};
 const bumpKm=(p,km)=>{const v=S.vehicles.find(x=>x.plate===p);if(v&&+km>(+v.km||0))v.km=+km};
 function kmDrops(p){const k=kmReadings(p);const out=[];let mx=0;k.forEach(x=>{if(x.km<mx)out.push(x);mx=Math.max(mx,x.km)});return out}
+const odoSvg=(km,at)=>{const d=String(Math.round(km||0)).padStart(6,'0');return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-label="Foto do odômetro: ${num(km)} km"><defs><radialGradient id="og" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#2a2f38"/><stop offset="1" stop-color="#07080a"/></radialGradient></defs><rect width="320" height="200" fill="url(#og)"/><path d="M60 150A100 100 0 0 1 260 150" fill="none" stroke="#3a404b" stroke-width="10" stroke-linecap="round"/><path d="M60 150A100 100 0 0 1 200 64" fill="none" stroke="#ff5a1f" stroke-width="10" stroke-linecap="round" opacity=".85"/><line x1="160" y1="150" x2="206" y2="78" stroke="#ff5a1f" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="150" r="9" fill="#9aa1ad"/><rect x="92" y="160" width="136" height="30" rx="5" fill="#0d1a12" stroke="#1d3a26"/><text x="160" y="183" font-family="'Barlow Condensed','Arial Narrow',monospace" font-size="24" font-weight="700" fill="#7dff9a" text-anchor="middle" letter-spacing="3">${d} km</text>${at?`<text x="312" y="16" font-family="Figtree,sans-serif" font-size="11" fill="#fff" text-anchor="end" opacity=".8">${esc(at)}</text>`:''}</svg>`};
+const odoPic=r=>r.kmPh==='sample'?odoSvg(r.km,r.kmPhAt):`<img src="${esc(r.kmPh)}" alt="Foto do odômetro">`;
+const kmTag=r=>r.kmPh?`<span class="bd ok">${ic('check',3)}Km com foto</span>`:'<span class="bd bad">Km sem foto, não verificado</span>';
+function kmProof(r){
+ if(!r.kmPh)return `<h4 class="sec">Quilometragem</h4><p style="margin:0">${num(r.km)} km ${kmTag(r)}</p><p class="small">A empresa não enviou foto do painel. O km fica marcado como não verificado.</p>`;
+ const ck=[['ok','Foto tirada pela câmera do app (galeria bloqueada)'],['ok','Data e hora gravadas na captura: '+(r.kmPhAt||fmtD(r.date))],['ok','Local da foto dentro do endereço da empresa (simulado)'],['soon','Leitura automática do número da foto confere com o km digitado'],['soon','Verificação contra imagem gerada ou editada por IA']];
+ return `<h4 class="sec">Quilometragem</h4><p style="margin:0 0 8px">${num(r.km)} km ${kmTag(r)}</p><div class="nf" style="border-radius:14px">${odoPic(r)}</div><ul class="ck">${ck.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':'…'} ${esc(x)}${t==='soon'?' <small>(na versão final)</small>':''}</li>`).join('')}</ul>`;
+}
 function kmBlock(p,view){
- const k=kmReadings(p,view);const drops=kmDrops(p);const mx=Math.max(...k.map(x=>x.km),1);
+ const k=kmReadings(p,view);const withPh=k.filter(x=>x.ph).length;const drops=kmDrops(p);const mx=Math.max(...k.map(x=>x.km),1);
  const seal=drops.length?`<div class="lock" style="background:var(--badbg);color:var(--bad)">${ic('shield')}<span>Atenção: quilometragem menor que um registro anterior em ${drops.map(d=>fmtD(d.date)).join(', ')}.${drops[0].flag?' Justificativa da oficina: '+esc(drops[0].flag)+'.':''}</span></div>`
-  :`<div class="card" style="display:flex;gap:10px;align-items:center">${ic('shield')}<span style="font-size:14px"><b>Quilometragem consistente.</b> ${k.length} registro${k.length===1?'':'s'}, nenhum valor menor que o anterior.</span></div>`;
- return `<h3 class="sec">Histórico de quilometragem</h3>${seal}<div style="margin-top:10px">${k.slice().reverse().map(x=>`<div class="kmr"><span class="dt">${fmtD(x.date)}</span><i style="--w:${Math.round(x.km/mx*100)}%"${drops.includes(x)?' class="bad"':''}></i><b>${num(x.km)} km</b><span class="small">${esc(x.src)}${x.kind==='oficina'&&!x.ok?' · aguardando confirmação':''}</span></div>`).join('')||'<p class="small">Nenhum registro ainda.</p>'}</div>`;
+  :`<div class="card" style="display:flex;gap:10px;align-items:center">${ic('shield')}<span style="font-size:14px"><b>Quilometragem consistente.</b> ${k.length} registro${k.length===1?'':'s'}, nenhum valor menor que o anterior. ${withPh} com foto do painel.</span></div>`;
+ return `<h3 class="sec">Histórico de quilometragem</h3>${seal}<div style="margin-top:10px">${k.slice().reverse().map(x=>`<div class="kmr"><span class="dt">${fmtD(x.date)}</span><i style="--w:${Math.round(x.km/mx*100)}%"${drops.includes(x)?' class="bad"':''}></i><b>${num(x.km)} km</b><span class="small">${esc(x.src)}${x.kind==='oficina'&&!x.ok?' · aguardando confirmação':''} · ${x.ph?'<b style="color:var(--blue)">com foto</b>':'<b style="color:var(--bad)">sem foto, não verificado</b>'}</span></div>`).join('')||'<p class="small">Nenhum registro ainda.</p>'}</div><p class="small">Só empresas que fazem um serviço no carro registram a quilometragem. O dono não altera o km, e ninguém consegue registrar um valor menor sem justificativa.</p>`;
 }
 
 const plate=(p,big)=>`<span class="plate${big?' big':''}"><span class="pb"><i></i>BRASIL<i class="fl"></i></span><span class="pn">${esc(p)}</span></span>`;
@@ -409,7 +421,7 @@ function badge(r){
 }
 function recCard(r,view){
  const hide=view==='shop'&&r.shop!==MYSHOP;
- return `<button class="rc" data-go="${view==='shop'?'srec':'rec'}:${r.id}"><div class="rch"><span class="cat">${CATS[r.cat]}</span><span class="dt">${fmtD(r.date)} · ${num(r.km)} km</span></div><b>${esc(r.prob)}</b><p>${esc(r.done)}</p><div class="pp">${r.parts.slice(0,5).map(([id])=>`<span class="pi">${pic(id)}</span>`).join('')}</div>${r.svcs&&r.svcs.length?`<div>${estChips(r.svcs)}</div>`:''}<div class="rcf"><span>${hide?'Outra oficina':esc(shopInfo(r.shop).name)}</span>${hide?'':`<b>${brl(recTotal(r))}</b>`}</div>${badge(r)}${r.kmFlag?' <span class="bd bad">Km abaixo do anterior</span>':''}</button>`;
+ return `<button class="rc" data-go="${view==='shop'?'srec':'rec'}:${r.id}"><div class="rch"><span class="cat">${CATS[r.cat]}</span><span class="dt">${fmtD(r.date)} · <span style="color:${r.kmPh?'inherit':'var(--bad)'}">${num(r.km)} km${r.kmPh?' 📷':' sem foto'}</span></span></div><b>${esc(r.prob)}</b><p>${esc(r.done)}</p><div class="pp">${r.parts.slice(0,5).map(([id])=>`<span class="pi">${pic(id)}</span>`).join('')}</div>${r.svcs&&r.svcs.length?`<div>${estChips(r.svcs)}</div>`:''}<div class="rcf"><span>${hide?'Outra oficina':esc(shopInfo(r.shop).name)}</span>${hide?'':`<b>${brl(recTotal(r))}</b>`}</div>${badge(r)}${r.kmFlag?' <span class="bd bad">Km abaixo do anterior</span>':''}</button>`;
 }
 
 function shopStats(id){
@@ -471,7 +483,7 @@ OS.garage=()=>{
  const vs=mine();const nn=ownerNotifs().length;
  return{title:'Minha garagem',tab:'garage',body:`<div class="pad">${nn?`<button class="nt hot" style="width:100%;text-align:left;background:none" data-tab="notifs"><b>${nn} ${nn>1?'avisos pedem':'aviso pede'} sua ação</b><p>Vínculos de oficina, serviços para confirmar e avaliações.</p></button>`:''}
  ${vs.map(v=>{const s=specOf(v.plate);const rs=S.recs.filter(r=>r.plate===v.plate).sort((a,b)=>b.date.localeCompare(a.date));const last=rs[0];const pend=rs.filter(r=>r.st==='aguardando').length+S.links.filter(l=>l.plate===v.plate&&l.st==='pendente').length;
- return `<button class="vcard" data-go="veh:${v.plate}"><div class="vtop">${plate(v.plate)}${carSvg(s.tipo,s.cor)}</div><div class="vmeta"><b>${esc(s.marca+' '+s.modelo)}</b><span>${esc(s.versao)} · ${esc(s.ano)}</span><span>${esc(s.motor)} · ${esc(s.pot)} · ${esc(s.comb)}</span></div><div class="vfoot"><span>${num(v.km)} km${kmDrops(v.plate).length?' · <b style="color:var(--bad)">km inconsistente</b>':''}</span>${last?`<span>Último serviço ${fmtD(last.date)}</span>`:'<span>Sem serviços ainda</span>'}${pend?`<span class="bd wait" style="margin:0">${pend} pendente${pend>1?'s':''}</span>`:''}</div></button>`}).join('')||'<div class="empty">Nenhum veículo ainda. Cadastre o primeiro pela placa.</div>'}
+ return `<button class="vcard" data-go="veh:${v.plate}"><div class="vtop">${plate(v.plate)}${carSvg(s.tipo,s.cor)}</div><div class="vmeta"><b>${esc(s.marca+' '+s.modelo)}</b><span>${esc(s.versao)} · ${esc(s.ano)}</span><span>${esc(s.motor)} · ${esc(s.pot)} · ${esc(s.comb)}</span></div><div class="vfoot"><span>${v.km?num(v.km)+' km':'Km aguardando o 1º serviço'}${kmDrops(v.plate).length?' · <b style="color:var(--bad)">km inconsistente</b>':''}</span>${last?`<span>Último serviço ${fmtD(last.date)}</span>`:'<span>Sem serviços ainda</span>'}${pend?`<span class="bd wait" style="margin:0">${pend} pendente${pend>1?'s':''}</span>`:''}</div></button>`}).join('')||'<div class="empty">Nenhum veículo ainda. Cadastre o primeiro pela placa.</div>'}
  <button class="add" data-go="addveh">${ic('plus')}Adicionar veículo pela placa</button></div>`};
 };
 
@@ -491,7 +503,7 @@ function lookupBlock(ctx){
 }
 
 OS.addveh=()=>{const st=S.ui.av;const ok=st&&(st.state==='found'||((st.state==='manual'||st.state==='notfound')&&st.manual.marca&&st.manual.modelo&&st.manual.ano));
- return{title:'Novo veículo',back:1,body:`<div class="pad">${lookupBlock('av')}${st&&st.state&&st.state!=='loading'?`<label class="f" style="margin-top:12px">Quilometragem atual<input type="number" inputmode="numeric" data-b="av.km" value="${esc(st.km)}" placeholder="Ex.: 32000"></label><button class="btn" data-act="saveveh"${ok?'':' disabled'}>Salvar na minha garagem</button>`:''}
+ return{title:'Novo veículo',back:1,body:`<div class="pad">${lookupBlock('av')}${st&&st.state&&st.state!=='loading'?`<p class="small" style="margin:12px 0">A quilometragem não é informada por você: ela entra quando uma empresa fizer o primeiro serviço no carro, com foto do painel.</p><button class="btn" data-act="saveveh"${ok?'':' disabled'}>Salvar na minha garagem</button>`:''}
  <p class="small" style="margin-top:14px">A placa é a identidade única do carro. Se ela já tiver dono no app, pedimos o documento (CRLV) para transferir.</p></div>`}};
 
 OS.veh=p=>{
@@ -507,7 +519,7 @@ OS.veh=p=>{
  }else if(tab==='ficha'){
   const ls=S.links.filter(l=>l.plate===p&&l.st==='ativo');
   body=`<div class="pad"><div class="card"><dl class="dl"><dt>Placa</dt><dd>${esc(p)}</dd><dt>Marca</dt><dd>${esc(s.marca)}</dd><dt>Modelo</dt><dd>${esc(s.modelo)}</dd><dt>Versão</dt><dd>${esc(s.versao)}</dd><dt>Ano fab./modelo</dt><dd>${esc(s.ano)}</dd><dt>Motor</dt><dd>${esc(s.motor)}</dd><dt>Potência</dt><dd>${esc(s.pot)}</dd><dt>Combustível</dt><dd>${esc(s.comb)}</dd><dt>Câmbio</dt><dd>${esc(s.cambio)}</dd><dt>Cor</dt><dd>${esc(s.cor)}</dd></dl></div>
-  <label class="f" style="margin-top:14px">Atualizar quilometragem <small>último registro: ${num(lastKm(p))} km. Não é possível informar menos.</small><div style="display:flex;gap:8px"><input type="number" inputmode="numeric" id="km-${esc(p)}" min="${lastKm(p)}" placeholder="${lastKm(p)}"><button class="btn blue" style="width:auto" data-act="savekm" data-p="${esc(p)}">Salvar</button></div></label>${kmBlock(p,'owner')}
+  ${kmBlock(p,'owner')}
   <h3 class="sec">Oficinas com acesso ao histórico</h3>${ls.map(l=>`<div class="srow"><span>${esc(shopInfo(l.shop).name)}</span><button class="lnk" data-act="unlink" data-s="${l.shop}" data-p="${esc(p)}">Remover acesso</button></div>`).join('')||'<p class="small">Nenhuma oficina tem acesso.</p>'}
   <p class="small">Oficinas veem o que foi feito e as peças trocadas, mas não veem o nome de outras oficinas nem valores pagos a elas.</p></div>`;
  }else{
@@ -520,7 +532,7 @@ OS.veh=p=>{
   <details class="man"><summary>Plano de revisões</summary><p>Itens de cada revisão por quilometragem ou tempo. O app vai avisar quando a próxima estiver perto.</p></details>
   <details class="man"><summary>Garantia</summary><p>Prazos e condições da montadora. Revisões registradas aqui ajudam a comprovar a manutenção.</p></details></div>`;
  }
- return{title:carName(p),back:1,body:`<div class="hero">${plate(p,1)}<h3>${esc(s.marca+' '+s.modelo)}</h3><p>${esc(s.versao)} · ${esc(s.ano)}<br>${esc(s.motor)} · ${esc(s.pot)}<br>${v?num(v.km)+' km':''}</p>${carSvg(s.tipo,s.cor)}</div>
+ return{title:carName(p),back:1,body:`<div class="hero">${plate(p,1)}<h3>${esc(s.marca+' '+s.modelo)}</h3><p>${esc(s.versao)} · ${esc(s.ano)}<br>${esc(s.motor)} · ${esc(s.pot)}<br>${v&&v.km?num(v.km)+' km':'Km aguardando o 1º serviço'}</p>${carSvg(s.tipo,s.cor)}</div>
  <div class="seg"><button class="${tab==='hist'?'on':''}" data-act="vtab" data-t="hist">Manutenções</button><button class="${tab==='ficha'?'on':''}" data-act="vtab" data-t="ficha">Ficha técnica</button><button class="${tab==='man'?'on':''}" data-act="vtab" data-t="man">Manual</button></div>${body}`};
 };
 
@@ -529,6 +541,7 @@ function recDetail(r,view){
  return `<div class="pad"><div class="rch"><span class="cat">${CATS[r.cat]}</span><span class="dt">${fmtD(r.date)} · ${num(r.km)} km</span></div>
  <h3 style="font:800 22px/1.2 Figtree,system-ui,sans-serif;margin:8px 0 4px">${esc(r.prob)}</h3>${badge(r)}${r.kmFlag?` <span class="bd bad">Km abaixo do registro anterior</span><p class="small">Justificativa da oficina: ${esc(r.kmFlag)}</p>`:''}
  <div class="card" style="margin-top:14px"><dl class="dl"><dt>Oficina</dt><dd>${hide?'Outra oficina':esc(sh.name)}</dd><dt>Veículo</dt><dd>${esc(carName(r.plate))} · ${esc(r.plate)}</dd></dl></div>
+ ${kmProof(r)}
  <h4 class="sec">Problema identificado</h4><p style="margin:0">${esc(r.prob)}</p>
  <h4 class="sec">O que foi feito</h4><p style="margin:0">${esc(r.done)}</p>
  ${r.svcs&&r.svcs.length?`<h4 class="sec">Serviços de estética</h4><div>${estChips(r.svcs)}</div>`:''}
@@ -644,6 +657,8 @@ SS.newrec=p=>{const u=S.ui.nr||(S.ui.nr={cat:'mec',pcat:'',km:'',prob:'',done:''
  return{title:'Nova manutenção',back:1,body:`<form data-form="newrec" data-p="${esc(p)}"><div class="pad"><div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">${plate(p)}<div><b>${esc(s.marca+' '+s.modelo)}</b><div class="small">${esc(s.versao)} · ${esc(s.ano)}</div></div></div>
  <div class="row2"><label class="f">Tipo de serviço<select data-b="nr.cat" data-rr="1">${Object.entries(CATS).map(([k,n])=>`<option value="${k}"${u.cat===k?' selected':''}>${n}</option>`).join('')}</select></label><label class="f">Km do painel <small>obrigatório</small><input type="number" inputmode="numeric" min="1" data-b="nr.km" data-live="km" data-p="${esc(p)}" value="${esc(u.km)}" required></label></div>
  <p class="small" style="margin:-6px 0 10px">Último registro deste carro: <b>${num(lastKm(p))} km</b>${lastRead(p)?' em '+fmtD(lastRead(p).date):''}. A quilometragem do carro é atualizada com este serviço.</p>
+ <div class="odo"><div class="nf">${u.odo?(u.odo==='sample'?odoSvg(+u.km||lastKm(p)+850,''):`<img src="${esc(u.odo)}" alt="Foto do odômetro">`):`<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#e9eaec"/><text x="160" y="108" text-anchor="middle" font-family="Figtree,sans-serif" font-size="22" fill="#5d6470">sem foto</text></svg>`}</div><div><label class="up" style="margin:0 0 6px">📷 Fotografar o painel<input type="file" accept="image/*" capture="environment" data-act="odo"></label><button type="button" class="btn sec2" style="min-height:40px;padding:8px" data-act="odosample">Usar foto de exemplo (protótipo)</button></div></div>
+ <p class="small" style="margin:-4px 0 12px">${u.odo?'Foto anexada: o km sai como <b style="color:var(--blue)">verificado com foto</b>.':'Opcional, mas sem foto o km aparece em <b style="color:var(--bad)">vermelho, como não verificado</b>, para o dono e no histórico.'}</p>
  <div class="kmw${u.km!==''&&+u.km<lastKm(p)?' on':''}" id="kmw"><div class="lock" style="background:var(--badbg);color:var(--bad);margin-bottom:10px">${ic('shield')}<span>Km menor que o último registro. Confira o painel. Se o hodômetro foi trocado ou houve erro no registro anterior, explique abaixo: o serviço fica marcado e o dono é avisado.</span></div><label class="f">Justificativa<textarea data-b="nr.kmj" placeholder="Ex.: painel substituído em garantia, nota em anexo">${esc(u.kmj||'')}</textarea></label></div>
  <div class="mic">${ic('mic')}<span>Ditar por áudio e a IA preenche: em breve. Por enquanto, digite.</span></div>
  <label class="f">Problema identificado<textarea data-b="nr.prob" required placeholder="Ex.: ruído na suspensão dianteira ao passar em lombadas">${esc(u.prob)}</textarea></label>
@@ -673,7 +688,7 @@ SS.sprofile=()=>({title:'Perfil da empresa',tab:'sprofile',body:`<div class="pad
 /* ---------- team ---------- */
 const TS={};
 TS.queue=()=>{const q=S.recs.filter(r=>r.nf==='analise');
- return{title:'Equipe · notas fiscais',notab:1,body:`<div class="pad"><p class="small" style="margin:0 0 12px">Confira se prestador, CNPJ, data, placa e valor batem com o serviço lançado. Valor da nota diferente do lançado: recuse.</p>${q.map(r=>{const s=shopInfo(r.shop);return `<div class="nt"><b>${esc(s.name)}</b><dl class="dl"><dt>CNPJ</dt><dd>${esc(s.cnpj)}</dd><dt>Data</dt><dd>${fmtD(r.date)}</dd><dt>Placa</dt><dd>${esc(r.plate)}</dd><dt>Lançado</dt><dd>${brl(recTotal(r))}</dd></dl><div class="nf">${r.nfImg?`<img src="${esc(r.nfImg)}" alt="Nota fiscal enviada">`:NFSVG(r)}</div><div class="row2"><button class="btn sec2" data-act="nfdec" data-v="recusada" data-id="${r.id}">Recusar</button><button class="btn blue" data-act="nfdec" data-v="verificada" data-id="${r.id}">Aprovar</button></div></div>`}).join('')||'<div class="empty">Nenhuma nota na fila.</div>'}
+ return{title:'Equipe · notas fiscais',notab:1,body:`<div class="pad"><p class="small" style="margin:0 0 12px">Confira se prestador, CNPJ, data, placa e valor batem com o serviço lançado. Valor da nota diferente do lançado: recuse.</p>${q.map(r=>{const s=shopInfo(r.shop);return `<div class="nt"><b>${esc(s.name)}</b><dl class="dl"><dt>CNPJ</dt><dd>${esc(s.cnpj)}</dd><dt>Data</dt><dd>${fmtD(r.date)}</dd><dt>Placa</dt><dd>${esc(r.plate)}</dd><dt>Lançado</dt><dd>${brl(recTotal(r))}</dd></dl><div class="nf">${r.nfImg?`<img src="${esc(r.nfImg)}" alt="Nota fiscal enviada">`:NFSVG(r)}</div>${r.kmPh?`<p class="small" style="margin:4px 0 0">Foto do odômetro (${num(r.km)} km):</p><div class="nf">${odoPic(r)}</div>`:`<p class="small" style="margin:4px 0 0;color:var(--bad)">Km ${num(r.km)} sem foto do painel.</p>`}<div class="row2"><button class="btn sec2" data-act="nfdec" data-v="recusada" data-id="${r.id}">Recusar</button><button class="btn blue" data-act="nfdec" data-v="verificada" data-id="${r.id}">Aprovar</button></div></div>`}).join('')||'<div class="empty">Nenhuma nota na fila.</div>'}
  ${S.decisions.length?`<h4 class="sec">Decididas nesta sessão</h4>${S.decisions.map(d=>`<div class="srow"><span>${esc(d.t)}</span><span class="small">${d.v==='verificada'?'Aprovada':'Recusada'}</span></div>`).join('')}`:''}</div>`}};
 
 /* ---------- render ---------- */
@@ -684,7 +699,7 @@ const STEPS=[
  ['owner','Confirme a troca de pneus e avalie','Nota de atendimento, serviço, proatividade e pontualidade'],
  ['owner','Simule 2 dias e avalie o resultado','Segunda nota, depois do uso'],
  ['shop','Entre como oficina e abra a Toro','Histórico liberado, outras oficinas sem nome'],
- ['shop','Registre uma manutenção com peças','O dono recebe o aviso para confirmar'],
+ ['shop','Registre uma manutenção com foto do painel','Sem foto, o km fica em vermelho'],
  ['shop','Envie a nota fiscal de um serviço','Pendências no painel'],
  ['team','Aprove a nota fiscal','O serviço ganha o selo Verificado']
 ];
@@ -739,6 +754,7 @@ const A={
  okchk(e){S.ui.rate.ok=e.checked;render()},
  sendrate(e){const r=S.recs.find(x=>x.id===e.dataset.id);const u=S.ui.rate;r.now={a:u.a,s:u.s,p:u.p,t:u.t};r.comment=u.comment||'';r.st='confirmado';r.postReady=false;bumpKm(r.plate,r.km);S.ui.rate=null;S.nav.owner=['notifs'];toast('Serviço confirmado. Daqui a 2 dias perguntamos como o carro está.');render()},
  ctr(e){S.ui.ct.reason=e.value;render()},
+ odosample(){S.ui.nr.odo='sample';toast('Foto de exemplo anexada');render()},
  svc(e){const u=S.ui.nr;const id=e.dataset.id;if(u.svcs[id])delete u.svcs[id];else u.svcs[id]=1;render()},
  rest(e){const f=S.ui.reg;f.est=f.est||[];const id=e.dataset.id;f.est=f.est.includes(id)?f.est.filter(x=>x!==id):[...f.est,id];render()},
  contest(e){const r=S.recs.find(x=>x.id===e.dataset.id);const u=S.ui.ct||{};r.st='contestado';r.contest={reason:u.reason||'Não reconheço este serviço',paid:+u.paid||0,txt:(u.txt||'').trim()};S.ui.ct=null;S.nav.owner=['notifs'];toast('Serviço contestado. Nossa equipe vai falar com você e com a oficina.');render()},
@@ -774,6 +790,7 @@ document.addEventListener('change',async e=>{
  if(t.dataset.b&&t.tagName==='SELECT'){setPath(t.dataset.b,t.value);if(t.dataset.rr)render();return}
  if(t.dataset.act==='photos'){const f=S.ui.reg;for(const file of [...t.files].slice(0,8)){try{f.photos.push(await shrink(file,640))}catch(err){toast('Não foi possível ler uma das imagens.')}}render();return}
  if(t.dataset.act==='video'){const file=t.files[0];if(file){S.ui.reg.video=file.name+' · '+(file.size/1048576).toFixed(1).replace('.',',')+' MB';render()}return}
+ if(t.dataset.act==='odo'){const file=t.files[0];if(!file)return;try{S.ui.nr.odo=await shrink(file,640);toast('Foto do painel anexada')}catch(err){toast('Não foi possível ler a imagem.')}render();return}
  if(t.dataset.act==='nfup'){const file=t.files[0];if(!file)return;const r=S.recs.find(x=>x.id===t.dataset.id);try{r.nfImg=await shrink(file,700);r.nf='analise';toast('Nota enviada para conferência')}catch(err){toast('Não foi possível ler a imagem.')}render()}
 });
 document.addEventListener('input',e=>{
@@ -794,7 +811,7 @@ document.addEventListener('submit',e=>{
   if(!(+u.hours>=0)||!u.prob||!u.done){toast('Preencha problema, serviço e horas.');return}
   if(u.cat==='est'&&!Object.keys(u.svcs||{}).length){toast('Selecione os serviços de estética realizados.');return}
   const pv=u.pv===''||u.pv==null?partsRef():+u.pv;
-  S.recs.push({id:'r'+Date.now(),plate:p,shop:MYSHOP,cat:u.cat,date:today(),km:Math.round(+u.km),svcs:u.cat==='est'?Object.keys(u.svcs):[],svcVal:nrVals().sv,kmFlag:+u.km<lk?u.kmj.trim():'',prob:u.prob,done:u.done,parts:u.cat==='est'?[]:Object.entries(u.parts),hours:+u.hours||0,labor:nrVals().labor,partsVal:nrVals().pv,st:'aguardando',nf:'nenhuma',now:null,post:null,postReady:false,comment:'',reply:''});
+  S.recs.push({id:'r'+Date.now(),plate:p,shop:MYSHOP,cat:u.cat,date:today(),km:Math.round(+u.km),kmPh:u.odo||'',kmPhAt:u.odo?new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''):'',svcs:u.cat==='est'?Object.keys(u.svcs):[],svcVal:nrVals().sv,kmFlag:+u.km<lk?u.kmj.trim():'',prob:u.prob,done:u.done,parts:u.cat==='est'?[]:Object.entries(u.parts),hours:+u.hours||0,labor:nrVals().labor,partsVal:nrVals().pv,st:'aguardando',nf:'nenhuma',now:null,post:null,postReady:false,comment:'',reply:''});
   S.ui.nr=null;S.nav.shop=['svehicles','svehicle:'+p];toast('Enviado. O proprietário confirma pelo app.');render()}
 });
 render();

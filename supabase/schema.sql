@@ -96,6 +96,11 @@ create table services (
   service_date date not null default current_date,
   odometer_km int not null check (odometer_km > 0),   -- mandatory on every service
   odometer_note text,                -- required justification when lower than the last reading
+  odometer_photo_path text,          -- optional dashboard photo taken with the in-app camera
+  odometer_photo_taken_at timestamptz,
+  odometer_photo_lat double precision,
+  odometer_photo_lng double precision,
+  odometer_photo_sha256 text unique, -- the same photo can never be reused
   problem text not null,
   work_done text not null,
   labor_hours numeric(5,2) not null default 0,
@@ -176,14 +181,19 @@ create table notifications (
 );
 
 -- ---------- odometer ----------
--- Every service and every owner update is a reading. A reading lower than the highest
--- previous one is rejected, unless it carries a justification; then it is kept and flagged.
+-- Only a business performing a service records the odometer; owners never do.
+-- A reading lower than the highest previous one is rejected unless it carries a
+-- justification; then it is kept and flagged. A reading without a dashboard photo
+-- is kept but shown as not verified.
 create table odometer_readings (
   id uuid primary key default gen_random_uuid(),
   plate text not null references vehicles on delete cascade,
   km int not null check (km > 0),
   read_on date not null default current_date,
-  source text not null check (source in ('oficina','dono')),
+  source text not null default 'oficina' check (source = 'oficina'),
+  photo_path text,
+  photo_verified boolean not null default false,   -- staff/automated checks passed
+  photo_checks jsonb,                -- capture time, distance to shop, OCR match, AI-image score
   service_id uuid references services on delete cascade,
   note text,
   flagged boolean not null default false,
@@ -195,7 +205,7 @@ declare top int;
 begin
   select max(km) into top from odometer_readings where plate = new.plate;
   if top is not null and new.km < top then
-    if new.source = 'dono' or coalesce(trim(new.note), '') = '' then
+    if coalesce(trim(new.note), '') = '' then
       raise exception 'Quilometragem % menor que o ultimo registro (% km)', new.km, top;
     end if;
     new.flagged := true;
@@ -210,8 +220,8 @@ create trigger odometer_guard before insert on odometer_readings
 -- each service writes its reading automatically
 create or replace function service_odometer() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into odometer_readings (plate, km, read_on, source, service_id, note)
-  values (new.plate, new.odometer_km, new.service_date, 'oficina', new.id, new.odometer_note);
+  insert into odometer_readings (plate, km, read_on, source, service_id, note, photo_path)
+  values (new.plate, new.odometer_km, new.service_date, 'oficina', new.id, new.odometer_note, new.odometer_photo_path);
   return new;
 end $$;
 
@@ -288,6 +298,16 @@ create policy "shop manages its media" on shop_media for all using (shop_id = my
 create policy "owner sees own vehicles" on vehicles for select using (owner_id = auth.uid() or shop_has_access(plate) or is_staff());
 create policy "owner adds vehicles" on vehicles for insert with check (owner_id = auth.uid());
 create policy "owner edits vehicles" on vehicles for update using (owner_id = auth.uid());
+-- owners may edit vehicle details but never the odometer
+create or replace function lock_odometer() returns trigger language plpgsql as $$
+begin
+  if new.odometer_km is distinct from old.odometer_km and current_setting('role', true) <> 'postgres'
+     and pg_trigger_depth() < 2 then
+    raise exception 'A quilometragem so e atualizada por uma empresa ao lancar um servico';
+  end if;
+  return new;
+end $$;
+create trigger vehicle_odometer_locked before update on vehicles for each row execute function lock_odometer();
 
 create policy "owner sees links to own cars" on vehicle_links for select
   using (plate in (select plate from vehicles where owner_id = auth.uid()) or shop_id = my_shop_id());
@@ -330,8 +350,7 @@ create policy "shop replies" on ratings for update
 
 create policy "odometer follows vehicle" on odometer_readings for select
   using (plate in (select plate from vehicles where owner_id = auth.uid()) or shop_has_access(plate) or is_staff());
-create policy "owner logs odometer" on odometer_readings for insert
-  with check (source = 'dono' and plate in (select plate from vehicles where owner_id = auth.uid()));
+-- no insert policy: readings are only written by the service trigger
 
 create policy "own notifications" on notifications for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
