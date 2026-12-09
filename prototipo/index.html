@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O Meu Mecânico — Protótipo v2</title>
-<meta name="claude:search" content="Protótipo navegável de um aplicativo de histórico de manutenção de carros, com área do proprietário e área da oficina. O dono cadastra veículos pela placa e guarda o histórico de mecânica e estética automotiva, aceita vínculos de oficinas, confirma serviços e avalia; a oficina registra manutenções com peças, mão de obra e nota fiscal. Só empresas registram a quilometragem, com foto do painel, e ela nunca pode diminuir. Visual de app de celular com placas no padrão Mercosul, parecido com um app de delivery para encontrar oficinas bem avaliadas.">
+<meta name="claude:search" content="Protótipo navegável de um aplicativo de histórico de manutenção de carros, com área do proprietário e área da oficina. O dono cadastra veículos pela placa e guarda o histórico de mecânica e estética automotiva, aceita vínculos de oficinas, confirma serviços e avalia; a oficina registra manutenções com peças, mão de obra e nota fiscal. Tem chat entre dono e empresa, agendamento, agenda por mecânico e CRM de clientes. Só empresas registram a quilometragem, com foto do painel, e ela nunca pode diminuir. Visual de app de celular com placas no padrão Mercosul, parecido com um app de delivery para encontrar oficinas bem avaliadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -176,6 +176,52 @@ input.plin{font:700 26px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-s
 .kmr b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .kmr .small{grid-column:2/4}
 .kmw{display:none}.kmw.on{display:block}
+.agnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}
+.agnav b{font-size:17px;text-align:center}
+.agnav .ib{font-size:22px;font-weight:800}
+.yr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.yr button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px;text-align:left;display:grid;gap:2px;min-height:76px}
+.yr button span{font-size:12px;color:var(--mut)}
+.yr button i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blue) var(--w),var(--soft) var(--w));margin-top:4px}
+.yr button.cur{border-color:var(--sig)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal em{font-style:normal;font-size:12px;color:var(--mut);text-align:center;font-weight:600}
+.cal button{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700;position:relative;padding:0;display:grid;place-items:center}
+.cal button.td{border-color:var(--sig);box-shadow:inset 0 0 0 1px var(--sig)}
+.cal button.sun{color:var(--mut);background:var(--soft)}
+.cal .n{position:absolute;bottom:2px;right:2px;font-size:10px;line-height:1;color:#fff;background:var(--blue);border-radius:6px;padding:2px 4px}
+.cal .n.p{background:var(--sig)}
+.agrid{display:grid;grid-template-columns:34px repeat(var(--n),minmax(0,1fr));grid-template-rows:28px;grid-auto-rows:52px;gap:3px}
+.agrid .hh{font-size:12px;color:var(--mut);text-align:right;padding-right:2px}
+.agrid .mh{font-size:13px;font-weight:700;display:flex;gap:4px;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;grid-row:1}
+.agrid .slot{border:1px dashed var(--line);border-radius:8px;background:none;padding:0}
+.agrid .slot:hover{background:var(--soft)}
+.agrid .ap{border:0;border-radius:8px;padding:4px 6px;text-align:left;display:grid;align-content:start;gap:1px;font-size:11px;line-height:1.2;overflow:hidden;background:var(--blue2);color:var(--ink);z-index:1}
+.agrid .ap b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agrid .ap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agrid .ap.wait{background:var(--waitbg);color:var(--wait)}
+.agrid .ap.ok2{background:var(--soft);color:var(--mut)}
+.md{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;margin-right:4px}
+.hrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.hrs button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;font-weight:700}
+.hrs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hrs button:disabled{opacity:.35;text-decoration:line-through}
+.cv{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0}
+.cv b{display:block;font-size:16px}
+.cv .small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avs{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:15px}
+.un{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--sig);color:#fff;font-style:normal;font-weight:800;font-size:12px;margin-left:6px}
+.stg{font-style:normal;font-size:11px;font-weight:700;background:var(--soft);border-radius:6px;padding:2px 6px;color:var(--mut);vertical-align:middle}
+.msgs{display:flex;flex-direction:column;gap:6px;padding:14px 16px}
+.bb{max-width:82%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.bb.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.bb.ot{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.bb small{display:block;opacity:.75;font-size:11px;margin-top:2px;text-align:right}
+.cin{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px 10px}
+.cin form{display:flex;gap:8px}
+.cin form input,#mech-new{min-width:0;flex:1}
+.qr{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+.qr button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 10px;font-size:13px;font-weight:600;min-height:34px}
 .ck{list-style:none;padding:0;margin:10px 0 0;font-size:14px;display:grid;gap:4px}
 .ck li.ok{color:var(--ink)}.ck li.soon{color:var(--mut)}
 .odo{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 12px}
@@ -270,6 +316,8 @@ const I={
  grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
  pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
  shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'
 };
@@ -357,7 +405,61 @@ const REVIEWS={
  s4:[{who:'Patrícia L.',car:'VW Gol',d:'2026-09-18',now:4,post:4,txt:'Trocaram o para-brisa rápido.',reply:''}]
 };
 
-function seed(){return{v:4,role:'owner',logged:{owner:false,shop:false},nav:{owner:['login'],shop:['login'],team:['queue']},
+/* ---------- agenda, chat and CRM ---------- */
+const addD=(d,n)=>{const [y,m,dd]=d.split('-').map(Number);const t=new Date(y,m-1,dd+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const nowStr=()=>{const t=new Date();return today()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')};
+const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const HOURS=[8,9,10,11,12,13,14,15,16,17];
+const SVC_BOOK=['Troca de óleo','Revisão','Freios','Suspensão','Alinhamento e balanceamento','Diagnóstico (luz no painel)','Ar-condicionado','Elétrica e bateria','Pneus','Orçamento'];
+const TAGS=['Lead','Cliente','Troca de óleo','Revisão','Estética','Frota','VIP','Retornar contato','Orçamento enviado'];
+const STAGES=[['lead','Novo lead'],['conversa','Em conversa'],['agendado','Agendado'],['cliente','Cliente']];
+const AST={solicitado:['Aguardando confirmação','wait'],confirmado:['Confirmado','ok'],concluido:['Concluído','ok2'],cancelado:['Cancelado','bad']};
+const RESP={s1:'12 min',s2:'40 min',s3:'1 h',s4:'2 h',s5:'20 min'};
+const wd=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).getDay()};
+const dLabel=d=>SEM[wd(d)]+', '+fmtD(d).slice(0,5);
+function seedCrm(){
+ const t=today();
+ const appts=[
+  {id:'a1',shop:'s1',who:'o2',plate:'QWE4F56',svc:'Revisão',date:t,h:9,dur:2,mech:'m1',st:'confirmado',note:''},
+  {id:'a2',shop:'s1',who:'o3',plate:'KLM3D21',svc:'Elétrica e bateria',date:t,h:10,dur:1,mech:'m2',st:'concluido',note:''},
+  {id:'a3',shop:'s1',who:'me',plate:'RIO2A18',svc:'Alinhamento e balanceamento',date:t,h:14,dur:1,mech:'m3',st:'confirmado',note:'',seen:1},
+  {id:'a4',shop:'s1',who:'l4',plate:'HBX7C33',svc:'Troca de óleo',date:addD(t,1),h:9,dur:1,mech:'',st:'solicitado',note:'Óleo 0W-20, se tiver.'},
+  {id:'a5',shop:'s1',who:'me',plate:'BRA2E19',svc:'Revisão',date:addD(t,2),h:8,dur:3,mech:'m1',st:'confirmado',note:'',seen:1},
+  {id:'a6',shop:'s1',who:'l5',plate:'',svc:'Orçamento',date:addD(t,3),h:11,dur:1,mech:'m2',st:'confirmado',note:'Embreagem do Gol'}
+ ];
+ const NM=['x:Ana Prado','x:Bruno Leal','x:Célia Ramos','x:Diego Faria','o2','o3','x:Eduardo Lins','x:Fábio Souza'];let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(let i=0;i<70;i++){const d=addD(t,-Math.floor(rnd()*330)-1);if(wd(d)===0)continue;appts.push({id:'h'+i,shop:'s1',who:NM[Math.floor(rnd()*NM.length)],plate:'',svc:SVC_BOOK[Math.floor(rnd()*9)],date:d,h:HOURS[Math.floor(rnd()*9)],dur:1,mech:'m'+(1+Math.floor(rnd()*3)),st:'concluido',note:''})}
+ for(let i=0;i<14;i++){const d=addD(t,4+Math.floor(rnd()*40));if(wd(d)===0)continue;appts.push({id:'f'+i,shop:'s1',who:NM[Math.floor(rnd()*NM.length)],plate:'',svc:SVC_BOOK[Math.floor(rnd()*9)],date:d,h:HOURS[Math.floor(rnd()*9)],dur:1,mech:'m'+(1+Math.floor(rnd()*3)),st:'confirmado',note:''})}
+ return{
+  mechs:[{id:'m1',name:'Carlos',c:'#0b3fd1'},{id:'m2',name:'Bruno',c:'#ff5a1f'},{id:'m3',name:'Diego',c:'#1d7a46'}],
+  people:[
+   {id:'me',name:'Rafael Lima',plates:['RIO2A18','BRA2E19'],tags:['Cliente','Revisão'],stage:'cliente',note:'Prefere horário cedo.',since:'2026-08-14'},
+   {id:'o2',name:'Marina Alves',plates:['QWE4F56'],tags:['Cliente','VIP'],stage:'cliente',note:'',since:'2026-11-28'},
+   {id:'o3',name:'Paulo Henrique',plates:['KLM3D21'],tags:['Cliente','Frota'],stage:'cliente',note:'Tem mais 3 carros na empresa dele.',since:'2026-12-02'},
+   {id:'l4',name:'Ricardo Nunes',plates:['HBX7C33'],tags:['Lead','Troca de óleo'],stage:'agendado',note:'',since:t},
+   {id:'l5',name:'Juliana Rocha',plates:[],tags:['Lead','Orçamento enviado'],stage:'conversa',note:'Gol 2015, embreagem patinando.',since:addD(t,-3)}
+  ],
+  convs:[
+   {id:'c1',shop:'s1',who:'me',ur:{s:0,o:0},msgs:[{f:'o',t:'Bom dia! Vocês conseguem fazer alinhamento no Polo hoje à tarde?',at:t+' 08:02'},{f:'s',t:'Bom dia, Rafael! Consigo às 14h com o Diego. Já deixei agendado.',at:t+' 08:10'},{f:'o',t:'Perfeito, obrigado!',at:t+' 08:11'}]},
+   {id:'c2',shop:'s1',who:'l4',ur:{s:1,o:0},msgs:[{f:'o',t:'Bom dia! Vocês fazem troca de óleo no HR-V 1.5 turbo? Tem horário amanhã cedo?',at:t+' 07:58'}]},
+   {id:'c3',shop:'s1',who:'l5',ur:{s:0,o:0},msgs:[{f:'o',t:'Oi, quanto fica a troca da embreagem de um Gol 2015?',at:addD(t,-3)+' 18:20'},{f:'s',t:'Oi, Juliana! Fica entre R$ 1.100 e R$ 1.400 com peças. Quer trazer para uma avaliação sem custo?',at:addD(t,-3)+' 18:41'},{f:'o',t:'Quero sim. Pode ser sexta às 11h?',at:addD(t,-2)+' 09:03'}]}
+  ],
+  appts};
+}
+const person=id=>S.people.find(p=>p.id===id)||(String(id).startsWith('x:')?{id,name:id.slice(2),plates:[],tags:[],stage:'cliente'}:id==='me'?{id:'me',name:S.me.name,plates:[],tags:[],stage:'lead'}:{id,name:'Cliente',plates:[],tags:[],stage:'lead'});
+const ini=n=>String(n).split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const myAppts=()=>S.appts.filter(a=>a.who==='me'&&a.date>=today()&&a.st!=='cancelado'&&a.st!=='concluido').sort((a,b)=>(a.date+a.h).localeCompare(b.date+b.h));
+const busy=(shop,date,h,except)=>S.appts.filter(a=>a.shop===shop&&a.date===date&&a.st!=='cancelado'&&a.id!==except&&h>=a.h&&h<a.h+a.dur).length;
+const ensurePerson=(id,name)=>{if(!S.people.find(p=>p.id===id))S.people.push({id,name,plates:id==='me'?mine().map(v=>v.plate):[],tags:['Lead'],stage:'lead',note:'',since:today()})};
+const apCard=(a,view)=>{const [lab,cls]=AST[a.st];const m=S.mechs.find(x=>x.id===a.mech);return `<button class="rc" data-go="${view==='shop'?'ap':'oap'}:${a.id}"><div class="rch"><span class="cat">${dLabel(a.date)} · ${a.h}h</span><span class="bd ${cls==='ok2'?'ok':cls}" style="margin:0">${lab}</span></div><b>${esc(a.svc)}</b><p>${view==='shop'?esc(person(a.who).name):esc(shopInfo(a.shop).name)}${a.plate?' · '+esc(carName(a.plate))+' '+esc(a.plate):''}${m?' · '+esc(m.name):''}</p></button>`};
+function chatView(c,side){
+ const other=side==='o'?shopInfo(c.shop).name:person(c.who).name;
+ const qr=side==='o'?['Bom dia! Vocês fazem troca de óleo?','Tem horário essa semana?','Quanto fica a revisão?']:['Bom dia! Temos horário amanhã às 9h.','Posso agendar para você?','O valor fica em R$ ','Seu carro está pronto para retirada.'];
+ return `<div class="msgs">${c.msgs.map(m=>`<div class="bb ${m.f===side?'me':'ot'}">${esc(m.t)}<small>${esc(String(m.at).slice(11))}${m.at.slice(0,10)!==today()?' · '+fmtD(m.at.slice(0,10)).slice(0,5):''}</small></div>`).join('')}</div>
+ <div class="cin"><div class="qr">${qr.map(q=>`<button type="button" data-act="qr" data-t="${esc(q)}">${esc(q)}</button>`).join('')}</div><form data-form="send" data-c="${c.id}" data-side="${side}"><input id="msg-in" autocomplete="off" placeholder="Mensagem para ${esc(other)}" aria-label="Mensagem"><button class="btn blue" style="width:auto;min-height:46px">Enviar</button></form></div>`;
+}
+function seed(){return{v:5,role:'owner',logged:{owner:false,shop:false},nav:{owner:['login'],shop:['login'],team:['queue']},
  me:{name:'Rafael Lima',email:'rafael.lima@exemplo.com'},
  vehicles:[{plate:'RIO2A18',owner:'me',km:19900},{plate:'BRA2E19',owner:'me',km:48700},{plate:'QWE4F56',owner:'o2',km:61000},{plate:'KLM3D21',owner:'o3',km:39750}],
  links:[{shop:'s1',plate:'RIO2A18',st:'ativo'},{shop:'s2',plate:'RIO2A18',st:'ativo'},{shop:'s5',plate:'RIO2A18',st:'ativo'},{shop:'s3',plate:'BRA2E19',st:'ativo'},{shop:'s1',plate:'BRA2E19',st:'pendente'},{shop:'s1',plate:'QWE4F56',st:'ativo'},{shop:'s1',plate:'KLM3D21',st:'ativo'}],
@@ -370,11 +472,11 @@ function seed(){return{v:4,role:'owner',logged:{owner:false,shop:false},nav:{own
   {id:'r7',plate:'RIO2A18',shop:'s5',cat:'est',date:'2026-10-10',km:19900,prob:'Pintura opaca e com marcas de lavagem',done:'Lavagem detalhada, descontaminação, polimento em duas etapas e vitrificação com 2 anos de garantia.',parts:[],svcs:['lav_det','descont','polimento','vitri'],svcVal:1450,kmPh:'sample',kmPhAt:'10/10/2026 08:40',hours:8,labor:0,partsVal:0,st:'confirmado',nf:'verificada',now:{a:5,s:5,p:5,t:4},post:5,postReady:true,comment:'Ficou com cara de carro novo.',reply:''},
   {id:'r6',plate:'KLM3D21',shop:'s1',cat:'ele',date:'2026-12-02',km:39750,prob:'Bateria descarregando de um dia para o outro',done:'Troca da bateria e teste do alternador (ok).',parts:[['bateria',1]],hours:.5,labor:60,partsVal:520,st:'confirmado',nf:'nenhuma',now:{a:5,s:4,p:5,t:5},post:null,postReady:false,comment:'',reply:''}
  ],
- shopEdit:{},decisions:[],kmlog:[],ui:{}};}
+ shopEdit:{},decisions:[],kmlog:[],...seedCrm(),ui:{}};}
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||S.v!==4)S=seed();
+if(!S||S.v!==5)S=seed();
 S.ui=S.ui||{};S.kmlog=S.kmlog||[];
 const save=()=>{try{const c={...S,ui:{}};localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 
@@ -459,6 +561,7 @@ function ownerNotifs(){
  S.links.filter(l=>l.st==='pendente'&&isMine(l.plate)).forEach(l=>out.push({k:'link',l}));
  S.recs.filter(r=>isMine(r.plate)&&r.st==='aguardando').forEach(r=>out.push({k:'conf',r}));
  S.recs.filter(r=>isMine(r.plate)&&r.st==='confirmado'&&r.post==null).forEach(r=>out.push({k:'post',r}));
+ S.appts.filter(a=>a.who==='me'&&!a.seen&&(a.st==='confirmado'||a.st==='cancelado')).forEach(a=>out.push({k:'ap',a}));
  return out;
 }
 function shopTodo(){
@@ -467,6 +570,7 @@ function shopTodo(){
  S.recs.filter(r=>r.shop===MYSHOP&&r.st==='contestado').forEach(r=>out.push({k:'contest',r}));
  S.recs.filter(r=>r.shop===MYSHOP&&r.st==='aguardando').forEach(r=>out.push({k:'wait',r}));
  S.links.filter(l=>l.shop===MYSHOP&&(l.st==='pendente'||l.st==='convite')).forEach(l=>out.push({k:'link',l}));
+ S.appts.filter(a=>a.shop===MYSHOP&&a.st==='solicitado').forEach(a=>out.unshift({k:'apreq',a}));
  return out;
 }
 
@@ -481,7 +585,8 @@ OS.login=()=>({title:'',notab:1,body:`<div class="login"><svg width="64" height=
 
 OS.garage=()=>{
  const vs=mine();const nn=ownerNotifs().length;
- return{title:'Minha garagem',tab:'garage',body:`<div class="pad">${nn?`<button class="nt hot" style="width:100%;text-align:left;background:none" data-tab="notifs"><b>${nn} ${nn>1?'avisos pedem':'aviso pede'} sua ação</b><p>Vínculos de oficina, serviços para confirmar e avaliações.</p></button>`:''}
+ const ups=myAppts();
+ return{title:'Minha garagem',tab:'garage',body:`<div class="pad">${ups.length?`<h4 class="sec" style="margin-top:0">Próximos agendamentos</h4>${ups.map(a=>apCard(a,'owner')).join('')}`:''}${nn?`<button class="nt hot" style="width:100%;text-align:left;background:none" data-tab="notifs"><b>${nn} ${nn>1?'avisos pedem':'aviso pede'} sua ação</b><p>Vínculos de oficina, serviços para confirmar e avaliações.</p></button>`:''}
  ${vs.map(v=>{const s=specOf(v.plate);const rs=S.recs.filter(r=>r.plate===v.plate).sort((a,b)=>b.date.localeCompare(a.date));const last=rs[0];const pend=rs.filter(r=>r.st==='aguardando').length+S.links.filter(l=>l.plate===v.plate&&l.st==='pendente').length;
  return `<button class="vcard" data-go="veh:${v.plate}"><div class="vtop">${plate(v.plate)}${carSvg(s.tipo,s.cor)}</div><div class="vmeta"><b>${esc(s.marca+' '+s.modelo)}</b><span>${esc(s.versao)} · ${esc(s.ano)}</span><span>${esc(s.motor)} · ${esc(s.pot)} · ${esc(s.comb)}</span></div><div class="vfoot"><span>${v.km?num(v.km)+' km':'Km aguardando o 1º serviço'}${kmDrops(v.plate).length?' · <b style="color:var(--bad)">km inconsistente</b>':''}</span>${last?`<span>Último serviço ${fmtD(last.date)}</span>`:'<span>Sem serviços ainda</span>'}${pend?`<span class="bd wait" style="margin:0">${pend} pendente${pend>1?'s':''}</span>`:''}</div></button>`}).join('')||'<div class="empty">Nenhum veículo ainda. Cadastre o primeiro pela placa.</div>'}
  <button class="add" data-go="addveh">${ic('plus')}Adicionar veículo pela placa</button></div>`};
@@ -554,6 +659,7 @@ OS.rec=id=>{const r=S.recs.find(x=>x.id===id);return{title:'Serviço',back:1,bod
 OS.notifs=()=>{const ns=ownerNotifs();
  return{title:'Avisos',tab:'notifs',body:`<div class="pad">${ns.map(n=>{
   if(n.k==='link'){const sh=shopInfo(n.l.shop);return `<div class="nt hot"><b>${esc(sh.name)} quer acessar o histórico do seu ${esc(carName(n.l.plate))} (${esc(n.l.plate)})</b><p>Se aceitar, a oficina pode lançar serviços neste carro e vê o que já foi trocado, sem nomes de outras oficinas nem valores.</p><div class="row2"><button class="btn sec2" data-act="link" data-v="recusado" data-s="${n.l.shop}" data-p="${n.l.plate}">Recusar</button><button class="btn blue" data-act="link" data-v="ativo" data-s="${n.l.shop}" data-p="${n.l.plate}">Aceitar</button></div></div>`}
+  if(n.k==='ap')return `<div class="nt hot"><b>${n.a.st==='confirmado'?'Agendamento confirmado':'Agendamento cancelado'}: ${esc(n.a.svc)}</b><p>${esc(shopInfo(n.a.shop).name)} · ${dLabel(n.a.date)} às ${n.a.h}h${n.a.plate?' · '+esc(carName(n.a.plate)):''}</p><button class="btn sec2" data-act="apseen" data-id="${n.a.id}">Ok</button></div>`;
   if(n.k==='conf')return `<div class="nt hot"><b>${esc(shopInfo(n.r.shop).name)} lançou um serviço no seu ${esc(carName(n.r.plate))}</b><p>${esc(n.r.done)} Total ${brl(recTotal(n.r))}. Confirme que foi feito e pago, e avalie o atendimento.</p><button class="btn" data-go="rate:${n.r.id}">Revisar e avaliar</button></div>`;
   return n.r.postReady?`<div class="nt hot"><b>Já se passaram 2 dias. O ${esc(carName(n.r.plate))} continua bem?</b><p>Serviço: ${esc(n.r.prob)} · ${esc(shopInfo(n.r.shop).name)}</p><button class="btn" data-go="post:${n.r.id}">Avaliar o resultado</button></div>`
    :`<div class="nt"><b>Avaliação do resultado libera em 2 dias</b><p>${esc(n.r.prob)} · ${esc(carName(n.r.plate))}. Vamos perguntar se o carro se manteve bem.</p><button class="btn sec2" data-act="sim2" data-id="${n.r.id}">Simular 2 dias depois (protótipo)</button></div>`;
@@ -595,6 +701,7 @@ function shopPage(id){const s=shopInfo(id),x=shopStats(id);const ph=shopPhotos(i
  <div class="bars">${CRIT.map(([k,n])=>`<div class="bar"><span>${n}</span><i style="--w:${x.crit[k]*20}%"></i><b>${dec(x.crit[k])}</b></div>`).join('')}<div class="bar"><span>Após 2 dias</span><i style="--w:${x.post*20}%"></i><b>${dec(x.post)}</b></div></div></div>
  <div class="card" style="margin-top:14px;display:flex;gap:10px;align-items:center">${ic('shield')}<span style="font-size:14px"><b>${Math.round(x.nf*100)}%</b> dos serviços com nota fiscal conferida pela equipe O Meu Mecânico. CNPJ ${esc(s.cnpj)}.</span></div>
  <h4 class="sec">Onde fica</h4><p style="margin:0">${esc(s.addr)}</p><p class="small" style="margin:2px 0 0">${esc(s.hours)} · ${esc(s.fone)}</p>
+ <div class="row2" style="margin-top:14px"><button class="btn blue" data-act="ochat" data-s="${id}">Mensagem</button><button class="btn" data-go="book:${id}">Agendar</button></div><p class="small" style="margin:6px 0 0">Costuma responder em ${RESP[id]||'1 h'}.</p>
  <div class="nav2"><a href="https://www.google.com/maps/search/?api=1&query=${addr}" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=${addr}&navigate=yes" target="_blank" rel="noopener">Waze</a></div>
  <h4 class="sec">Avaliações</h4>${rv.map(r=>`<div class="rv"><b>${esc(r.who)}</b> <span class="small">· ${esc(r.car)} · ${fmtD(r.d)}</span><div class="small">Entrega <span class="rate"><i>★</i> ${r.now}</span> · Após 2 dias <span class="rate"><i>★</i> ${r.post??'—'}</span></div>${r.txt?`<p>${esc(r.txt)}</p>`:''}${r.reply?`<div class="rp"><b>Resposta:</b> ${esc(r.reply)}</div>`:''}</div>`).join('')}</div>`;
 }
@@ -630,16 +737,18 @@ SS.register=()=>{const f=S.ui.reg||(S.ui.reg={razao:'',fantasia:'',cnpj:'',ie:''
 
 SS.dash=()=>{const s=shopInfo(MYSHOP),x=shopStats(MYSHOP),t=shopTodo();const vs=S.links.filter(l=>l.shop===MYSHOP&&l.st==='ativo').length;const mo=S.recs.filter(r=>r.shop===MYSHOP&&r.st==='confirmado').reduce((a,r)=>a+recTotal(r),0);
  return{title:s.name,tab:'dash',body:`<div class="pad"><div class="kpis"><div class="kpi"><b>${vs}</b><span>Veículos ativos</span></div><div class="kpi"><b><span style="color:#f5a400">★</span>${dec(x.overall)}</b><span>${num(x.n)} avaliações</span></div><div class="kpi"><b>${Math.round(x.nf*100)}%</b><span>Com nota fiscal</span></div></div>
- <button class="btn" style="margin-top:14px" data-go="addplate">${'Adicionar veículo pela placa'}</button>
+ <div class="row2" style="margin-top:14px"><button class="btn" data-go="addplate">Adicionar veículo</button><button class="btn sec2" data-go="svehicles">Veículos atendidos</button></div>
+ <h4 class="sec">Hoje na agenda</h4>${S.appts.filter(a=>a.shop===MYSHOP&&a.date===today()&&a.st!=='cancelado').sort((a,b)=>a.h-b.h).map(a=>apCard(a,'shop')).join('')||'<p class="small">Nenhum agendamento hoje.</p>'}
  <h4 class="sec">Pendências (${t.length})</h4>${t.map(n=>{
   if(n.k==='nf')return `<div class="nt hot"><b>Envie a nota fiscal: ${esc(carName(n.r.plate))} ${esc(n.r.plate)}</b><p>${esc(n.r.prob)} · confirmado pelo cliente. ${n.r.nf==='recusada'?'A nota anterior foi recusada.':'Sem nota, o serviço fica marcado “Sem nota fiscal”.'}</p><button class="btn blue" data-go="srec:${n.r.id}">Enviar nota fiscal</button></div>`;
+  if(n.k==='apreq')return `<div class="nt hot"><b>Pedido de agendamento: ${esc(n.a.svc)}</b><p>${esc(person(n.a.who).name)} · ${dLabel(n.a.date)} às ${n.a.h}h${n.a.plate?' · '+esc(carName(n.a.plate)):''}</p><button class="btn blue" data-go="ap:${n.a.id}">Ver e confirmar</button></div>`;
   if(n.k==='contest')return `<div class="nt hot"><b>Cliente contestou: ${esc(carName(n.r.plate))} ${esc(n.r.plate)}</b><p>${esc(n.r.contest?n.r.contest.reason:'Contestado')}${n.r.contest&&n.r.contest.paid?' · cliente informa '+brl(n.r.contest.paid)+' (lançado '+brl(recTotal(n.r))+')':''}. Nossa equipe vai mediar.</p><button class="btn sec2" data-go="srec:${n.r.id}">Ver serviço</button></div>`;
   if(n.k==='wait')return `<div class="nt"><b>Aguardando o cliente confirmar</b><p>${esc(carName(n.r.plate))} ${esc(n.r.plate)} · ${esc(n.r.prob)} · ${brl(recTotal(n.r))}</p></div>`;
   return `<div class="nt"><b>Aguardando aceite do proprietário</b><p>${esc(carName(n.l.plate))} ${esc(n.l.plate)}. ${n.l.st==='convite'?'Placa sem dono no app: enviamos convite.':'O dono recebeu o pedido no app.'}</p></div>`}).join('')||'<p class="small">Nada pendente.</p>'}
  <h4 class="sec">Últimos serviços</h4>${S.recs.filter(r=>r.shop===MYSHOP).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(r=>recCard(r,'shop')).join('')}
  <p class="small">Faturamento confirmado no app: ${brl(mo)}</p></div>`}};
 
-SS.svehicles=()=>({title:'Veículos atendidos',tab:'svehicles',body:`<div class="pad">${S.links.filter(l=>l.shop===MYSHOP&&l.st!=='recusado').map(l=>{const s=specOf(l.plate);const last=S.recs.filter(r=>r.plate===l.plate&&r.shop===MYSHOP).sort((a,b)=>b.date.localeCompare(a.date))[0];
+SS.svehicles=()=>({title:'Veículos atendidos',back:1,body:`<div class="pad">${S.links.filter(l=>l.shop===MYSHOP&&l.st!=='recusado').map(l=>{const s=specOf(l.plate);const last=S.recs.filter(r=>r.plate===l.plate&&r.shop===MYSHOP).sort((a,b)=>b.date.localeCompare(a.date))[0];
  return `<button class="vcard" data-go="svehicle:${l.plate}"><div class="vtop">${plate(l.plate)}${carSvg(s.tipo,s.cor)}</div><div class="vmeta"><b>${esc(s.marca+' '+s.modelo)}</b><span>${esc(s.versao)} · ${esc(s.ano)}</span></div><div class="vfoot">${l.st==='ativo'?`<span>${last?'Último serviço aqui '+fmtD(last.date):'Nenhum serviço aqui ainda'}</span>`:'<span class="bd wait" style="margin:0">Aguardando aceite do dono</span>'}</div></button>`}).join('')}
  <button class="add" data-go="addplate">${ic('plus')}Adicionar veículo pela placa</button></div>`});
 
@@ -691,6 +800,80 @@ TS.queue=()=>{const q=S.recs.filter(r=>r.nf==='analise');
  return{title:'Equipe · notas fiscais',notab:1,body:`<div class="pad"><p class="small" style="margin:0 0 12px">Confira se prestador, CNPJ, data, placa e valor batem com o serviço lançado. Valor da nota diferente do lançado: recuse.</p>${q.map(r=>{const s=shopInfo(r.shop);return `<div class="nt"><b>${esc(s.name)}</b><dl class="dl"><dt>CNPJ</dt><dd>${esc(s.cnpj)}</dd><dt>Data</dt><dd>${fmtD(r.date)}</dd><dt>Placa</dt><dd>${esc(r.plate)}</dd><dt>Lançado</dt><dd>${brl(recTotal(r))}</dd></dl><div class="nf">${r.nfImg?`<img src="${esc(r.nfImg)}" alt="Nota fiscal enviada">`:NFSVG(r)}</div>${r.kmPh?`<p class="small" style="margin:4px 0 0">Foto do odômetro (${num(r.km)} km):</p><div class="nf">${odoPic(r)}</div>`:`<p class="small" style="margin:4px 0 0;color:var(--bad)">Km ${num(r.km)} sem foto do painel.</p>`}<div class="row2"><button class="btn sec2" data-act="nfdec" data-v="recusada" data-id="${r.id}">Recusar</button><button class="btn blue" data-act="nfdec" data-v="verificada" data-id="${r.id}">Aprovar</button></div></div>`}).join('')||'<div class="empty">Nenhuma nota na fila.</div>'}
  ${S.decisions.length?`<h4 class="sec">Decididas nesta sessão</h4>${S.decisions.map(d=>`<div class="srow"><span>${esc(d.t)}</span><span class="small">${d.v==='verificada'?'Aprovada':'Recusada'}</span></div>`).join('')}`:''}</div>`}};
 
+/* owner */
+OS.ochats=()=>{const cs=S.convs.filter(c=>c.who==='me').sort((a,b)=>b.msgs[b.msgs.length-1].at.localeCompare(a.msgs[a.msgs.length-1].at));
+ return{title:'Mensagens',tab:'ochats',body:`<div class="pad">${cs.map(c=>{const l=c.msgs[c.msgs.length-1];return `<button class="cv" data-go="ochat:${c.id}"><span class="avs" style="background:${shopInfo(c.shop).hue}">${ini(shopInfo(c.shop).name)}</span><span><b>${esc(shopInfo(c.shop).name)}</b><span class="small">${l.f==='o'?'Você: ':''}${esc(l.t)}</span></span><span class="small">${esc(l.at.slice(11))}${c.ur.o?`<i class="un">${c.ur.o}</i>`:''}</span></button>`}).join('')||'<div class="empty">Nenhuma conversa. Abra uma oficina e toque em Mensagem.</div>'}</div>`}};
+OS.ochat=id=>{const c=S.convs.find(x=>x.id===id);c.ur.o=0;return{title:shopInfo(c.shop).name,back:1,chat:1,body:`<div class="pad" style="padding-bottom:0"><button class="btn sec2" data-go="book:${c.shop}">Agendar um horário</button></div>${chatView(c,'o')}`}};
+OS.book=sid=>{const u=S.ui.bk&&S.ui.bk.shop===sid?S.ui.bk:(S.ui.bk={shop:sid,plate:mine()[0]?mine()[0].plate:'',svc:'Troca de óleo',date:'',h:0,note:''});const sh=shopInfo(sid);
+ const days=[];for(let i=1;days.length<10;i++){const d=addD(today(),i);if(wd(d)!==0)days.push(d)}if(!u.date)u.date=days[0];
+ const cap=sid===MYSHOP?S.mechs.length:2;const svcs=[...SVC_BOOK,...(sh.est||[]).map(id=>E[id].em+' '+E[id].name)];
+ return{title:'Agendar',back:1,body:`<div class="pad"><p style="margin:0 0 14px"><b>${esc(sh.name)}</b><br><span class="small">${esc(sh.addr)}</span></p>
+ <label class="f">Veículo<select data-b="bk.plate">${mine().map(v=>`<option value="${esc(v.plate)}"${u.plate===v.plate?' selected':''}>${esc(carName(v.plate))} · ${esc(v.plate)}</option>`).join('')}</select></label>
+ <label class="f">Serviço<select data-b="bk.svc">${svcs.map(x=>`<option${u.svc===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
+ <h4 class="sec">Dia</h4><div class="chips" style="padding:0 0 4px">${days.map(d=>`<button class="${u.date===d?'on':''}" data-act="bkd" data-d="${d}">${dLabel(d)}</button>`).join('')}</div>
+ <h4 class="sec">Horário</h4><div class="hrs">${HOURS.map(h=>{const full=busy(sid,u.date,h)>=cap||(wd(u.date)===6&&h>=12);return `<button class="${u.h===h?'on':''}" data-act="bkh" data-h="${h}"${full?' disabled':''}>${h}:00</button>`}).join('')}</div>
+ <label class="f" style="margin-top:14px">Observação <small>opcional</small><textarea data-b="bk.note" placeholder="Ex.: barulho ao frear, quero orçamento antes">${esc(u.note)}</textarea></label>
+ <button class="btn" data-act="book"${u.h&&u.plate?'':' disabled'}>Pedir agendamento</button><p class="small">A empresa confirma pelo app e você recebe um aviso. A conversa com ela fica em Mensagens.</p></div>`}};
+OS.oap=id=>{const a=S.appts.find(x=>x.id===id);const [lab,cls]=AST[a.st];return{title:'Agendamento',back:1,body:`<div class="pad"><span class="bd ${cls==='ok2'?'ok':cls}">${lab}</span><h3 style="font:800 24px/1.15 Figtree,system-ui,sans-serif;margin:10px 0 4px">${esc(a.svc)}</h3><p style="margin:0">${dLabel(a.date)} às ${a.h}h · ${esc(shopInfo(a.shop).name)}</p><p class="small">${a.plate?esc(carName(a.plate))+' · '+esc(a.plate):''}${a.note?' · '+esc(a.note):''}</p>
+ <div class="nav2"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shopInfo(a.shop).addr.replace('—',','))}" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=${encodeURIComponent(shopInfo(a.shop).addr.replace('—',','))}&navigate=yes" target="_blank" rel="noopener">Waze</a></div>
+ ${a.st==='solicitado'||a.st==='confirmado'?`<button class="btn sec2" style="margin-top:14px" data-act="apcancel" data-id="${a.id}">Cancelar agendamento</button>`:''}</div>`}};
+/* shop */
+SS.agenda=()=>{const v=S.ui.agv||'day';const d=S.ui.agd||(S.ui.agd=today());const [y,m]=d.split('-').map(Number);const mine2=S.appts.filter(a=>a.shop===MYSHOP&&a.st!=='cancelado');
+ let body='';
+ if(v==='year'){const cnt=MES.map((_,i)=>mine2.filter(a=>a.date.startsWith(y+'-'+String(i+1).padStart(2,'0'))).length);const mx=Math.max(...cnt,1);
+  body=`<div class="agnav"><button class="ib" data-act="agmv" data-n="-12" aria-label="Ano anterior">‹</button><b>${y}</b><button class="ib" data-act="agmv" data-n="12" aria-label="Próximo ano">›</button></div><div class="yr">${MES.map((n,i)=>`<button data-act="agym" data-m="${i}" class="${i+1===m&&y===+today().slice(0,4)?'cur':''}"><b>${n}</b><span>${cnt[i]} agendamento${cnt[i]===1?'':'s'}</span><i style="--w:${Math.round(cnt[i]/mx*100)}%"></i></button>`).join('')}</div>`;}
+ else if(v==='month'){const first=y+'-'+String(m).padStart(2,'0')+'-01';const pad=wd(first);const dim=new Date(y,m,0).getDate();const cells=[];for(let i=0;i<pad;i++)cells.push('<span></span>');
+  for(let i=1;i<=dim;i++){const dd=y+'-'+String(m).padStart(2,'0')+'-'+String(i).padStart(2,'0');const n=mine2.filter(a=>a.date===dd).length;const pend=S.appts.some(a=>a.shop===MYSHOP&&a.date===dd&&a.st==='solicitado');cells.push(`<button data-act="agpick" data-d="${dd}" class="${dd===today()?'td':''}${wd(dd)===0?' sun':''}">${i}${n?`<span class="n${pend?' p':''}">${n}</span>`:''}</button>`)}
+  body=`<div class="agnav"><button class="ib" data-act="agmv" data-n="-1" aria-label="Mês anterior">‹</button><b>${MES[m-1]} ${y}</b><button class="ib" data-act="agmv" data-n="1" aria-label="Próximo mês">›</button></div><div class="cal">${SEM.map(s=>`<em>${s}</em>`).join('')}${cells.join('')}</div><p class="small">Número = agendamentos no dia. Laranja = tem pedido aguardando confirmação.</p>`;}
+ else{const f=S.ui.agm||'all';const day=mine2.filter(a=>a.date===d);const un=day.filter(a=>!a.mech);
+  const cols=[...S.mechs.filter(x=>f==='all'||x.id===f),...(un.length&&f==='all'?[{id:'',name:'A definir',c:'#f2b705'}]:[])];
+  const cells=[];HOURS.forEach((h,ri)=>{cells.push(`<span class="hh" style="grid-row:${ri+2};grid-column:1">${h}h</span>`);cols.forEach((c,ci)=>{if(c.id)cells.push(`<button class="slot" style="grid-row:${ri+2};grid-column:${ci+2}" data-act="newap" data-h="${h}" data-m="${c.id}" aria-label="Novo agendamento ${h}h ${esc(c.name)}"></button>`)})});
+  const blocks=day.filter(a=>cols.some(c=>c.id===a.mech)).map(a=>{const ci=cols.findIndex(c=>c.id===a.mech);const ri=HOURS.indexOf(a.h);if(ri<0)return '';const c=cols[ci];return `<button class="ap ${AST[a.st][1]}" style="grid-row:${ri+2}/span ${Math.min(a.dur,HOURS.length-ri)};grid-column:${ci+2};border-left:4px solid ${c.c}" data-go="ap:${a.id}"><b>${a.h}h ${esc(a.svc)}</b><span>${esc(person(a.who).name)}</span>${a.plate?`<span>${esc(a.plate)}</span>`:''}</button>`}).join('');
+  body=`<div class="agnav"><button class="ib" data-act="agday" data-n="-1" aria-label="Dia anterior">‹</button><b>${SEM[wd(d)]}, ${fmtD(d)}${d===today()?' · hoje':''}</b><button class="ib" data-act="agday" data-n="1" aria-label="Próximo dia">›</button></div>
+  <div class="chips" style="padding:0 0 10px"><button class="${f==='all'?'on':''}" data-act="agm" data-m="all">Todos os mecânicos</button>${S.mechs.map(x=>`<button class="${f===x.id?'on':''}" data-act="agm" data-m="${x.id}"><i class="md" style="background:${x.c}"></i>${esc(x.name)}</button>`).join('')}</div>
+  <div class="agrid" style="--n:${cols.length}"><span></span>${cols.map((c,ci)=>`<span class="mh" style="grid-column:${ci+2}"><i class="md" style="background:${c.c}"></i>${esc(c.name)}</span>`).join('')}${cells.join('')}${blocks}</div>
+  <p class="small">Toque num espaço vazio para agendar. ${day.length} agendamento${day.length===1?'':'s'} no dia.</p>`;}
+ return{title:'Agenda',tab:'agenda',body:`<div class="seg" style="margin:12px 16px 0"><button class="${v==='year'?'on':''}" data-act="agv" data-v="year">Ano</button><button class="${v==='month'?'on':''}" data-act="agv" data-v="month">Mês</button><button class="${v==='day'?'on':''}" data-act="agv" data-v="day">Dia</button></div><div class="pad">${body}<h4 class="sec">Mecânicos</h4><div>${S.mechs.map(x=>`<span class="ec"><i class="md" style="background:${x.c}"></i>${esc(x.name)}</span>`).join('')}</div><div style="display:flex;gap:8px;margin-top:6px"><input id="mech-new" placeholder="Nome do mecânico" aria-label="Novo mecânico"><button class="btn blue" style="width:auto" data-act="addmech">Adicionar</button></div></div>`};
+};
+SS.ap=id=>{const a=S.appts.find(x=>x.id===id);const p=person(a.who);const [lab,cls]=AST[a.st];const l=a.plate&&linkOf(MYSHOP,a.plate);const conv=S.convs.find(c=>c.shop===MYSHOP&&c.who===a.who);
+ return{title:'Agendamento',back:1,body:`<div class="pad"><span class="bd ${cls==='ok2'?'ok':cls}">${lab}</span><h3 style="font:800 24px/1.15 Figtree,system-ui,sans-serif;margin:10px 0 4px">${esc(a.svc)}</h3><p style="margin:0">${dLabel(a.date)} · ${a.h}h às ${a.h+a.dur}h</p>
+ <div class="card" style="margin-top:12px"><dl class="dl"><dt>Cliente</dt><dd>${esc(p.name)}</dd>${a.plate?`<dt>Veículo</dt><dd>${esc(carName(a.plate))} · ${esc(a.plate)}</dd>`:''}${a.note?`<dt>Observação</dt><dd>${esc(a.note)}</dd>`:''}<dt>Pedido por</dt><dd>${a.by==='owner'||a.st==='solicitado'?'Cliente, pelo app':'Empresa'}</dd></dl></div>
+ ${a.st==='solicitado'||a.st==='confirmado'?`<div class="row2" style="margin-top:12px"><label class="f">Mecânico<select id="ap-m">${a.mech?'':'<option value="">Escolha</option>'}${S.mechs.map(x=>`<option value="${x.id}"${a.mech===x.id?' selected':''}${x.id!==a.mech&&busy(MYSHOP,a.date,a.h,a.id)>=S.mechs.length?' disabled':''}>${esc(x.name)}</option>`).join('')}</select></label><label class="f">Horário<select id="ap-h">${HOURS.map(h=>`<option${a.h===h?' selected':''}>${h}</option>`).join('')}</select></label></div>`:''}
+ ${a.st==='solicitado'?`<button class="btn" data-act="apok" data-id="${a.id}">Confirmar agendamento</button>`:''}
+ ${a.st==='confirmado'?`<button class="btn blue" data-act="apsave" data-id="${a.id}">Salvar alterações</button><button class="btn" style="margin-top:8px" data-act="apdone" data-id="${a.id}">Marcar como concluído</button>`:''}
+ ${l&&l.st==='ativo'?`<button class="btn sec2" style="margin-top:8px" data-act="newrec" data-p="${esc(a.plate)}">Registrar manutenção deste carro</button>`:''}
+ <div class="row2" style="margin-top:8px">${conv?`<button class="btn sec2" data-go="chat:${conv.id}">Mensagem</button>`:`<button class="btn sec2" data-act="startchat" data-w="${esc(a.who)}">Mensagem</button>`}<button class="btn sec2" data-go="cli:${esc(a.who)}">Ficha do cliente</button></div>
+ ${a.st==='solicitado'||a.st==='confirmado'?`<button class="lnk" style="margin-top:14px" data-act="apcancel" data-id="${a.id}">Cancelar agendamento</button>`:''}</div>`}};
+SS.newap=()=>{const u=S.ui.nap||(S.ui.nap={who:'',name:'',plate:'',svc:'Troca de óleo',date:S.ui.agd||today(),h:9,dur:1,mech:S.mechs[0].id});const p=u.who?person(u.who):null;
+ return{title:'Novo agendamento',back:1,body:`<form class="pad" data-form="newap"><label class="f">Cliente<select data-b="nap.who" data-rr="1"><option value="">Novo cliente</option>${S.people.map(x=>`<option value="${esc(x.id)}"${u.who===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+ ${u.who?'':`<label class="f">Nome do novo cliente<input data-b="nap.name" value="${esc(u.name)}" required></label>`}
+ ${p&&p.plates.length?`<label class="f">Veículo<select data-b="nap.plate"><option value="">Sem veículo</option>${p.plates.map(x=>`<option value="${esc(x)}"${u.plate===x?' selected':''}>${esc(carName(x))} · ${esc(x)}</option>`).join('')}</select></label>`:''}
+ <label class="f">Serviço<select data-b="nap.svc">${SVC_BOOK.map(x=>`<option${u.svc===x?' selected':''}>${x}</option>`).join('')}</select></label>
+ <div class="row2"><label class="f">Dia<input type="date" data-b="nap.date" value="${esc(u.date)}" required></label><label class="f">Hora<select data-b="nap.h">${HOURS.map(h=>`<option value="${h}"${+u.h===h?' selected':''}>${h}:00</option>`).join('')}</select></label></div>
+ <div class="row2"><label class="f">Duração<select data-b="nap.dur">${[1,2,3,4].map(h=>`<option value="${h}"${+u.dur===h?' selected':''}>${h} h</option>`).join('')}</select></label><label class="f">Mecânico<select data-b="nap.mech">${S.mechs.map(x=>`<option value="${x.id}"${u.mech===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div>
+ <button class="btn">Agendar</button></form>`}};
+SS.msgs=()=>{const cs=S.convs.filter(c=>c.shop===MYSHOP).sort((a,b)=>b.msgs[b.msgs.length-1].at.localeCompare(a.msgs[a.msgs.length-1].at));
+ return{title:'Mensagens',tab:'msgs',body:`<div class="pad">${cs.map(c=>{const p=person(c.who),l=c.msgs[c.msgs.length-1];return `<button class="cv" data-go="chat:${c.id}"><span class="avs">${ini(p.name)}</span><span><b>${esc(p.name)} <em class="stg">${STAGES.find(s=>s[0]===p.stage)[1]}</em></b><span class="small">${l.f==='s'?'Você: ':''}${esc(l.t)}</span></span><span class="small">${esc(l.at.slice(11))}${c.ur.s?`<i class="un">${c.ur.s}</i>`:''}</span></button>`}).join('')}</div>`}};
+SS.chat=id=>{const c=S.convs.find(x=>x.id===id);c.ur.s=0;const p=person(c.who);return{title:p.name,back:1,chat:1,body:`<div class="pad" style="padding-bottom:0"><div>${p.tags.map(t=>`<span class="ec">${esc(t)}</span>`).join('')}</div><div class="row2"><button class="btn sec2" data-act="apfor" data-w="${esc(c.who)}">Agendar</button><button class="btn sec2" data-go="cli:${esc(c.who)}">Ficha do cliente</button></div></div>${chatView(c,'s')}`}};
+SS.crm=()=>{const q=(S.ui.cq||'').toLowerCase(),st=S.ui.cst||'',tg=S.ui.ctg||'';
+ return{title:'Clientes',tab:'crm',body:`<div class="pad" style="padding-bottom:0"><input type="search" data-b="cq" data-live="crm" value="${esc(S.ui.cq||'')}" placeholder="Buscar por nome ou placa" aria-label="Buscar cliente"></div>
+ <div class="chips"><button class="${st?'':'on'}" data-act="cst" data-s="">Todos ${S.people.length}</button>${STAGES.map(([k,n])=>`<button class="${st===k?'on':''}" data-act="cst" data-s="${k}">${n} ${S.people.filter(p=>p.stage===k).length}</button>`).join('')}</div>
+ <div class="chips" style="padding-top:0">${TAGS.map(t=>`<button class="${tg===t?'on':''}" data-act="ctg" data-t="${esc(t)}"># ${esc(t)}</button>`).join('')}</div><div class="pad" style="padding-top:4px" id="crmlist">${crmList()}</div>`}};
+function crmList(){const q=(S.ui.cq||'').toLowerCase(),st=S.ui.cst||'',tg=S.ui.ctg||'';
+ const L=S.people.filter(p=>(!st||p.stage===st)&&(!tg||p.tags.includes(tg))&&(!q||(p.name+' '+p.plates.join(' ')).toLowerCase().includes(q)));
+ return L.map(p=>{const sp=S.recs.filter(r=>r.shop===MYSHOP&&p.plates.includes(r.plate)&&r.st==='confirmado').reduce((a,r)=>a+recTotal(r),0);const nx=S.appts.filter(a=>a.shop===MYSHOP&&a.who===p.id&&a.date>=today()&&(a.st==='confirmado'||a.st==='solicitado')).sort((a,b)=>(a.date+a.h).localeCompare(b.date+b.h))[0];
+  return `<button class="cv" data-go="cli:${esc(p.id)}"><span class="avs">${ini(p.name)}</span><span><b>${esc(p.name)} <em class="stg">${STAGES.find(s=>s[0]===p.stage)[1]}</em></b><span class="small">${p.plates.map(esc).join(' · ')||'Sem veículo'}${nx?' · próximo: '+dLabel(nx.date)+' '+nx.h+'h':''}</span><span>${p.tags.map(t=>`<span class="ec" style="font-size:12px;padding:2px 8px;margin:4px 4px 0 0">${esc(t)}</span>`).join('')}</span></span><span class="small">${sp?brl(sp).replace(',00',''):''}</span></button>`}).join('')||'<div class="empty">Nenhum cliente com esse filtro.</div>';}
+SS.cli=id=>{const p=person(id);if(!S.people.includes(p))return{title:p.name,back:1,body:'<div class="empty">Cliente avulso, sem ficha no CRM.</div>'};const recs=S.recs.filter(r=>r.shop===MYSHOP&&p.plates.includes(r.plate)).sort((a,b)=>b.date.localeCompare(a.date));const aps=S.appts.filter(a=>a.shop===MYSHOP&&a.who===id).sort((a,b)=>(b.date+b.h).localeCompare(a.date+a.h)).slice(0,6);const conv=S.convs.find(c=>c.shop===MYSHOP&&c.who===id);const sp=recs.filter(r=>r.st==='confirmado').reduce((a,r)=>a+recTotal(r),0);
+ return{title:'Ficha do cliente',back:1,body:`<div class="pad"><div style="display:flex;gap:14px;align-items:center"><div class="av">${ini(p.name)}</div><div><b style="font-size:20px">${esc(p.name)}</b><div class="small">Cliente desde ${fmtD(p.since)} · contato pelo app</div></div></div>
+ <div class="kpis" style="margin-top:14px"><div class="kpi"><b>${recs.length}</b><span>Serviços</span></div><div class="kpi"><b>${brl(sp).replace(',00','')}</b><span>Gasto aqui</span></div><div class="kpi"><b>${aps.length}</b><span>Agendamentos</span></div></div>
+ <h4 class="sec">Etapa</h4><div class="seg" style="margin:0">${STAGES.map(([k,n])=>`<button class="${p.stage===k?'on':''}" data-act="pstage" data-id="${esc(id)}" data-s="${k}">${n}</button>`).join('')}</div>
+ <h4 class="sec">Tags</h4><div>${TAGS.map(t=>`<button class="tag${p.tags.includes(t)?' on':''}" data-act="ptag2" data-id="${esc(id)}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+ <label class="f" style="margin-top:8px">Anotações<textarea id="pnote">${esc(p.note)}</textarea></label><button class="btn sec2" data-act="pnote" data-id="${esc(id)}">Salvar anotação</button>
+ <div class="row2" style="margin-top:12px">${conv?`<button class="btn blue" data-go="chat:${conv.id}">Mensagem</button>`:`<button class="btn blue" data-act="startchat" data-w="${esc(id)}">Mensagem</button>`}<button class="btn" data-act="apfor" data-w="${esc(id)}">Agendar</button></div>
+ <h4 class="sec">Veículos</h4>${p.plates.map(x=>`<button class="srow" style="width:100%;background:none;border-left:0;border-right:0;border-top:0" data-go="svehicle:${esc(x)}"><span>${esc(carName(x))}</span><span class="small">${esc(x)}</span></button>`).join('')||'<p class="small">Nenhum veículo vinculado ainda.</p>'}
+ <h4 class="sec">Agendamentos</h4>${aps.map(a=>apCard(a,'shop')).join('')||'<p class="small">Nenhum.</p>'}
+ <h4 class="sec">Serviços nesta empresa</h4>${recs.map(r=>recCard(r,'shop')).join('')||'<p class="small">Nenhum ainda.</p>'}</div>`}};
+
 /* ---------- render ---------- */
 const ROLES=[['owner','Proprietário'],['shop','Oficina'],['team','Equipe']];
 const STEPS=[
@@ -701,7 +884,9 @@ const STEPS=[
  ['shop','Entre como oficina e abra a Toro','Histórico liberado, outras oficinas sem nome'],
  ['shop','Registre uma manutenção com foto do painel','Sem foto, o km fica em vermelho'],
  ['shop','Envie a nota fiscal de um serviço','Pendências no painel'],
- ['team','Aprove a nota fiscal','O serviço ganha o selo Verificado']
+ ['team','Aprove a nota fiscal','O serviço ganha o selo Verificado'],
+ ['owner','Abra uma oficina e mande mensagem ou agende','Chat interno e pedido de horário'],
+ ['shop','Veja a agenda por ano, mês, dia e mecânico','Confirme o pedido e use o CRM de clientes']
 ];
 function chrome(){
  const r=ROLES.map(([k,n])=>`<button class="${S.role===k?'on':''}" data-act="role" data-r="${k}">${n}</button>`).join('');
@@ -715,12 +900,13 @@ function render(){
  const [name,arg]=route().split(':');const set=S.role==='owner'?OS:S.role==='shop'?SS:TS;
  let v;try{v=(set[name]||set[Object.keys(set)[0]])(arg)}catch(e){console.error(e);S.nav[S.role]=[S.role==='team'?'queue':'login'];v=set[S.nav[S.role][0]]()}
  const nb=S.role==='owner'?ownerNotifs().length:S.role==='shop'?shopTodo().filter(x=>x.k!=='wait').length:0;
- const tabs=S.role==='owner'?[['garage','Garagem','home'],['shops','Oficinas','shop'],['notifs','Avisos','bell'],['profile','Perfil','user']]:S.role==='shop'?[['dash','Painel','grid'],['svehicles','Veículos','car'],['sprofile','Perfil','shop']]:[];
+ const tabs=S.role==='owner'?[['garage','Garagem','home'],['shops','Oficinas','shop'],['ochats','Mensagens','chat'],['notifs','Avisos','bell'],['profile','Perfil','user']]:S.role==='shop'?[['dash','Painel','grid'],['agenda','Agenda','cal'],['msgs','Mensagens','chat'],['crm','Clientes','user'],['sprofile','Perfil','shop']]:[];
+ const mu=S.role==='owner'?S.convs.filter(c=>c.who==='me').reduce((a,c)=>a+c.ur.o,0):S.convs.filter(c=>c.shop===MYSHOP).reduce((a,c)=>a+c.ur.s,0);
  app.innerHTML=(v.title||v.back?`<div class="hd">${v.back?`<button class="ib" data-act="back" aria-label="Voltar">${ic('back',2.4)}</button>`:''}<h2>${esc(v.title)}</h2></div>`:'')
   +`<main>${v.body}</main>`
-  +(v.notab||!tabs.length?'':`<nav class="tabs">${tabs.map(([k,n,i])=>`<button class="${v.tab===k?'on':''}" data-tab="${k}">${ic(i)}${n}${(k==='notifs'||k==='dash')&&nb?`<span class="dot">${nb}</span>`:''}</button>`).join('')}</nav>`)
+  +(v.notab||!tabs.length?'':`<nav class="tabs">${tabs.map(([k,n,i])=>`<button class="${v.tab===k?'on':''}" data-tab="${k}">${ic(i)}${n}${(k==='notifs'||k==='dash')&&nb?`<span class="dot">${nb}</span>`:''}${(k==='ochats'||k==='msgs')&&mu?`<span class="dot">${mu}</span>`:''}</button>`).join('')}</nav>`)
   +(S.ui.toast?`<div class="toast" role="status">${esc(S.ui.toast)}</div>`:'');
- const nm=app.querySelector('main');if(nm)nm.scrollTop=keep;S.ui.lastRoute=route();save();
+ const nm=app.querySelector('main');if(nm)nm.scrollTop=v.chat?nm.scrollHeight:keep;S.ui.lastRoute=route();save();
 }
 const setPath=(path,val)=>{const k=path.split('.');let o=S.ui;for(let i=0;i<k.length-1;i++){o=o[k[i]]=o[k[i]]||{}}o[k[k.length-1]]=val};
 const shrink=(file,max)=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)});
@@ -754,6 +940,34 @@ const A={
  okchk(e){S.ui.rate.ok=e.checked;render()},
  sendrate(e){const r=S.recs.find(x=>x.id===e.dataset.id);const u=S.ui.rate;r.now={a:u.a,s:u.s,p:u.p,t:u.t};r.comment=u.comment||'';r.st='confirmado';r.postReady=false;bumpKm(r.plate,r.km);S.ui.rate=null;S.nav.owner=['notifs'];toast('Serviço confirmado. Daqui a 2 dias perguntamos como o carro está.');render()},
  ctr(e){S.ui.ct.reason=e.value;render()},
+ ochat(e){const sid=e.dataset.s;let c=S.convs.find(x=>x.shop===sid&&x.who==='me');if(!c){c={id:'c'+Date.now(),shop:sid,who:'me',ur:{s:0,o:0},msgs:[]};S.convs.push(c)}go('ochat:'+c.id)},
+ startchat(e){const w=e.dataset.w;let c=S.convs.find(x=>x.shop===MYSHOP&&x.who===w);if(!c){c={id:'c'+Date.now(),shop:MYSHOP,who:w,ur:{s:0,o:0},msgs:[]};S.convs.push(c)}go('chat:'+c.id)},
+ qr(e){const i=document.getElementById('msg-in');if(i){i.value=e.dataset.t;i.focus()}},
+ bkd(e){S.ui.bk.date=e.dataset.d;S.ui.bk.h=0;render()},
+ bkh(e){S.ui.bk.h=+e.dataset.h;render()},
+ book(){const u=S.ui.bk;const id='a'+Date.now();S.appts.push({id,shop:u.shop,who:'me',plate:u.plate,svc:u.svc,date:u.date,h:u.h,dur:1,mech:'',st:'solicitado',note:u.note||'',by:'owner'});
+  let c=S.convs.find(x=>x.shop===u.shop&&x.who==='me');if(!c){c={id:'c'+Date.now(),shop:u.shop,who:'me',ur:{s:0,o:0},msgs:[]};S.convs.push(c)}c.msgs.push({f:'o',t:'Pedido de agendamento: '+u.svc+', '+dLabel(u.date)+' às '+u.h+'h ('+carName(u.plate)+').'+(u.note?' '+u.note:''),at:nowStr()});c.ur.s++;
+  if(u.shop===MYSHOP){ensurePerson('me',S.me.name);const p=S.people.find(x=>x.id==='me');if(p.stage!=='cliente')p.stage='agendado'}
+  S.ui.bk=null;S.nav.owner=['garage'];toast('Pedido enviado. A empresa confirma pelo app.');render()},
+ apseen(e){S.appts.find(x=>x.id===e.dataset.id).seen=1;render()},
+ apcancel(e){const a=S.appts.find(x=>x.id===e.dataset.id);a.st='cancelado';a.seen=S.role==='owner'?1:0;back();toast('Agendamento cancelado')},
+ apok(e){const a=S.appts.find(x=>x.id===e.dataset.id);const m=document.getElementById('ap-m').value;if(!m){toast('Escolha o mecânico.');return}a.mech=m;a.h=+document.getElementById('ap-h').value;a.st='confirmado';a.seen=0;const p=S.people.find(x=>x.id===a.who);if(p&&p.stage!=='cliente')p.stage='agendado';toast('Confirmado. O cliente recebe o aviso.');render()},
+ apsave(e){const a=S.appts.find(x=>x.id===e.dataset.id);a.mech=document.getElementById('ap-m').value||a.mech;a.h=+document.getElementById('ap-h').value;a.seen=0;toast('Agendamento atualizado');render()},
+ apdone(e){const a=S.appts.find(x=>x.id===e.dataset.id);a.st='concluido';const p=S.people.find(x=>x.id===a.who);if(p){p.stage='cliente';if(!p.tags.includes('Cliente'))p.tags=[...p.tags.filter(t=>t!=='Lead'),'Cliente']}toast('Concluído');render()},
+ apfor(e){S.ui.nap={who:e.dataset.w.startsWith('x:')?'':e.dataset.w,name:'',plate:(person(e.dataset.w).plates||[])[0]||'',svc:'Troca de óleo',date:addD(today(),1),h:9,dur:1,mech:S.mechs[0].id};go('newap')},
+ newap(e){S.ui.nap={who:'',name:'',plate:'',svc:'Troca de óleo',date:S.ui.agd||today(),h:+e.dataset.h,dur:1,mech:e.dataset.m};go('newap')},
+ agv(e){S.ui.agv=e.dataset.v;render()},
+ agm(e){S.ui.agm=e.dataset.m;render()},
+ agday(e){S.ui.agd=addD(S.ui.agd||today(),+e.dataset.n);render()},
+ agmv(e){const [y,m]=(S.ui.agd||today()).split('-').map(Number);const t=new Date(y,m-1+(+e.dataset.n),1);S.ui.agd=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-01';render()},
+ agym(e){const y=(S.ui.agd||today()).slice(0,4);S.ui.agd=y+'-'+String(+e.dataset.m+1).padStart(2,'0')+'-01';S.ui.agv='month';render()},
+ agpick(e){S.ui.agd=e.dataset.d;S.ui.agv='day';render()},
+ addmech(){const i=document.getElementById('mech-new');const n=i&&i.value.trim();if(!n)return;const cs=['#7a2bd0','#c8282b','#0d7680','#8a5a00'];S.mechs.push({id:'m'+Date.now(),name:n,c:cs[S.mechs.length%cs.length]});toast('Mecânico adicionado à agenda');render()},
+ cst(e){S.ui.cst=e.dataset.s;render()},
+ ctg(e){S.ui.ctg=S.ui.ctg===e.dataset.t?'':e.dataset.t;render()},
+ pstage(e){S.people.find(x=>x.id===e.dataset.id).stage=e.dataset.s;render()},
+ ptag2(e){const p=S.people.find(x=>x.id===e.dataset.id);const t=e.dataset.t;p.tags=p.tags.includes(t)?p.tags.filter(x=>x!==t):[...p.tags,t];render()},
+ pnote(e){const p=S.people.find(x=>x.id===e.dataset.id);p.note=document.getElementById('pnote').value;toast('Anotação salva');render()},
  odosample(){S.ui.nr.odo='sample';toast('Foto de exemplo anexada');render()},
  svc(e){const u=S.ui.nr;const id=e.dataset.id;if(u.svcs[id])delete u.svcs[id];else u.svcs[id]=1;render()},
  rest(e){const f=S.ui.reg;f.est=f.est||[];const id=e.dataset.id;f.est=f.est.includes(id)?f.est.filter(x=>x!==id):[...f.est,id];render()},
@@ -796,11 +1010,18 @@ document.addEventListener('change',async e=>{
 document.addEventListener('input',e=>{
  const t=e.target;if(!t.dataset.b||t.tagName==='SELECT')return;setPath(t.dataset.b,t.value);
  if(t.dataset.live==='shops'){const l=document.getElementById('shoplist');if(l)l.innerHTML=shopList()}
+ if(t.dataset.live==='crm'){const l=document.getElementById('crmlist');if(l)l.innerHTML=crmList()}
  if(t.dataset.live==='km'){const w=document.getElementById('kmw');if(w)w.classList.toggle('on',t.value!==''&&+t.value<lastKm(t.dataset.p))}
  if(t.dataset.live==='tot'){const o=document.getElementById('nrtot');if(o)o.textContent=brl(nrTotal())}
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target.dataset.form;
+ if(f==='send'){const i=document.getElementById('msg-in');const t=i.value.trim();if(!t)return;const c=S.convs.find(x=>x.id===e.target.dataset.c);const side=e.target.dataset.side;c.msgs.push({f:side,t,at:nowStr()});if(side==='o'){c.ur.s++;if(c.shop!==MYSHOP&&c.msgs.filter(m=>m.f==='s').length===0)setTimeout(()=>{c.msgs.push({f:'s',t:'Olá! Recebemos sua mensagem e respondemos em breve. (resposta automática)',at:nowStr()});if(route()==='ochat:'+c.id&&S.role==='owner')render();else c.ur.o++},1200)}else c.ur.o++;
+  if(side==='o'&&c.shop===MYSHOP){ensurePerson('me',S.me.name)}render();return}
+ if(f==='newap'){const u=S.ui.nap;let who=u.who;if(!who){if(!(u.name||'').trim()){toast('Informe o nome do cliente.');return}who='p'+Date.now();S.people.push({id:who,name:u.name.trim(),plates:[],tags:['Cliente'],stage:'agendado',note:'',since:today()})}
+  if(busy(MYSHOP,u.date,+u.h)>=S.mechs.length){toast('Todos os mecânicos ocupados neste horário.');return}
+  if(S.appts.some(a=>a.shop===MYSHOP&&a.mech===u.mech&&a.date===u.date&&a.st!=='cancelado'&&+u.h>=a.h&&+u.h<a.h+a.dur)){toast('Este mecânico já tem agendamento neste horário.');return}
+  S.appts.push({id:'a'+Date.now(),shop:MYSHOP,who,plate:u.plate||'',svc:u.svc,date:u.date,h:+u.h,dur:+u.dur,mech:u.mech,st:'confirmado',note:'',by:'shop',seen:who==='me'?0:1});S.ui.nap=null;S.ui.agd=u.date;S.ui.agv='day';S.nav.shop=['agenda'];toast('Agendado');render();return}
  if(f==='email'){S.me.email=document.getElementById('lg-email').value;S.logged.owner=true;S.nav.owner=['garage'];toast('Bem-vindo!');render()}
  if(f==='shoplogin'){S.logged.shop=true;S.nav.shop=['dash'];render()}
  if(f==='register'){const r=S.ui.reg;if(r.photos.length<3){toast('Envie pelo menos 3 fotos da oficina.');return}

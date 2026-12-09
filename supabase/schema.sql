@@ -356,3 +356,156 @@ create policy "own notifications" on notifications for all using (user_id = auth
 
 -- TODO before production: move status changes (confirm, invoice decision, link decision) into
 -- security definer functions so each role can only change its own columns.
+
+-- ============================================================
+-- Chat, agenda e CRM
+-- ============================================================
+create extension if not exists btree_gist;
+
+create type appointment_status as enum ('pedido', 'confirmado', 'concluido', 'cancelado', 'recusado');
+create type crm_stage as enum ('lead', 'conversa', 'agendado', 'cliente');
+
+create table mechanics (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references shops on delete cascade,
+  name text not null,
+  color text not null default '#0b3fd1',
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- One conversation per owner and shop, like a WhatsApp chat inside the app.
+create table conversations (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references shops on delete cascade,
+  owner_id uuid not null references profiles on delete cascade,
+  plate text references vehicles on delete set null,     -- car the chat started about, if any
+  last_message_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  unique (shop_id, owner_id)
+);
+
+create table messages (
+  id bigint generated always as identity primary key,
+  conversation_id uuid not null references conversations on delete cascade,
+  sender_id uuid not null references profiles on delete cascade,
+  body text not null check (length(body) between 1 and 2000),
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index messages_conv_idx on messages (conversation_id, created_at);
+
+-- CRM: private to the shop. The owner never sees tags, stage or notes.
+create table crm_contacts (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references shops on delete cascade,
+  owner_id uuid references profiles on delete set null,   -- null = contact typed in by the shop (walk-in)
+  name text not null,
+  phone text,                                              -- only if the owner shared it or the shop typed it
+  stage crm_stage not null default 'lead',
+  tags text[] not null default '{}',
+  notes text,
+  source text not null default 'chat',                     -- 'chat', 'agendamento', 'servico', 'manual'
+  created_at timestamptz not null default now(),
+  unique (shop_id, owner_id)
+);
+create index crm_tags_idx on crm_contacts using gin (tags);
+
+create table appointments (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references shops on delete cascade,
+  owner_id uuid references profiles on delete set null,
+  contact_id uuid references crm_contacts on delete set null,
+  plate text references vehicles on delete set null,
+  mechanic_id uuid references mechanics on delete set null,
+  service text not null,
+  starts_at timestamptz not null,
+  ends_at timestamptz not null,
+  status appointment_status not null default 'pedido',
+  note text,
+  created_by uuid not null default auth.uid() references profiles,
+  created_at timestamptz not null default now(),
+  check (ends_at > starts_at),
+  check (owner_id is not null or contact_id is not null),
+  -- a mechanic cannot hold two active bookings at the same time
+  exclude using gist (mechanic_id with =, tstzrange(starts_at, ends_at) with &&)
+    where (mechanic_id is not null and status in ('pedido', 'confirmado'))
+);
+create index appointments_shop_day_idx on appointments (shop_id, starts_at);
+
+-- A new conversation or booking makes the owner a lead in the shop's CRM.
+create or replace function crm_touch(p_shop uuid, p_owner uuid, p_source text, p_stage crm_stage)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_owner is null then return; end if;
+  insert into crm_contacts (shop_id, owner_id, name, source, stage)
+  select p_shop, p_owner, coalesce(full_name, 'Cliente'), p_source, p_stage from profiles where id = p_owner
+  on conflict (shop_id, owner_id) do update
+    set stage = greatest(crm_contacts.stage, excluded.stage);
+end $$;
+
+create or replace function conversation_to_crm() returns trigger language plpgsql security definer set search_path = public as $$
+begin perform crm_touch(new.shop_id, new.owner_id, 'chat', 'conversa'); return new; end $$;
+create trigger conversation_crm after insert on conversations for each row execute function conversation_to_crm();
+
+create or replace function appointment_to_crm() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform crm_touch(new.shop_id, new.owner_id, 'agendamento',
+    case when new.status = 'concluido' then 'cliente'::crm_stage else 'agendado'::crm_stage end);
+  return new;
+end $$;
+create trigger appointment_crm after insert or update of status on appointments for each row execute function appointment_to_crm();
+
+create or replace function message_bump() returns trigger language plpgsql security definer set search_path = public as $$
+begin update conversations set last_message_at = new.created_at where id = new.conversation_id; return new; end $$;
+create trigger message_bump after insert on messages for each row execute function message_bump();
+
+-- Owners may only ask for a slot; the shop confirms, moves, concludes or refuses.
+create or replace function owner_appointment_guard() returns trigger language plpgsql as $$
+begin
+  if new.shop_id = my_shop_id() or is_staff() then return new; end if;
+  if tg_op = 'INSERT' then
+    if new.status <> 'pedido' or new.mechanic_id is not null then
+      raise exception 'Owner bookings start as pedido without a mechanic';
+    end if;
+  elsif new.status <> 'cancelado' or new.starts_at <> old.starts_at or new.mechanic_id is distinct from old.mechanic_id then
+    raise exception 'Owners can only cancel their bookings';
+  end if;
+  return new;
+end $$;
+create trigger appointment_owner_guard before insert or update on appointments for each row execute function owner_appointment_guard();
+
+create or replace function in_conversation(c uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from conversations where id = c and (owner_id = auth.uid() or shop_id = my_shop_id()))
+$$;
+
+alter table mechanics enable row level security;
+alter table conversations enable row level security;
+alter table messages enable row level security;
+alter table crm_contacts enable row level security;
+alter table appointments enable row level security;
+
+create policy "mechanic names are public" on mechanics for select using (true);
+create policy "shop manages mechanics" on mechanics for all using (shop_id = my_shop_id()) with check (shop_id = my_shop_id());
+
+create policy "participants see conversation" on conversations for select using (owner_id = auth.uid() or shop_id = my_shop_id());
+create policy "owner opens conversation" on conversations for insert with check (owner_id = auth.uid());
+
+create policy "participants read messages" on messages for select using (in_conversation(conversation_id));
+create policy "participants send messages" on messages for insert with check (sender_id = auth.uid() and in_conversation(conversation_id));
+create policy "participants mark read" on messages for update using (in_conversation(conversation_id) and sender_id <> auth.uid());
+
+create policy "crm is private to the shop" on crm_contacts for all using (shop_id = my_shop_id()) with check (shop_id = my_shop_id());
+
+create policy "owner sees own bookings" on appointments for select using (owner_id = auth.uid());
+create policy "owner requests booking" on appointments for insert with check (owner_id = auth.uid());
+create policy "owner cancels booking" on appointments for update using (owner_id = auth.uid());
+create policy "shop manages agenda" on appointments for all using (shop_id = my_shop_id()) with check (shop_id = my_shop_id());
+
+-- Busy slots without names, so the owner's booking screen can grey out taken hours.
+create or replace function shop_busy_slots(p_shop uuid, p_from timestamptz, p_to timestamptz)
+returns table (starts_at timestamptz, ends_at timestamptz, mechanic_id uuid)
+language sql stable security definer set search_path = public as $$
+  select starts_at, ends_at, mechanic_id from appointments
+  where shop_id = p_shop and status in ('pedido', 'confirmado') and starts_at < p_to and ends_at > p_from
+$$;

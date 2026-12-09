@@ -52,11 +52,19 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
      7. A equipe confere por amostragem e sempre que algo for marcado. Empresa pega fraudando perde o selo e pode ser suspensa.
    - A quilometragem nunca pode diminuir.
    - A oficina só pode lançar um valor menor com justificativa (por exemplo, painel trocado). O serviço fica marcado "Km abaixo do anterior" e o dono é avisado.
-   - Cada serviço confirmado atualiza a quilometragem do carro. O dono também pode atualizar entre os serviços.
+   - Cada serviço confirmado atualiza a quilometragem do carro. O dono nunca altera a quilometragem; só uma empresa que presta serviço lança o km.
    - A ficha técnica mostra o histórico de quilometragem com o selo "Quilometragem consistente" ou o alerta com a data da redução. A oficina vinculada vê o mesmo histórico, sem nomes de outras oficinas. Isso dá valor ao histórico na hora de vender o carro.
    - No banco, um gatilho (`odometer_guard`) rejeita leituras menores; a regra não depende só da tela.
 10. **Ranking de oficinas:** a média bayesiana da nota de entrega e da nota de 2 dias depois (oficinas com poucas avaliações puxam para 4,2), mais um bônus pela porcentagem de notas fiscais verificadas e por responder às avaliações. As melhores aparecem no topo da busca.
 11. **Cadastro da oficina:** razão social, nome fantasia, CNPJ, inscrição estadual (opcional), telefone ou WhatsApp, e-mail, endereço completo, especialidades, no mínimo 3 fotos (fachada e espaço) e um vídeo de até 60 s. Os links do Google Maps e do Waze são gerados a partir do endereço. O perfil só aparece nas buscas depois que a equipe confere o CNPJ.
+
+12. **Mensagens, agendamento, agenda e CRM:**
+   - **Mensagens:** chat interno entre o dono e a empresa, como um WhatsApp dentro do app. Uma conversa por dono e empresa. O dono abre a conversa pelo perfil da empresa (botão "Mensagem"). O telefone de ninguém aparece; o dono só compartilha se quiser. O perfil mostra "Costuma responder em…", calculado pelo tempo médio de resposta, e isso entra no ranking como bônus.
+   - **Agendamento pelo dono:** escolhe o carro, o serviço, o dia e um horário livre. Os horários ocupados aparecem cinza, sem dizer de quem são. O pedido chega como "Aguardando confirmação"; a empresa confirma, troca o horário ou recusa, e o dono recebe o aviso. O dono só pode cancelar o próprio pedido.
+   - **Agenda da empresa:** visão por ano (quantidade de agendamentos por mês), por mês (calendário com número por dia; laranja quando há pedido aguardando) e por dia (horários das 8h às 17h em colunas por mecânico). A empresa cadastra os mecânicos, atribui cada serviço a um deles e pode lançar agendamentos de clientes que chegaram por telefone ou no balcão. O banco impede o mesmo mecânico em dois serviços no mesmo horário.
+   - **CRM simples:** quem manda mensagem ou agenda vira automaticamente um contato da empresa, com etapa (Novo lead, Em conversa, Agendado, Cliente) que avança sozinha, etiquetas livres (por exemplo, VIP, Frota, Troca de óleo), notas, veículos, agendamentos e serviços. Filtros por etapa, etiqueta, nome e placa. Etiquetas e notas são privadas da empresa; o dono nunca vê.
+   - **LGPD:** o lead só existe porque o dono iniciou o contato. A empresa não exporta a lista nem envia mensagens em massa pelo app; mensagens de retorno (por exemplo, "sua revisão está chegando") ficam para uma fase com opt-in do dono.
+   - **Modelo de negócio:** agenda com vários mecânicos e o CRM são bons candidatos a plano pago da empresa; o chat e o agendamento ficam grátis para o dono.
 
 ## De onde vêm os dados
 
@@ -71,7 +79,7 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
 
 ## Banco de dados
 
-Supabase (plano gratuito para o teste). Esquema em [`supabase/schema.sql`](../supabase/schema.sql), com Row Level Security garantindo as regras 3 e 5 no próprio banco.
+Supabase (plano gratuito para o teste). Esquema em [`supabase/schema.sql`](../supabase/schema.sql), com Row Level Security garantindo as regras 3, 5 e 12 no próprio banco (o CRM é visível só para a empresa; o dono só pede e cancela horários).
 
 Limites do plano gratuito (confirmar no site do Supabase): banco de 500 MB e 1 GB de armazenamento de arquivos. Fotos, vídeos e notas fiscais vão para o Storage, então os vídeos das oficinas devem ser comprimidos ou hospedados à parte quando o número de oficinas crescer.
 
