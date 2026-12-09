@@ -231,11 +231,11 @@ create trigger service_writes_odometer after insert on services
 
 -- ---------- helpers ----------
 create or replace function my_shop_id() returns uuid language sql stable security definer set search_path = public as $$
-  select id from shops where account_id = auth.uid()
+  select id from shops where account_id = (select auth.uid())
 $$;
 
 create or replace function is_staff() returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and kind = 'staff')
+  select exists (select 1 from profiles where id = (select auth.uid()) and kind = 'staff')
 $$;
 
 create or replace function shop_has_access(p text) returns boolean language sql stable security definer set search_path = public as $$
@@ -299,19 +299,19 @@ alter table detailing_services enable row level security;
 alter table shop_detailing_offers enable row level security;
 alter table service_detailing enable row level security;
 
-create policy "own profile" on profiles for all using (id = auth.uid()) with check (id = auth.uid());
+create policy "own profile" on profiles for all using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
-create policy "approved shops are public" on shops for select using (status = 'aprovada' or account_id = auth.uid() or is_staff());
-create policy "shop edits itself" on shops for update using (account_id = auth.uid());
-create policy "shop registers itself" on shops for insert with check (account_id = auth.uid());
+create policy "approved shops are public" on shops for select using (status = 'aprovada' or account_id = (select auth.uid()) or is_staff());
+create policy "shop edits itself" on shops for update using (account_id = (select auth.uid()));
+create policy "shop registers itself" on shops for insert with check (account_id = (select auth.uid()));
 create policy "staff manages shops" on shops for update using (is_staff());
 
 create policy "media is public" on shop_media for select using (true);
 create policy "shop manages its media" on shop_media for all using (shop_id = my_shop_id()) with check (shop_id = my_shop_id());
 
-create policy "owner sees own vehicles" on vehicles for select using (owner_id = auth.uid() or shop_has_access(plate) or is_staff());
-create policy "owner adds vehicles" on vehicles for insert with check (owner_id = auth.uid());
-create policy "owner edits vehicles" on vehicles for update using (owner_id = auth.uid());
+create policy "owner sees own vehicles" on vehicles for select using (owner_id = (select auth.uid()) or shop_has_access(plate) or is_staff());
+create policy "owner adds vehicles" on vehicles for insert with check (owner_id = (select auth.uid()));
+create policy "owner edits vehicles" on vehicles for update using (owner_id = (select auth.uid()));
 -- owners may edit vehicle details but never the odometer
 create or replace function lock_odometer() returns trigger language plpgsql as $$
 begin
@@ -324,11 +324,11 @@ end $$;
 create trigger vehicle_odometer_locked before update on vehicles for each row execute function lock_odometer();
 
 create policy "owner sees links to own cars" on vehicle_links for select
-  using (plate in (select plate from vehicles where owner_id = auth.uid()) or shop_id = my_shop_id());
+  using (plate in (select plate from vehicles where owner_id = (select auth.uid())) or shop_id = my_shop_id());
 create policy "shop requests link" on vehicle_links for insert
   with check (shop_id = my_shop_id() and status in ('pendente','convite'));
 create policy "owner decides link" on vehicle_links for update
-  using (plate in (select plate from vehicles where owner_id = auth.uid()));
+  using (plate in (select plate from vehicles where owner_id = (select auth.uid())));
 
 create policy "catalog is public" on parts_catalog for select using (true);
 create policy "detailing catalog is public" on detailing_services for select using (true);
@@ -341,11 +341,11 @@ create policy "shop adds detailing" on service_detailing for insert
 
 -- Owners read their services directly; shops read their own rows here and others through shop_vehicle_history.
 create policy "owner reads services" on services for select
-  using (plate in (select plate from vehicles where owner_id = auth.uid()) or shop_id = my_shop_id() or is_staff());
+  using (plate in (select plate from vehicles where owner_id = (select auth.uid())) or shop_id = my_shop_id() or is_staff());
 create policy "shop creates service on linked car" on services for insert
   with check (shop_id = my_shop_id() and shop_has_access(plate) and status = 'aguardando');
 create policy "owner confirms or contests" on services for update
-  using (plate in (select plate from vehicles where owner_id = auth.uid()));
+  using (plate in (select plate from vehicles where owner_id = (select auth.uid())));
 create policy "shop uploads invoice" on services for update using (shop_id = my_shop_id());
 create policy "staff decides invoice" on services for update using (is_staff());
 
@@ -356,17 +356,17 @@ create policy "shop adds parts" on service_parts for insert
 
 create policy "ratings are public" on ratings for select using (true);
 create policy "owner rates" on ratings for insert
-  with check (service_id in (select s.id from services s join vehicles v on v.plate = s.plate where v.owner_id = auth.uid()));
+  with check (service_id in (select s.id from services s join vehicles v on v.plate = s.plate where v.owner_id = (select auth.uid())));
 create policy "owner updates rating" on ratings for update
-  using (service_id in (select s.id from services s join vehicles v on v.plate = s.plate where v.owner_id = auth.uid()));
+  using (service_id in (select s.id from services s join vehicles v on v.plate = s.plate where v.owner_id = (select auth.uid())));
 create policy "shop replies" on ratings for update
   using (service_id in (select id from services where shop_id = my_shop_id()));
 
 create policy "odometer follows vehicle" on odometer_readings for select
-  using (plate in (select plate from vehicles where owner_id = auth.uid()) or shop_has_access(plate) or is_staff());
+  using (plate in (select plate from vehicles where owner_id = (select auth.uid())) or shop_has_access(plate) or is_staff());
 -- no insert policy: readings are only written by the service trigger
 
-create policy "own notifications" on notifications for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own notifications" on notifications for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 -- TODO before production: move status changes (confirm, invoice decision, link decision) into
 -- security definer functions so each role can only change its own columns.
@@ -494,7 +494,7 @@ end $$;
 create trigger appointment_owner_guard before insert or update on appointments for each row execute function owner_appointment_guard();
 
 create or replace function in_conversation(c uuid) returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from conversations where id = c and (owner_id = auth.uid() or shop_id = my_shop_id()))
+  select exists (select 1 from conversations where id = c and (owner_id = (select auth.uid()) or shop_id = my_shop_id()))
 $$;
 
 alter table mechanics enable row level security;
@@ -506,18 +506,18 @@ alter table appointments enable row level security;
 create policy "mechanic names are public" on mechanics for select using (true);
 create policy "shop manages mechanics" on mechanics for all using (shop_id = my_shop_id()) with check (shop_id = my_shop_id());
 
-create policy "participants see conversation" on conversations for select using (owner_id = auth.uid() or shop_id = my_shop_id());
-create policy "owner opens conversation" on conversations for insert with check (owner_id = auth.uid());
+create policy "participants see conversation" on conversations for select using (owner_id = (select auth.uid()) or shop_id = my_shop_id());
+create policy "owner opens conversation" on conversations for insert with check (owner_id = (select auth.uid()));
 
 create policy "participants read messages" on messages for select using (in_conversation(conversation_id));
-create policy "participants send messages" on messages for insert with check (sender_id = auth.uid() and in_conversation(conversation_id));
-create policy "participants mark read" on messages for update using (in_conversation(conversation_id) and sender_id <> auth.uid());
+create policy "participants send messages" on messages for insert with check (sender_id = (select auth.uid()) and in_conversation(conversation_id));
+create policy "participants mark read" on messages for update using (in_conversation(conversation_id) and sender_id <> (select auth.uid()));
 
 create policy "crm is private to the shop" on crm_contacts for all using (shop_id = my_shop_id()) with check (shop_id = my_shop_id());
 
-create policy "owner sees own bookings" on appointments for select using (owner_id = auth.uid());
-create policy "owner requests booking" on appointments for insert with check (owner_id = auth.uid());
-create policy "owner cancels booking" on appointments for update using (owner_id = auth.uid());
+create policy "owner sees own bookings" on appointments for select using (owner_id = (select auth.uid()));
+create policy "owner requests booking" on appointments for insert with check (owner_id = (select auth.uid()));
+create policy "owner cancels booking" on appointments for update using (owner_id = (select auth.uid()));
 create policy "shop manages agenda" on appointments for all using (shop_id = my_shop_id()) with check (shop_id = my_shop_id());
 
 -- Busy slots without names, so the owner's booking screen can grey out taken hours.
@@ -567,7 +567,7 @@ alter table services add constraint declared_shape check (
   or (not declared and shop_id is not null and status <> 'declarado'));
 
 create policy "owner declares past service" on services for insert
-  with check (declared and plate in (select plate from vehicles where owner_id = auth.uid()));
+  with check (declared and plate in (select plate from vehicles where owner_id = (select auth.uid())));
 
 create or replace view shop_vehicle_history with (security_invoker = true) as
 select s.id, s.plate, s.category, s.service_date, s.odometer_km, s.problem, s.work_done, s.status, s.invoice_status,
@@ -691,7 +691,7 @@ create table checkins (
 -- Mechanic login (Plus): sees own agenda, updates status, never sees values
 alter table mechanics add column account_id uuid unique references profiles on delete set null;
 create or replace function my_mechanic_ids() returns setof uuid language sql stable security definer set search_path = public as $$
-  select id from mechanics where account_id = auth.uid()
+  select id from mechanics where account_id = (select auth.uid())
 $$;
 
 -- Retention: reminders sent and promotions (only to consenting owners)
@@ -731,33 +731,33 @@ alter table checkins enable row level security;
 alter table return_reminders enable row level security;
 alter table promotions enable row level security;
 
-create policy "seller manages transfer" on vehicle_transfers for all using (from_owner = auth.uid()) with check (from_owner = auth.uid());
-create policy "owner manages share links" on share_links for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
-create policy "owner manages consent" on shop_consents for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create policy "seller manages transfer" on vehicle_transfers for all using (from_owner = (select auth.uid())) with check (from_owner = (select auth.uid()));
+create policy "owner manages share links" on share_links for all using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
+create policy "owner manages consent" on shop_consents for all using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
 create policy "shop reads consent" on shop_consents for select using (shop_id = my_shop_id());
 
-create policy "owner manages requests" on quote_requests for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create policy "owner manages requests" on quote_requests for all using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
 create policy "shop sees requests sent to it" on quote_requests for select
   using (id in (select request_id from quote_request_shops where shop_id = my_shop_id()));
 create policy "owner picks shops" on quote_request_shops for insert
-  with check (request_id in (select id from quote_requests where owner_id = auth.uid()));
+  with check (request_id in (select id from quote_requests where owner_id = (select auth.uid())));
 create policy "request shops visible" on quote_request_shops for select
-  using (shop_id = my_shop_id() or request_id in (select id from quote_requests where owner_id = auth.uid()));
+  using (shop_id = my_shop_id() or request_id in (select id from quote_requests where owner_id = (select auth.uid())));
 
 -- quotes are a Pro feature
 create policy "shop sends quotes" on quotes for insert with check (shop_id = my_shop_id() and shop_plan(shop_id) in ('pro', 'plus'));
 create policy "shop reads own quotes" on quotes for select using (shop_id = my_shop_id());
-create policy "owner reads own quotes" on quotes for select using (owner_id = auth.uid());
-create policy "owner answers quote" on quotes for update using (owner_id = auth.uid());
+create policy "owner reads own quotes" on quotes for select using (owner_id = (select auth.uid()));
+create policy "owner answers quote" on quotes for update using (owner_id = (select auth.uid()));
 create policy "items follow quote" on quote_items for select using (quote_id in (select id from quotes));
 create policy "shop writes items" on quote_items for insert
   with check (quote_id in (select id from quotes where shop_id = my_shop_id() and status = 'enviado'));
 create policy "owner approves items" on quote_items for update
-  using (quote_id in (select id from quotes where owner_id = auth.uid() and status = 'enviado'));
+  using (quote_id in (select id from quotes where owner_id = (select auth.uid()) and status = 'enviado'));
 
 create or replace function quote_item_owner_guard() returns trigger language plpgsql as $$
 begin
-  if exists (select 1 from quotes where id = new.quote_id and owner_id = auth.uid())
+  if exists (select 1 from quotes where id = new.quote_id and owner_id = (select auth.uid()))
      and (new.value <> old.value or new.description <> old.description or new.kind <> old.kind or new.need <> old.need) then
     raise exception 'Owners only approve or refuse items';
   end if;
@@ -772,7 +772,7 @@ create policy "checkin follows appointment" on checkins for select using (appoin
 create policy "shop or mechanic checks in" on checkins for insert
   with check (appointment_id in (select id from appointments where shop_id = my_shop_id() or mechanic_id in (select my_mechanic_ids())));
 create policy "owner confirms checkin" on checkins for update
-  using (appointment_id in (select id from appointments where owner_id = auth.uid()));
+  using (appointment_id in (select id from appointments where owner_id = (select auth.uid())));
 
 create policy "mechanic sees own agenda" on appointments for select using (mechanic_id in (select my_mechanic_ids()));
 create policy "mechanic updates status" on appointments for update using (mechanic_id in (select my_mechanic_ids()));
