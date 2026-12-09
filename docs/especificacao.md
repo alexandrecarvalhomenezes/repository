@@ -1,0 +1,56 @@
+# O Meu Mecânico — especificação do produto
+
+Documento vivo. Registra o que foi pedido, como o protótipo v2 resolve e o que falta para a versão real.
+
+## Visão
+
+Um histórico de manutenção do carro que pertence ao dono, é lançado pela oficina e confirmado pelo dono. As avaliações e as notas fiscais conferidas geram um ranking público de oficinas (modelo parecido com o iFood).
+
+## Perfis
+
+| Perfil | Entra com | Vê |
+|---|---|---|
+| Proprietário | Google ou e-mail e senha | Seus veículos, histórico completo (oficinas e valores), avisos, busca de oficinas |
+| Oficina (empresa) | CNPJ e senha, depois de cadastro aprovado | Veículos vinculados, histórico deles sem nome nem valores de outras oficinas, pendências, perfil público |
+| Equipe O Meu Mecânico | Acesso interno | Fila de notas fiscais para aprovar ou recusar, aprovação de cadastros de oficina |
+
+## Regras de negócio
+
+1. **Placa é a chave única do veículo.** Um veículo tem um só dono ativo. Se a placa já tiver dono, a transferência exige o CRLV.
+2. **Um dono pode ter vários veículos** (vários cartões na garagem).
+3. **Vínculo oficina–veículo só com aceite do dono.** A oficina digita a placa e o dono recebe um aviso dentro do app (Aceitar ou Recusar). Sem aceite, a oficina não vê histórico nem lança serviço. Se a placa não tem dono no app, fica como convite.
+4. **O dono pode remover o acesso** de uma oficina a qualquer momento.
+5. **Privacidade entre oficinas.** A oficina vê o que foi feito e as peças trocadas por outras oficinas, mas não vê o nome delas nem os valores.
+6. **Fluxo de um serviço:**
+   1. A oficina lança: tipo (mecânica, funilaria e pintura, vidros, elétrica, pneus e rodas, acessórios), km, problema identificado, o que foi feito, peças (com imagem), horas de mão de obra, valor da hora e valor das peças.
+   2. O dono recebe um aviso, confere, confirma que foi feito e pago (ou contesta) e avalia na hora: atendimento, serviço prestado, proatividade e pontualidade (de 1 a 5).
+   3. Dois dias depois, recebe um novo aviso: "o carro se manteve bem?" (de 1 a 5, com marcadores como "problema voltou").
+   4. A oficina envia a foto da nota fiscal ou do cupom.
+   5. A equipe confere a nota (prestador, CNPJ, data, placa e valor). Se aprovada, o serviço ganha o selo **Verificado**. Sem nota, fica com a marca **Sem nota fiscal**.
+7. **Ranking de oficinas:** a média bayesiana da nota de entrega e da nota de 2 dias depois (oficinas com poucas avaliações puxam para 4,2), mais um bônus pela porcentagem de notas fiscais verificadas e por responder às avaliações. As melhores aparecem no topo da busca.
+8. **Cadastro da oficina:** razão social, nome fantasia, CNPJ, inscrição estadual (opcional), telefone ou WhatsApp, e-mail, endereço completo, especialidades, no mínimo 3 fotos (fachada e espaço) e um vídeo de até 60 s. Os links do Google Maps e do Waze são gerados a partir do endereço. O perfil só aparece nas buscas depois que a equipe confere o CNPJ.
+
+## De onde vêm os dados
+
+| Dado | Fonte sugerida | Custo | Observação |
+|---|---|---|---|
+| Marca, modelo, ano e versão | Tabela FIPE (API pública da FIPE ou o espelho gratuito parallelum.com.br/fipe) | Grátis | Serve para o cadastro manual com listas de seleção |
+| Dados pela placa (marca, modelo, ano, cor, motor e potência) | APIs pagas de consulta veicular (há vários fornecedores no Brasil) | De centavos a cerca de R$ 1 por consulta | Escolher o fornecedor por preço e cobertura. Cachear cada placa para não pagar duas vezes |
+| Ficha do motor (cilindrada, potência, câmbio) | O fornecedor da placa ou a versão da FIPE | Incluso ou grátis | A FIPE traz isso no nome da versão |
+| Manual do proprietário | Portais oficiais das montadoras (a maioria publica os PDFs de graça) | Grátis para abrir o link | Hospedar uma cópia dentro do app exige autorização da montadora (direitos autorais). Fase 1: link para o PDF oficial por modelo e ano. Fase 2: parcerias para exibir dentro do app |
+| Catálogo de peças com imagens | Catálogos de autopeças (por exemplo, TecDoc) ou base própria | Pago (licença) ou trabalho interno | Fase 1: catálogo próprio com cerca de 200 peças genéricas e ícones. Fase 2: catálogo por aplicação (peça certa para cada carro) |
+| Transcrição de áudio da oficina | API de voz para texto mais IA para preencher os campos | Cerca de R$ 0,03 a 0,10 por minuto | Deixar para depois, como combinado. O protótipo já mostra onde entra |
+
+## Banco de dados
+
+Supabase (plano gratuito para o teste). Esquema em [`supabase/schema.sql`](../supabase/schema.sql), com Row Level Security garantindo as regras 3 e 5 no próprio banco.
+
+Limites do plano gratuito (confirmar no site do Supabase): banco de 500 MB e 1 GB de armazenamento de arquivos. Fotos, vídeos e notas fiscais vão para o Storage, então os vídeos das oficinas devem ser comprimidos ou hospedados à parte quando o número de oficinas crescer.
+
+## Próximos passos
+
+1. Avaliar o protótipo v2 e ajustar o visual e os fluxos.
+2. Criar o projeto no Supabase e aplicar o `schema.sql`.
+3. Construir o app real (PWA em Next.js ou React e Supabase) reaproveitando as telas do protótipo.
+4. Contratar a API de placa e importar a FIPE.
+5. Fase 2: manual dentro do app, catálogo por aplicação e ditado por áudio.

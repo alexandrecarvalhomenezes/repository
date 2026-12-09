@@ -1,0 +1,243 @@
+-- O Meu Mecânico — first database schema for Supabase (Postgres)
+-- Apply in the Supabase SQL editor. Row Level Security enforces:
+--   * a shop only sees a vehicle after the owner accepted the link
+--   * shops never see other shops' names or prices for the same vehicle
+--   * owners see everything about their own vehicles
+
+create extension if not exists pgcrypto;
+
+-- ---------- accounts ----------
+create type account_kind as enum ('owner', 'shop', 'staff');
+
+create table profiles (
+  id uuid primary key references auth.users on delete cascade,
+  kind account_kind not null default 'owner',
+  full_name text,
+  phone text,
+  created_at timestamptz not null default now()
+);
+
+create table shops (
+  id uuid primary key default gen_random_uuid(),
+  account_id uuid not null unique references profiles on delete cascade,
+  legal_name text not null,          -- razão social
+  trade_name text not null,          -- nome fantasia
+  cnpj text not null unique,
+  state_registration text,           -- inscrição estadual
+  phone text not null,
+  email text not null,
+  cep text not null,
+  street text not null,
+  number text not null,
+  district text not null,
+  city text not null,
+  state char(2) not null,
+  lat double precision,
+  lng double precision,
+  specialties text[] not null default '{}',
+  opening_hours text,
+  status text not null default 'em_analise' check (status in ('em_analise','aprovada','suspensa')),
+  created_at timestamptz not null default now()
+);
+
+create table shop_media (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references shops on delete cascade,
+  kind text not null check (kind in ('foto','video')),
+  storage_path text not null,
+  position int not null default 0
+);
+
+-- ---------- vehicles ----------
+create table vehicles (
+  plate text primary key check (plate ~ '^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$'),
+  owner_id uuid references profiles on delete set null,   -- null = invited, no owner yet
+  brand text not null,
+  model text not null,
+  version text,
+  model_year int,
+  manufacture_year int,
+  engine text,
+  power text,
+  fuel text,
+  transmission text,
+  color text,
+  fipe_code text,
+  odometer_km int,
+  lookup_source text,                -- 'placa_api', 'fipe', 'manual'
+  lookup_raw jsonb,                  -- cached plate lookup, avoids paying twice
+  created_at timestamptz not null default now()
+);
+
+create table vehicle_links (
+  shop_id uuid not null references shops on delete cascade,
+  plate text not null references vehicles on delete cascade,
+  status text not null default 'pendente' check (status in ('pendente','convite','ativo','recusado','removido')),
+  requested_at timestamptz not null default now(),
+  decided_at timestamptz,
+  primary key (shop_id, plate)
+);
+
+-- ---------- parts catalog ----------
+create table parts_catalog (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  category text not null check (category in ('mecanica','funilaria','vidros','eletrica','pneus','acessorios')),
+  reference_price numeric(10,2),
+  image_path text                    -- white background product image in Storage
+);
+
+-- ---------- services ----------
+create table services (
+  id uuid primary key default gen_random_uuid(),
+  plate text not null references vehicles on delete cascade,
+  shop_id uuid not null references shops,
+  category text not null check (category in ('mecanica','funilaria','vidros','eletrica','pneus','acessorios')),
+  service_date date not null default current_date,
+  odometer_km int,
+  problem text not null,
+  work_done text not null,
+  labor_hours numeric(5,2) not null default 0,
+  labor_value numeric(10,2) not null default 0,
+  parts_value numeric(10,2) not null default 0,
+  status text not null default 'aguardando' check (status in ('aguardando','confirmado','contestado')),
+  invoice_status text not null default 'nenhuma' check (invoice_status in ('nenhuma','analise','verificada','recusada')),
+  invoice_path text,
+  confirmed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table service_parts (
+  service_id uuid not null references services on delete cascade,
+  part_id uuid not null references parts_catalog,
+  quantity int not null default 1 check (quantity > 0),
+  primary key (service_id, part_id)
+);
+
+create table ratings (
+  service_id uuid primary key references services on delete cascade,
+  attendance smallint check (attendance between 1 and 5),     -- atendimento
+  service smallint check (service between 1 and 5),           -- serviço prestado
+  proactivity smallint check (proactivity between 1 and 5),   -- proatividade
+  punctuality smallint check (punctuality between 1 and 5),   -- pontualidade
+  after_two_days smallint check (after_two_days between 1 and 5),
+  after_tags text[] not null default '{}',
+  comment text,
+  shop_reply text,
+  rated_at timestamptz not null default now(),
+  after_rated_at timestamptz
+);
+
+create table notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references profiles on delete cascade,
+  kind text not null,                -- 'vinculo', 'confirmar_servico', 'avaliar_pos', 'enviar_nf', 'nf_decidida'
+  ref_id text,
+  due_at timestamptz not null default now(),   -- 'avaliar_pos' is due two days after confirmation
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+-- ---------- helpers ----------
+create or replace function my_shop_id() returns uuid language sql stable security definer set search_path = public as $$
+  select id from shops where account_id = auth.uid()
+$$;
+
+create or replace function is_staff() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from profiles where id = auth.uid() and kind = 'staff')
+$$;
+
+create or replace function shop_has_access(p text) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from vehicle_links where plate = p and shop_id = my_shop_id() and status = 'ativo')
+$$;
+
+-- What a shop sees of a vehicle's history: no other shop's name or prices.
+create or replace view shop_vehicle_history with (security_invoker = true) as
+select s.id, s.plate, s.category, s.service_date, s.odometer_km, s.problem, s.work_done, s.status, s.invoice_status,
+       case when s.shop_id = my_shop_id() then s.shop_id end as shop_id,
+       case when s.shop_id = my_shop_id() then s.labor_value end as labor_value,
+       case when s.shop_id = my_shop_id() then s.parts_value end as parts_value
+from services s
+where shop_has_access(s.plate);
+
+-- Public ranking (bayesian average, prior 4.2 with weight 20, plus invoice and reply bonuses)
+create or replace view shop_ranking as
+with r as (
+  select sv.shop_id,
+         count(rt.*) as n,
+         avg((rt.attendance + rt.service + rt.proactivity + rt.punctuality) / 4.0) as at_delivery,
+         avg(rt.after_two_days) as after_two_days,
+         avg(case when sv.invoice_status = 'verificada' then 1.0 else 0 end) as invoice_share,
+         bool_or(rt.shop_reply is not null) as replies
+  from services sv join ratings rt on rt.service_id = sv.id
+  where sv.status = 'confirmado'
+  group by sv.shop_id
+)
+select sh.id, sh.trade_name, sh.district, sh.city, sh.specialties, r.n, r.at_delivery, r.after_two_days, r.invoice_share,
+       ((coalesce((r.at_delivery + coalesce(r.after_two_days, r.at_delivery)) / 2, 0) * r.n + 4.2 * 20) / (r.n + 20))
+       + 0.15 * coalesce(r.invoice_share, 0) + case when r.replies then 0.05 else 0 end as score
+from shops sh join r on r.shop_id = sh.id
+where sh.status = 'aprovada';
+
+-- ---------- row level security ----------
+alter table profiles enable row level security;
+alter table shops enable row level security;
+alter table shop_media enable row level security;
+alter table vehicles enable row level security;
+alter table vehicle_links enable row level security;
+alter table parts_catalog enable row level security;
+alter table services enable row level security;
+alter table service_parts enable row level security;
+alter table ratings enable row level security;
+alter table notifications enable row level security;
+
+create policy "own profile" on profiles for all using (id = auth.uid()) with check (id = auth.uid());
+
+create policy "approved shops are public" on shops for select using (status = 'aprovada' or account_id = auth.uid() or is_staff());
+create policy "shop edits itself" on shops for update using (account_id = auth.uid());
+create policy "shop registers itself" on shops for insert with check (account_id = auth.uid());
+create policy "staff manages shops" on shops for update using (is_staff());
+
+create policy "media is public" on shop_media for select using (true);
+create policy "shop manages its media" on shop_media for all using (shop_id = my_shop_id()) with check (shop_id = my_shop_id());
+
+create policy "owner sees own vehicles" on vehicles for select using (owner_id = auth.uid() or shop_has_access(plate) or is_staff());
+create policy "owner adds vehicles" on vehicles for insert with check (owner_id = auth.uid());
+create policy "owner edits vehicles" on vehicles for update using (owner_id = auth.uid());
+
+create policy "owner sees links to own cars" on vehicle_links for select
+  using (plate in (select plate from vehicles where owner_id = auth.uid()) or shop_id = my_shop_id());
+create policy "shop requests link" on vehicle_links for insert
+  with check (shop_id = my_shop_id() and status in ('pendente','convite'));
+create policy "owner decides link" on vehicle_links for update
+  using (plate in (select plate from vehicles where owner_id = auth.uid()));
+
+create policy "catalog is public" on parts_catalog for select using (true);
+
+-- Owners read their services directly; shops read their own rows here and others through shop_vehicle_history.
+create policy "owner reads services" on services for select
+  using (plate in (select plate from vehicles where owner_id = auth.uid()) or shop_id = my_shop_id() or is_staff());
+create policy "shop creates service on linked car" on services for insert
+  with check (shop_id = my_shop_id() and shop_has_access(plate) and status = 'aguardando');
+create policy "owner confirms or contests" on services for update
+  using (plate in (select plate from vehicles where owner_id = auth.uid()));
+create policy "shop uploads invoice" on services for update using (shop_id = my_shop_id());
+create policy "staff decides invoice" on services for update using (is_staff());
+
+create policy "parts follow service" on service_parts for select
+  using (service_id in (select id from services) or service_id in (select id from shop_vehicle_history));
+create policy "shop adds parts" on service_parts for insert
+  with check (service_id in (select id from services where shop_id = my_shop_id() and status = 'aguardando'));
+
+create policy "ratings are public" on ratings for select using (true);
+create policy "owner rates" on ratings for insert
+  with check (service_id in (select s.id from services s join vehicles v on v.plate = s.plate where v.owner_id = auth.uid()));
+create policy "owner updates rating" on ratings for update
+  using (service_id in (select s.id from services s join vehicles v on v.plate = s.plate where v.owner_id = auth.uid()));
+create policy "shop replies" on ratings for update
+  using (service_id in (select id from services where shop_id = my_shop_id()));
+
+create policy "own notifications" on notifications for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- TODO before production: move status changes (confirm, invoice decision, link decision) into
+-- security definer functions so each role can only change its own columns.
