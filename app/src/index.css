@@ -101,3 +101,27 @@ input:disabled { background: var(--soft); color: var(--mut); }
   .kv dd { margin-bottom: .5rem; }
   .who .mut { display: none; }
 }
+
+.eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: .75rem; font-weight: 700; color: var(--blue-ink); margin-bottom: .25rem; }
+.plate-tag { display: inline-block; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-weight: 700; font-size: .85em; letter-spacing: .06em; padding: .1rem .45rem; border: 1.5px solid var(--ink); border-top-width: 5px; border-top-color: var(--blue); border-radius: 5px; background: var(--bg); color: var(--ink); vertical-align: middle; }
+.plate-input { font-family: ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.cars { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.card.car { display: flex; flex-direction: column; gap: .3rem; text-decoration: none; color: inherit; margin: 0; font-weight: 400; transition: border-color .15s; }
+.card.car:hover { border-color: var(--blue); }
+.card.car .plate-tag { align-self: flex-start; margin-bottom: .2rem; }
+.card.incoming { border: 2px solid var(--blue); background: var(--blue2); }
+.card.pending { border-color: var(--wait); background: var(--waitbg); }
+.back { display: inline-block; margin-bottom: .75rem; text-decoration: none; }
+.big { font-size: 1.6rem; font-weight: 800; margin: 0 0 .25rem; }
+.owners { list-style: none; padding: 0; margin: 0 0 1rem; border-left: 2px solid var(--line); }
+.owners li { position: relative; padding: .35rem 0 .75rem 1rem; display: flex; flex-direction: column; }
+.owners li::before { content: ''; position: absolute; left: -7px; top: .6rem; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--mut); }
+.owners li.you::before { background: var(--blue); border-color: var(--blue); }
+.owners .num { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--mut); }
+.owners .who-name { font-weight: 700; }
+.small-seg { grid-template-columns: 1fr 1fr; margin: .3rem 0 .6rem; }
+.small-seg button { align-items: center; padding: .55rem; }
+.btn.danger { color: var(--bad); }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.label { display: block; }
+.inline-form { margin-top: .5rem; }

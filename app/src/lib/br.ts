@@ -51,3 +51,20 @@ export async function lookupCep(cep: string): Promise<CepResult | null> {
 }
 
 export const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ')
+
+// Plates: old format ABC1234 or Mercosul ABC1D23. Stored uppercase without dash.
+export const normalizePlate = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7)
+export const validPlate = (v: string) => /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(normalizePlate(v))
+export const showPlate = (p: string) => (/^[A-Z]{3}[0-9]{4}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : p)
+
+// "2026-12-09" -> "09/12/2026" (dates without time zone shift)
+export function fmtDate(d: string | null | undefined) {
+  if (!d) return ''
+  const [y, m, day] = d.slice(0, 10).split('-')
+  return `${day}/${m}/${y}`
+}
+
+export const todayISO = () => {
+  const d = new Date()
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+}

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
+import Carro from './pages/Carro'
 import CriarConta from './pages/CriarConta'
 import Dono from './pages/Dono'
 import Entrar from './pages/Entrar'
@@ -32,6 +33,14 @@ function Home() {
   return <Dono />
 }
 
+function OwnerOnly({ children }: { children: React.ReactNode }) {
+  const { session, profile, loading } = useAuth()
+  if (loading) return <Spinner />
+  if (!session) return <Navigate to="/entrar" replace />
+  if (profile && profile.kind !== 'owner') return <Navigate to="/" replace />
+  return <>{children}</>
+}
+
 function GuestOnly({ children }: { children: React.ReactNode }) {
   const { session, loading } = useAuth()
   if (loading) return <Spinner />
@@ -44,6 +53,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/carro/:plate" element={<OwnerOnly><Carro /></OwnerOnly>} />
           <Route path="/entrar" element={<GuestOnly><Entrar /></GuestOnly>} />
           <Route path="/criar-conta" element={<GuestOnly><CriarConta /></GuestOnly>} />
           <Route path="/esqueci-senha" element={<EsqueciSenha />} />

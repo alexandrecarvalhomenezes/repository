@@ -253,3 +253,17 @@ grant execute on function public.decline_transfer(uuid) to authenticated;
 grant execute on function public.cancel_transfer(uuid) to authenticated;
 grant execute on function public.vehicle_owners(text) to authenticated;
 grant execute on function public.vehicle_owners_public(text) to anon, authenticated;
+
+-- What the person receiving a car sees before accepting: the car and who is sending it ("Ana S.")
+create or replace function public.my_incoming_transfers()
+returns table (id uuid, plate text, brand text, model text, model_year int, color text, reason transfer_reason, transfer_date date, from_name text, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select t.id, t.plate, v.brand, v.model, v.model_year, v.color, t.reason, t.transfer_date, short_name(p.full_name), t.created_at
+  from vehicle_transfers t
+  join vehicles v on v.plate = t.plate
+  left join profiles p on p.id = t.from_owner
+  where t.status = 'pendente' and t.from_owner <> (select auth.uid()) and is_transfer_recipient(t.to_contact)
+  order by t.created_at
+$$;
+revoke execute on function public.my_incoming_transfers() from public, anon;
+grant execute on function public.my_incoming_transfers() to authenticated;

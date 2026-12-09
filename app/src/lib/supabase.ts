@@ -51,3 +51,53 @@ export function authMessage(message: string): string {
   if (m.includes('failed to fetch') || m.includes('network')) return 'Sem conexão. Verifique a internet e tente de novo.'
   return message
 }
+
+export type Vehicle = {
+  plate: string
+  owner_id: string | null
+  brand: string
+  model: string
+  version: string | null
+  model_year: number | null
+  manufacture_year: number | null
+  color: string | null
+  odometer_km: number | null
+  previous_owners_declared: number | null
+}
+
+export type TransferReason = 'venda' | 'doacao' | 'troca' | 'heranca' | 'outro'
+
+export const REASONS: Record<TransferReason, string> = {
+  venda: 'Venda',
+  doacao: 'Doação',
+  troca: 'Troca',
+  heranca: 'Herança',
+  outro: 'Outro',
+}
+
+export type Transfer = {
+  id: string
+  plate: string
+  from_owner: string
+  to_contact: string
+  to_owner: string | null
+  status: 'pendente' | 'aceita' | 'recusada' | 'cancelada'
+  reason: TransferReason
+  reason_note: string | null
+  transfer_date: string
+  created_at: string
+}
+
+export type OwnerRow = {
+  owner_number: number
+  display_name: string | null
+  started_at: string
+  ended_at: string | null
+  end_reason: TransferReason | null
+  is_you: boolean
+}
+
+// Postgres errors raised by our functions are already in Portuguese.
+export function dbMessage(message: string, fallback = 'Não foi possível concluir. Tente de novo.') {
+  return /[áàâãéêíóôõúç]|^(Só|Já|Para|Informe|Explique|Entre|Este|Você|O contato|A data|Transferência)/i.test(message) ? message : fallback
+}
