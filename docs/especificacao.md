@@ -27,8 +27,15 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
    3. Dois dias depois, recebe um novo aviso: "o carro se manteve bem?" (de 1 a 5, com marcadores como "problema voltou").
    4. A oficina envia a foto da nota fiscal ou do cupom.
    5. A equipe confere a nota (prestador, CNPJ, data, placa e valor). Se aprovada, o serviço ganha o selo **Verificado**. Sem nota, fica com a marca **Sem nota fiscal**.
-7. **Ranking de oficinas:** a média bayesiana da nota de entrega e da nota de 2 dias depois (oficinas com poucas avaliações puxam para 4,2), mais um bônus pela porcentagem de notas fiscais verificadas e por responder às avaliações. As melhores aparecem no topo da busca.
-8. **Cadastro da oficina:** razão social, nome fantasia, CNPJ, inscrição estadual (opcional), telefone ou WhatsApp, e-mail, endereço completo, especialidades, no mínimo 3 fotos (fachada e espaço) e um vídeo de até 60 s. Os links do Google Maps e do Waze são gerados a partir do endereço. O perfil só aparece nas buscas depois que a equipe confere o CNPJ.
+7. **Quilometragem obrigatória e sem redução** (contra a adulteração do hodômetro):
+   - Todo serviço exige a quilometragem do painel. A oficina vê o último registro do carro antes de lançar.
+   - A quilometragem nunca pode diminuir. O dono não consegue informar um valor menor que o último registro.
+   - A oficina só pode lançar um valor menor com justificativa (por exemplo, painel trocado). O serviço fica marcado "Km abaixo do anterior" e o dono é avisado.
+   - Cada serviço confirmado atualiza a quilometragem do carro. O dono também pode atualizar entre os serviços.
+   - A ficha técnica mostra o histórico de quilometragem com o selo "Quilometragem consistente" ou o alerta com a data da redução. A oficina vinculada vê o mesmo histórico, sem nomes de outras oficinas. Isso dá valor ao histórico na hora de vender o carro.
+   - No banco, um gatilho (`odometer_guard`) rejeita leituras menores; a regra não depende só da tela.
+8. **Ranking de oficinas:** a média bayesiana da nota de entrega e da nota de 2 dias depois (oficinas com poucas avaliações puxam para 4,2), mais um bônus pela porcentagem de notas fiscais verificadas e por responder às avaliações. As melhores aparecem no topo da busca.
+9. **Cadastro da oficina:** razão social, nome fantasia, CNPJ, inscrição estadual (opcional), telefone ou WhatsApp, e-mail, endereço completo, especialidades, no mínimo 3 fotos (fachada e espaço) e um vídeo de até 60 s. Os links do Google Maps e do Waze são gerados a partir do endereço. O perfil só aparece nas buscas depois que a equipe confere o CNPJ.
 
 ## De onde vêm os dados
 

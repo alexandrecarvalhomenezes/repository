@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O Meu Mecânico — Protótipo v2</title>
-<meta name="claude:search" content="Protótipo navegável de um aplicativo de histórico de manutenção de carros, com área do proprietário e área da oficina. O dono cadastra veículos pela placa, aceita vínculos de oficinas, confirma serviços e avalia; a oficina registra manutenções com peças, mão de obra e nota fiscal. Visual de app de celular com placas no padrão Mercosul, parecido com um app de delivery para encontrar oficinas bem avaliadas.">
+<meta name="claude:search" content="Protótipo navegável de um aplicativo de histórico de manutenção de carros, com área do proprietário e área da oficina. O dono cadastra veículos pela placa, aceita vínculos de oficinas, confirma serviços e avalia; a oficina registra manutenções com peças, mão de obra e nota fiscal. Cada serviço registra a quilometragem, que nunca pode diminuir. Visual de app de celular com placas no padrão Mercosul, parecido com um app de delivery para encontrar oficinas bem avaliadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -170,6 +170,12 @@ input.plin{font:700 26px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-s
 .bar i{display:block;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
 .bar i:after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--blue);border-radius:4px}
 .bar b{text-align:right;font-variant-numeric:tabular-nums}
+.kmr{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.kmr i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--blue) var(--w),var(--soft) var(--w))}
+.kmr i.bad{background:linear-gradient(90deg,var(--bad) var(--w),var(--soft) var(--w))}
+.kmr b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.kmr .small{grid-column:2/4}
+.kmw{display:none}.kmw.on{display:block}
 .big{font:700 54px/1 'Barlow Condensed','Arial Narrow',sans-serif}
 .nav2{display:flex;gap:8px;margin-top:10px}
 .nav2 a{flex:1;text-decoration:none;text-align:center;border:1px solid var(--line);border-radius:12px;padding:11px;font-weight:700;min-height:46px}
@@ -338,12 +344,12 @@ function seed(){return{v:2,role:'owner',logged:{owner:false,shop:false},nav:{own
   {id:'r5',plate:'QWE4F56',shop:'s1',cat:'mec',date:'2026-11-28',km:61000,prob:'Luz da injeção acesa e falha em marcha lenta',done:'Troca das 4 velas e limpeza do corpo de borboleta.',parts:[['vela',4]],hours:1.5,labor:220,partsVal:288,st:'confirmado',nf:'verificada',now:{a:5,s:5,p:5,t:5},post:5,postReady:true,comment:'',reply:''},
   {id:'r6',plate:'KLM3D21',shop:'s1',cat:'ele',date:'2026-12-02',km:39750,prob:'Bateria descarregando de um dia para o outro',done:'Troca da bateria e teste do alternador (ok).',parts:[['bateria',1]],hours:.5,labor:60,partsVal:520,st:'confirmado',nf:'nenhuma',now:{a:5,s:4,p:5,t:5},post:null,postReady:false,comment:'',reply:''}
  ],
- shopEdit:{},decisions:[],ui:{}};}
+ shopEdit:{},decisions:[],kmlog:[{plate:'RIO2A18',date:'2026-11-02',km:20800}],ui:{}};}
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 if(!S||S.v!==2)S=seed();
-S.ui=S.ui||{};
+S.ui=S.ui||{};S.kmlog=S.kmlog||[];
 const save=()=>{try{const c={...S,ui:{}};localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 
 const shopInfo=id=>({...SHOPS[id],...(id===MYSHOP?S.shopEdit:{})});
@@ -353,6 +359,22 @@ const mine=()=>S.vehicles.filter(v=>v.owner==='me');
 const isMine=p=>mine().some(v=>v.plate===p);
 const recTotal=r=>(+r.labor||0)+(+r.partsVal||0);
 const linkOf=(shop,plate)=>S.links.find(l=>l.shop===shop&&l.plate===plate);
+/* odometer: every service and every owner update is a reading; readings can never go down */
+function kmReadings(p,view){
+ const rs=S.recs.filter(r=>r.plate===p&&r.st!=='contestado'&&r.km>0).map(r=>({date:r.date,km:+r.km,src:view==='shop'&&r.shop!==MYSHOP?'Outra oficina':shopInfo(r.shop).name,kind:'oficina',ok:r.st==='confirmado',flag:r.kmFlag||'',id:r.id}));
+ const os=S.kmlog.filter(k=>k.plate===p).map(k=>({date:k.date,km:+k.km,src:'Dono do carro',kind:'dono',ok:true,flag:''}));
+ return [...rs,...os].sort((a,b)=>a.date.localeCompare(b.date)||a.km-b.km);
+}
+const lastKm=(p,exceptId)=>{const v=S.vehicles.find(x=>x.plate===p);return Math.max(v?+v.km||0:0,...kmReadings(p).filter(k=>k.id!==exceptId).map(k=>k.km),0)};
+const lastRead=p=>{const k=kmReadings(p);return k[k.length-1]};
+const bumpKm=(p,km)=>{const v=S.vehicles.find(x=>x.plate===p);if(v&&+km>(+v.km||0))v.km=+km};
+function kmDrops(p){const k=kmReadings(p);const out=[];let mx=0;k.forEach(x=>{if(x.km<mx)out.push(x);mx=Math.max(mx,x.km)});return out}
+function kmBlock(p,view){
+ const k=kmReadings(p,view);const drops=kmDrops(p);const mx=Math.max(...k.map(x=>x.km),1);
+ const seal=drops.length?`<div class="lock" style="background:var(--badbg);color:var(--bad)">${ic('shield')}<span>Atenção: quilometragem menor que um registro anterior em ${drops.map(d=>fmtD(d.date)).join(', ')}.${drops[0].flag?' Justificativa da oficina: '+esc(drops[0].flag)+'.':''}</span></div>`
+  :`<div class="card" style="display:flex;gap:10px;align-items:center">${ic('shield')}<span style="font-size:14px"><b>Quilometragem consistente.</b> ${k.length} registro${k.length===1?'':'s'}, nenhum valor menor que o anterior.</span></div>`;
+ return `<h3 class="sec">Histórico de quilometragem</h3>${seal}<div style="margin-top:10px">${k.slice().reverse().map(x=>`<div class="kmr"><span class="dt">${fmtD(x.date)}</span><i style="--w:${Math.round(x.km/mx*100)}%"${drops.includes(x)?' class="bad"':''}></i><b>${num(x.km)} km</b><span class="small">${esc(x.src)}${x.kind==='oficina'&&!x.ok?' · aguardando confirmação':''}</span></div>`).join('')||'<p class="small">Nenhum registro ainda.</p>'}</div>`;
+}
 
 const plate=(p,big)=>`<span class="plate${big?' big':''}"><span class="pb"><i></i>BRASIL<i class="fl"></i></span><span class="pn">${esc(p)}</span></span>`;
 function badge(r){
@@ -365,7 +387,7 @@ function badge(r){
 }
 function recCard(r,view){
  const hide=view==='shop'&&r.shop!==MYSHOP;
- return `<button class="rc" data-go="${view==='shop'?'srec':'rec'}:${r.id}"><div class="rch"><span class="cat">${CATS[r.cat]}</span><span class="dt">${fmtD(r.date)} · ${num(r.km)} km</span></div><b>${esc(r.prob)}</b><p>${esc(r.done)}</p><div class="pp">${r.parts.slice(0,5).map(([id])=>`<span class="pi">${pic(id)}</span>`).join('')}</div><div class="rcf"><span>${hide?'Outra oficina':esc(shopInfo(r.shop).name)}</span>${hide?'':`<b>${brl(recTotal(r))}</b>`}</div>${badge(r)}</button>`;
+ return `<button class="rc" data-go="${view==='shop'?'srec':'rec'}:${r.id}"><div class="rch"><span class="cat">${CATS[r.cat]}</span><span class="dt">${fmtD(r.date)} · ${num(r.km)} km</span></div><b>${esc(r.prob)}</b><p>${esc(r.done)}</p><div class="pp">${r.parts.slice(0,5).map(([id])=>`<span class="pi">${pic(id)}</span>`).join('')}</div><div class="rcf"><span>${hide?'Outra oficina':esc(shopInfo(r.shop).name)}</span>${hide?'':`<b>${brl(recTotal(r))}</b>`}</div>${badge(r)}${r.kmFlag?' <span class="bd bad">Km abaixo do anterior</span>':''}</button>`;
 }
 
 function shopStats(id){
@@ -426,7 +448,7 @@ OS.garage=()=>{
  const vs=mine();const nn=ownerNotifs().length;
  return{title:'Minha garagem',tab:'garage',body:`<div class="pad">${nn?`<button class="nt hot" style="width:100%;text-align:left;background:none" data-tab="notifs"><b>${nn} ${nn>1?'avisos pedem':'aviso pede'} sua ação</b><p>Vínculos de oficina, serviços para confirmar e avaliações.</p></button>`:''}
  ${vs.map(v=>{const s=specOf(v.plate);const rs=S.recs.filter(r=>r.plate===v.plate).sort((a,b)=>b.date.localeCompare(a.date));const last=rs[0];const pend=rs.filter(r=>r.st==='aguardando').length+S.links.filter(l=>l.plate===v.plate&&l.st==='pendente').length;
- return `<button class="vcard" data-go="veh:${v.plate}"><div class="vtop">${plate(v.plate)}${carSvg(s.tipo,s.cor)}</div><div class="vmeta"><b>${esc(s.marca+' '+s.modelo)}</b><span>${esc(s.versao)} · ${esc(s.ano)}</span><span>${esc(s.motor)} · ${esc(s.pot)} · ${esc(s.comb)}</span></div><div class="vfoot"><span>${num(v.km)} km</span>${last?`<span>Último serviço ${fmtD(last.date)}</span>`:'<span>Sem serviços ainda</span>'}${pend?`<span class="bd wait" style="margin:0">${pend} pendente${pend>1?'s':''}</span>`:''}</div></button>`}).join('')||'<div class="empty">Nenhum veículo ainda. Cadastre o primeiro pela placa.</div>'}
+ return `<button class="vcard" data-go="veh:${v.plate}"><div class="vtop">${plate(v.plate)}${carSvg(s.tipo,s.cor)}</div><div class="vmeta"><b>${esc(s.marca+' '+s.modelo)}</b><span>${esc(s.versao)} · ${esc(s.ano)}</span><span>${esc(s.motor)} · ${esc(s.pot)} · ${esc(s.comb)}</span></div><div class="vfoot"><span>${num(v.km)} km${kmDrops(v.plate).length?' · <b style="color:var(--bad)">km inconsistente</b>':''}</span>${last?`<span>Último serviço ${fmtD(last.date)}</span>`:'<span>Sem serviços ainda</span>'}${pend?`<span class="bd wait" style="margin:0">${pend} pendente${pend>1?'s':''}</span>`:''}</div></button>`}).join('')||'<div class="empty">Nenhum veículo ainda. Cadastre o primeiro pela placa.</div>'}
  <button class="add" data-go="addveh">${ic('plus')}Adicionar veículo pela placa</button></div>`};
 };
 
@@ -462,7 +484,7 @@ OS.veh=p=>{
  }else if(tab==='ficha'){
   const ls=S.links.filter(l=>l.plate===p&&l.st==='ativo');
   body=`<div class="pad"><div class="card"><dl class="dl"><dt>Placa</dt><dd>${esc(p)}</dd><dt>Marca</dt><dd>${esc(s.marca)}</dd><dt>Modelo</dt><dd>${esc(s.modelo)}</dd><dt>Versão</dt><dd>${esc(s.versao)}</dd><dt>Ano fab./modelo</dt><dd>${esc(s.ano)}</dd><dt>Motor</dt><dd>${esc(s.motor)}</dd><dt>Potência</dt><dd>${esc(s.pot)}</dd><dt>Combustível</dt><dd>${esc(s.comb)}</dd><dt>Câmbio</dt><dd>${esc(s.cambio)}</dd><dt>Cor</dt><dd>${esc(s.cor)}</dd></dl></div>
-  <label class="f" style="margin-top:14px">Quilometragem atual<div style="display:flex;gap:8px"><input type="number" inputmode="numeric" id="km-${esc(p)}" value="${v?v.km:''}"><button class="btn blue" style="width:auto" data-act="savekm" data-p="${esc(p)}">Salvar</button></div></label>
+  <label class="f" style="margin-top:14px">Atualizar quilometragem <small>último registro: ${num(lastKm(p))} km. Não é possível informar menos.</small><div style="display:flex;gap:8px"><input type="number" inputmode="numeric" id="km-${esc(p)}" min="${lastKm(p)}" placeholder="${lastKm(p)}"><button class="btn blue" style="width:auto" data-act="savekm" data-p="${esc(p)}">Salvar</button></div></label>${kmBlock(p,'owner')}
   <h3 class="sec">Oficinas com acesso ao histórico</h3>${ls.map(l=>`<div class="srow"><span>${esc(shopInfo(l.shop).name)}</span><button class="lnk" data-act="unlink" data-s="${l.shop}" data-p="${esc(p)}">Remover acesso</button></div>`).join('')||'<p class="small">Nenhuma oficina tem acesso.</p>'}
   <p class="small">Oficinas veem o que foi feito e as peças trocadas, mas não veem o nome de outras oficinas nem valores pagos a elas.</p></div>`;
  }else{
@@ -482,7 +504,7 @@ OS.veh=p=>{
 function recDetail(r,view){
  const hide=view==='shop'&&r.shop!==MYSHOP;const sh=shopInfo(r.shop);
  return `<div class="pad"><div class="rch"><span class="cat">${CATS[r.cat]}</span><span class="dt">${fmtD(r.date)} · ${num(r.km)} km</span></div>
- <h3 style="font:800 22px/1.2 Figtree,system-ui,sans-serif;margin:8px 0 4px">${esc(r.prob)}</h3>${badge(r)}
+ <h3 style="font:800 22px/1.2 Figtree,system-ui,sans-serif;margin:8px 0 4px">${esc(r.prob)}</h3>${badge(r)}${r.kmFlag?` <span class="bd bad">Km abaixo do registro anterior</span><p class="small">Justificativa da oficina: ${esc(r.kmFlag)}</p>`:''}
  <div class="card" style="margin-top:14px"><dl class="dl"><dt>Oficina</dt><dd>${hide?'Outra oficina':esc(sh.name)}</dd><dt>Veículo</dt><dd>${esc(carName(r.plate))} · ${esc(r.plate)}</dd></dl></div>
  <h4 class="sec">Problema identificado</h4><p style="margin:0">${esc(r.prob)}</p>
  <h4 class="sec">O que foi feito</h4><p style="margin:0">${esc(r.done)}</p>
@@ -504,7 +526,7 @@ const starRow=(k,label,val,ctx)=>`<div class="srow"><span>${label}</span><div cl
 OS.rate=id=>{const r=S.recs.find(x=>x.id===id);const u=S.ui.rate&&S.ui.rate.id===id?S.ui.rate:(S.ui.rate={id,a:0,s:0,p:0,t:0,ok:false,comment:''});const done=CRIT.every(([k])=>u[k]>0)&&u.ok;
  return{title:'Confirmar serviço',back:1,body:`${recDetail(r,'owner')}<div class="pad" style="padding-top:0"><h4 class="sec">Avalie agora, na entrega</h4>${CRIT.map(([k,n])=>starRow(k,n,u[k],'rate')).join('')}
  <label class="f" style="margin-top:12px">Comentário <small>opcional, fica público no perfil da oficina</small><textarea data-b="rate.comment">${esc(u.comment)}</textarea></label>
- <label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;font-size:15px"><input type="checkbox" style="width:22px;min-height:22px;margin-top:2px" data-act="okchk"${u.ok?' checked':''}> Confirmo que o serviço foi feito e que paguei ${brl(recTotal(r))}.</label>
+ <label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;font-size:15px"><input type="checkbox" style="width:22px;min-height:22px;margin-top:2px" data-act="okchk"${u.ok?' checked':''}> Confirmo que o serviço foi feito, que paguei ${brl(recTotal(r))} e que o painel marcava ${num(r.km)} km.</label>
  <button class="btn" data-act="sendrate" data-id="${id}"${done?'':' disabled'}>Confirmar e enviar avaliação</button>
  <button class="btn sec2" style="margin-top:8px" data-act="contest" data-id="${id}">Não reconheço este serviço</button></div>`}};
 
@@ -580,14 +602,16 @@ SS.addplate=()=>{const st=S.ui.sp;const ready=st&&(st.state==='found'||((st.stat
 
 SS.svehicle=p=>{const s=specOf(p),l=linkOf(MYSHOP,p);const rs=S.recs.filter(r=>r.plate===p&&r.st!=='contestado').sort((a,b)=>b.date.localeCompare(a.date));
  return{title:carName(p),back:1,body:`<div class="hero">${plate(p,1)}<h3>${esc(s.marca+' '+s.modelo)}</h3><p>${esc(s.versao)} · ${esc(s.ano)}<br>${esc(s.motor)} · ${esc(s.pot)} · ${esc(s.comb)}</p>${carSvg(s.tipo,s.cor)}</div><div class="pad">
- ${l&&l.st==='ativo'?`<button class="btn" data-act="newrec" data-p="${esc(p)}">Registrar manutenção</button><h4 class="sec">Histórico do veículo (${rs.length})</h4><p class="small" style="margin:-4px 0 10px">Serviços de outras oficinas aparecem sem nome e sem valores.</p>${rs.map(r=>recCard(r,'shop')).join('')}`
+ ${l&&l.st==='ativo'?`<button class="btn" data-act="newrec" data-p="${esc(p)}">Registrar manutenção</button><h4 class="sec">Histórico do veículo (${rs.length})</h4><p class="small" style="margin:-4px 0 10px">Serviços de outras oficinas aparecem sem nome e sem valores.</p>${rs.map(r=>recCard(r,'shop')).join('')}${kmBlock(p,'shop')}`
  :`<div class="lock">${ic('shield')}<span>Aguardando o proprietário aceitar. O histórico e o lançamento de serviços liberam depois do aceite.</span></div>`}</div>`}};
 
 SS.newrec=p=>{const u=S.ui.nr||(S.ui.nr={cat:'mec',pcat:'',km:'',prob:'',done:'',parts:{},hours:'',rate:120,pv:''});const s=specOf(p);const selCat=u.pcat||u.cat;
  const parts=Object.entries(u.parts).filter(([,q])=>q>0);
  const catalog=PARTS.filter(x=>selCat==='all'||x[2]===selCat);
  return{title:'Nova manutenção',back:1,body:`<form data-form="newrec" data-p="${esc(p)}"><div class="pad"><div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">${plate(p)}<div><b>${esc(s.marca+' '+s.modelo)}</b><div class="small">${esc(s.versao)} · ${esc(s.ano)}</div></div></div>
- <div class="row2"><label class="f">Tipo de serviço<select data-b="nr.cat" data-rr="1">${Object.entries(CATS).map(([k,n])=>`<option value="${k}"${u.cat===k?' selected':''}>${n}</option>`).join('')}</select></label><label class="f">Km na entrada<input type="number" inputmode="numeric" data-b="nr.km" value="${esc(u.km)}" required></label></div>
+ <div class="row2"><label class="f">Tipo de serviço<select data-b="nr.cat" data-rr="1">${Object.entries(CATS).map(([k,n])=>`<option value="${k}"${u.cat===k?' selected':''}>${n}</option>`).join('')}</select></label><label class="f">Km do painel <small>obrigatório</small><input type="number" inputmode="numeric" min="1" data-b="nr.km" data-live="km" data-p="${esc(p)}" value="${esc(u.km)}" required></label></div>
+ <p class="small" style="margin:-6px 0 10px">Último registro deste carro: <b>${num(lastKm(p))} km</b>${lastRead(p)?' em '+fmtD(lastRead(p).date):''}. A quilometragem do carro é atualizada com este serviço.</p>
+ <div class="kmw${u.km!==''&&+u.km<lastKm(p)?' on':''}" id="kmw"><div class="lock" style="background:var(--badbg);color:var(--bad);margin-bottom:10px">${ic('shield')}<span>Km menor que o último registro. Confira o painel. Se o hodômetro foi trocado ou houve erro no registro anterior, explique abaixo: o serviço fica marcado e o dono é avisado.</span></div><label class="f">Justificativa<textarea data-b="nr.kmj" placeholder="Ex.: painel substituído em garantia, nota em anexo">${esc(u.kmj||'')}</textarea></label></div>
  <div class="mic">${ic('mic')}<span>Ditar por áudio e a IA preenche: em breve. Por enquanto, digite.</span></div>
  <label class="f">Problema identificado<textarea data-b="nr.prob" required placeholder="Ex.: ruído na suspensão dianteira ao passar em lombadas">${esc(u.prob)}</textarea></label>
  <label class="f">O que foi feito<textarea data-b="nr.done" required placeholder="Ex.: troca dos amortecedores dianteiros e batentes">${esc(u.done)}</textarea></label>
@@ -668,13 +692,15 @@ const A={
   S.vehicles.push({plate:p,owner:'me',km:+st.km||0,...(spec?{spec}:{})});S.ui.av=null;S.nav.owner=['garage','veh:'+p];S.ui.vtab='hist';toast('Veículo salvo na sua garagem');render()},
  vtab(e){S.ui.vtab=e.dataset.t;render()},
  vcat(e){S.ui.vcat=e.dataset.c;render()},
- savekm(e){const p=e.dataset.p;const v=S.vehicles.find(x=>x.plate===p);const el=document.getElementById('km-'+p);if(v&&el){v.km=+el.value||v.km;toast('Quilometragem atualizada')}render()},
+ savekm(e){const p=e.dataset.p;const v=S.vehicles.find(x=>x.plate===p);const el=document.getElementById('km-'+p);const km=Math.round(+(el&&el.value));if(!v||!km)return toast('Informe a quilometragem do painel.'),render();
+  const last=lastKm(p);if(km<last){toast('Não é possível reduzir: o último registro é '+num(last)+' km.');return render()}
+  S.kmlog.push({plate:p,date:today(),km});bumpKm(p,km);toast('Quilometragem atualizada');render()},
  unlink(e){const l=linkOf(e.dataset.s,e.dataset.p);if(l)l.st='recusado';toast('Acesso removido');render()},
  link(e){const l=linkOf(e.dataset.s,e.dataset.p);l.st=e.dataset.v;toast(l.st==='ativo'?'Oficina vinculada ao seu carro':'Pedido recusado');render()},
  sim2(e){const r=S.recs.find(x=>x.id===e.dataset.id);r.postReady=true;render()},
  star(e){const u=S.ui[e.dataset.ctx];u[e.dataset.k]=+e.dataset.n;render()},
  okchk(e){S.ui.rate.ok=e.checked;render()},
- sendrate(e){const r=S.recs.find(x=>x.id===e.dataset.id);const u=S.ui.rate;r.now={a:u.a,s:u.s,p:u.p,t:u.t};r.comment=u.comment||'';r.st='confirmado';r.postReady=false;S.ui.rate=null;S.nav.owner=['notifs'];toast('Serviço confirmado. Daqui a 2 dias perguntamos como o carro está.');render()},
+ sendrate(e){const r=S.recs.find(x=>x.id===e.dataset.id);const u=S.ui.rate;r.now={a:u.a,s:u.s,p:u.p,t:u.t};r.comment=u.comment||'';r.st='confirmado';r.postReady=false;bumpKm(r.plate,r.km);S.ui.rate=null;S.nav.owner=['notifs'];toast('Serviço confirmado. Daqui a 2 dias perguntamos como o carro está.');render()},
  contest(e){const r=S.recs.find(x=>x.id===e.dataset.id);r.st='contestado';S.nav.owner=['notifs'];toast('Serviço contestado. Nossa equipe vai falar com você e com a oficina.');render()},
  ptag(e){const u=S.ui.post;const t=e.dataset.t;u.tags=u.tags.includes(t)?u.tags.filter(x=>x!==t):[...u.tags,t];render()},
  sendpost(e){const r=S.recs.find(x=>x.id===e.dataset.id);r.post=S.ui.post.v;S.ui.post=null;S.nav.owner=['notifs'];toast('Obrigado! A nota entrou na média da oficina.');render()},
@@ -713,6 +739,7 @@ document.addEventListener('change',async e=>{
 document.addEventListener('input',e=>{
  const t=e.target;if(!t.dataset.b||t.tagName==='SELECT')return;setPath(t.dataset.b,t.value);
  if(t.dataset.live==='shops'){const l=document.getElementById('shoplist');if(l)l.innerHTML=shopList()}
+ if(t.dataset.live==='km'){const w=document.getElementById('kmw');if(w)w.classList.toggle('on',t.value!==''&&+t.value<lastKm(t.dataset.p))}
  if(t.dataset.live==='tot'){const o=document.getElementById('nrtot');if(o)o.textContent=brl(nrTotal())}
 });
 document.addEventListener('submit',e=>{
@@ -722,9 +749,11 @@ document.addEventListener('submit',e=>{
  if(f==='register'){const r=S.ui.reg;if(r.photos.length<3){toast('Envie pelo menos 3 fotos da oficina.');return}
   S.shopEdit={name:r.fantasia,razao:r.razao,cnpj:r.cnpj,fone:r.fone,addr:`${r.rua}, ${r.num} — ${r.bairro}, ${r.cidade}`,tags:r.tags.length?r.tags:SHOPS.s1.tags,photos:r.photos,video:r.video};
   S.logged.shop=true;S.nav.shop=['sprofile'];toast('Cadastro enviado. Perfil em análise pela equipe.');render()}
- if(f==='newrec'){const u=S.ui.nr;const p=e.target.dataset.p;if(!(+u.hours>=0)||!u.prob||!u.done){toast('Preencha problema, serviço e horas.');return}
+ if(f==='newrec'){const u=S.ui.nr;const p=e.target.dataset.p;if(!(+u.km>0)){toast('A quilometragem do painel é obrigatória.');return}
+  const lk=lastKm(p);if(+u.km<lk&&!(u.kmj||'').trim()){toast('Km menor que o último registro ('+num(lk)+' km). Explique na justificativa.');render();return}
+  if(!(+u.hours>=0)||!u.prob||!u.done){toast('Preencha problema, serviço e horas.');return}
   const pv=u.pv===''||u.pv==null?partsRef():+u.pv;
-  S.recs.push({id:'r'+Date.now(),plate:p,shop:MYSHOP,cat:u.cat,date:today(),km:+u.km||0,prob:u.prob,done:u.done,parts:Object.entries(u.parts),hours:+u.hours||0,labor:(+u.hours||0)*(+u.rate||0),partsVal:pv,st:'aguardando',nf:'nenhuma',now:null,post:null,postReady:false,comment:'',reply:''});
+  S.recs.push({id:'r'+Date.now(),plate:p,shop:MYSHOP,cat:u.cat,date:today(),km:Math.round(+u.km),kmFlag:+u.km<lk?u.kmj.trim():'',prob:u.prob,done:u.done,parts:Object.entries(u.parts),hours:+u.hours||0,labor:(+u.hours||0)*(+u.rate||0),partsVal:pv,st:'aguardando',nf:'nenhuma',now:null,post:null,postReady:false,comment:'',reply:''});
   S.ui.nr=null;S.nav.shop=['svehicles','svehicle:'+p];toast('Enviado. O proprietário confirma pelo app.');render()}
 });
 render();

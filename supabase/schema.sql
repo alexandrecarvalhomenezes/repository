@@ -94,7 +94,8 @@ create table services (
   shop_id uuid not null references shops,
   category text not null check (category in ('mecanica','funilaria','vidros','eletrica','pneus','acessorios')),
   service_date date not null default current_date,
-  odometer_km int,
+  odometer_km int not null check (odometer_km > 0),   -- mandatory on every service
+  odometer_note text,                -- required justification when lower than the last reading
   problem text not null,
   work_done text not null,
   labor_hours numeric(5,2) not null default 0,
@@ -137,6 +138,49 @@ create table notifications (
   read_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+-- ---------- odometer ----------
+-- Every service and every owner update is a reading. A reading lower than the highest
+-- previous one is rejected, unless it carries a justification; then it is kept and flagged.
+create table odometer_readings (
+  id uuid primary key default gen_random_uuid(),
+  plate text not null references vehicles on delete cascade,
+  km int not null check (km > 0),
+  read_on date not null default current_date,
+  source text not null check (source in ('oficina','dono')),
+  service_id uuid references services on delete cascade,
+  note text,
+  flagged boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create or replace function check_odometer() returns trigger language plpgsql security definer set search_path = public as $$
+declare top int;
+begin
+  select max(km) into top from odometer_readings where plate = new.plate;
+  if top is not null and new.km < top then
+    if new.source = 'dono' or coalesce(trim(new.note), '') = '' then
+      raise exception 'Quilometragem % menor que o ultimo registro (% km)', new.km, top;
+    end if;
+    new.flagged := true;
+  end if;
+  update vehicles set odometer_km = greatest(coalesce(odometer_km, 0), new.km) where plate = new.plate;
+  return new;
+end $$;
+
+create trigger odometer_guard before insert on odometer_readings
+  for each row execute function check_odometer();
+
+-- each service writes its reading automatically
+create or replace function service_odometer() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into odometer_readings (plate, km, read_on, source, service_id, note)
+  values (new.plate, new.odometer_km, new.service_date, 'oficina', new.id, new.odometer_note);
+  return new;
+end $$;
+
+create trigger service_writes_odometer after insert on services
+  for each row execute function service_odometer();
 
 -- ---------- helpers ----------
 create or replace function my_shop_id() returns uuid language sql stable security definer set search_path = public as $$
@@ -190,6 +234,7 @@ alter table services enable row level security;
 alter table service_parts enable row level security;
 alter table ratings enable row level security;
 alter table notifications enable row level security;
+alter table odometer_readings enable row level security;
 
 create policy "own profile" on profiles for all using (id = auth.uid()) with check (id = auth.uid());
 
@@ -236,6 +281,11 @@ create policy "owner updates rating" on ratings for update
   using (service_id in (select s.id from services s join vehicles v on v.plate = s.plate where v.owner_id = auth.uid()));
 create policy "shop replies" on ratings for update
   using (service_id in (select id from services where shop_id = my_shop_id()));
+
+create policy "odometer follows vehicle" on odometer_readings for select
+  using (plate in (select plate from vehicles where owner_id = auth.uid()) or shop_has_access(plate) or is_staff());
+create policy "owner logs odometer" on odometer_readings for insert
+  with check (source = 'dono' and plate in (select plate from vehicles where owner_id = auth.uid()));
 
 create policy "own notifications" on notifications for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
