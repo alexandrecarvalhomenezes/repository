@@ -377,7 +377,8 @@ alter table services add constraint km_required_outside_detailing
 -- ============================================================
 -- Chat, agenda e CRM
 -- ============================================================
-create extension if not exists btree_gist;
+create schema if not exists extensions;
+create extension if not exists btree_gist with schema extensions;
 
 create type appointment_status as enum ('pedido', 'confirmado', 'concluido', 'cancelado', 'recusado');
 create type crm_stage as enum ('lead', 'conversa', 'agendado', 'cliente');
@@ -824,3 +825,42 @@ create or replace view mechanic_agenda with (security_invoker = true) as
 select a.id, a.shop_id, a.plate, a.mechanic_id, a.service, a.starts_at, a.ends_at, a.status, a.os_status, a.note
 from appointments a
 where a.mechanic_id in (select my_mechanic_ids());
+
+-- ---------- hardening (Supabase Security Advisor) ----------
+-- 1) Fixed search_path on every function
+alter function public.lock_odometer() set search_path = public;
+alter function public.owner_appointment_guard() set search_path = public;
+alter function public.quote_request_max_three() set search_path = public;
+alter function public.promotion_weekly_limit() set search_path = public;
+alter function public.quote_item_owner_guard() set search_path = public;
+alter function public.appointment_role_guard() set search_path = public;
+alter function public.mechanics_plan_limit() set search_path = public;
+
+-- 2) Extensions out of the public schema
+create schema if not exists extensions;
+-- (btree_gist is already created in the extensions schema above)
+
+-- 3) Trigger functions are never called directly (triggers still fire without EXECUTE)
+do $$
+declare f record;
+begin
+  for f in
+    select p.oid::regprocedure as sig
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.prorettype = 'trigger'::regtype
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f.sig);
+  end loop;
+end $$;
+
+-- 4) Internal helper used only inside triggers
+revoke execute on function public.crm_touch(uuid, uuid, text, crm_stage) from public, anon, authenticated;
+
+-- 5) Booking slots only for signed-in users
+revoke execute on function public.shop_busy_slots(uuid, timestamptz, timestamptz) from public, anon;
+grant execute on function public.shop_busy_slots(uuid, timestamptz, timestamptz) to authenticated;
+
+-- Kept on purpose (Advisor will still list them): my_shop_id, is_staff, shop_has_access,
+-- in_conversation, shop_plan and my_mechanic_ids are used inside RLS policies that anonymous
+-- visitors also evaluate (e.g. the public list of shops); they return nothing useful without a
+-- login. shop_ranking() is the public ranking.
