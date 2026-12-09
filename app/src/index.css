@@ -125,3 +125,19 @@ input:disabled { background: var(--soft); color: var(--mut); }
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .label { display: block; }
 .inline-form { margin-top: .5rem; }
+
+.h3 { font-size: .95rem; margin: 1.25rem 0 .5rem; }
+.seal-line { background: var(--okbg); color: var(--blue-ink); border-radius: 10px; padding: .55rem .8rem; font-size: .925rem; }
+.seal { border: 1px solid var(--line); border-left-width: 5px; border-radius: 12px; padding: .85rem; margin-bottom: .75rem; }
+.seal.ok { border-left-color: var(--blue); background: var(--okbg); }
+.seal.wait { border-left-color: var(--wait); background: var(--waitbg); }
+.seal.bad { border-left-color: var(--bad); background: var(--badbg); }
+.seal p { margin: .15rem 0 0; }
+.seal-head { display: flex; gap: .7rem; align-items: flex-start; }
+.seal-badge { font-size: 1.4rem; line-height: 1; }
+.seal-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.file-btn { display: inline-flex; align-items: center; }
+.sub-form { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: .5rem; }
+.cov-history { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
+.cov-history li { display: flex; flex-direction: column; }
+input[type=file] { padding: .55rem; }

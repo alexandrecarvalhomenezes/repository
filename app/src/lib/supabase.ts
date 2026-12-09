@@ -101,3 +101,30 @@ export type OwnerRow = {
 export function dbMessage(message: string, fallback = 'Não foi possível concluir. Tente de novo.') {
   return /[áàâãéêíóôõúç]|^(Só|Já|Para|Informe|Explique|Entre|Este|Você|O contato|A data|Transferência)/i.test(message) ? message : fallback
 }
+
+export type CoverageKind = 'seguro' | 'protecao_veicular'
+
+export type Coverage = {
+  id: string
+  kind: CoverageKind
+  provider_name: string
+  policy_number: string | null
+  starts_on: string
+  ends_on: string | null
+  status: 'informada' | 'em_analise' | 'verificada' | 'recusada' | 'cancelada'
+  review_note: string | null
+  document_path: string | null
+  confirmed_month: string | null
+  last_proof_status: 'em_analise' | 'verificada' | 'recusada' | null
+  is_mine: boolean
+}
+
+export const COVERAGE_KIND: Record<CoverageKind, string> = { seguro: 'Seguro', protecao_veicular: 'Proteção veicular' }
+
+export async function uploadPrivate(bucket: string, userId: string, plate: string, file: File) {
+  const ext = (file.name.split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const path = `${userId}/${plate}/${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type || undefined })
+  if (error) throw error
+  return path
+}

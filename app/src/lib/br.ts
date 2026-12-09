@@ -68,3 +68,15 @@ export const todayISO = () => {
   const d = new Date()
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
+
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+// "2026-12-01" -> "dezembro/2026"
+export function fmtMonth(d: string | null | undefined) {
+  if (!d) return ''
+  const [y, m] = d.slice(0, 10).split('-')
+  return `${MONTHS[Number(m) - 1]}/${y}`
+}
+export const monthISO = (d = todayISO()) => `${d.slice(0, 7)}-01`
+export function daysBetween(a: string, b: string) {
+  return Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 86400000)
+}

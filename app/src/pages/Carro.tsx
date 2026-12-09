@@ -4,6 +4,7 @@ import { useAuth } from '../auth'
 import { digits, fmtDate, maskPhone, showPlate, todayISO } from '../lib/br'
 import { REASONS, dbMessage, supabase, type OwnerRow, type Transfer, type TransferReason, type Vehicle } from '../lib/supabase'
 import { Alert, Field, Spinner } from '../ui'
+import Cobertura from './Cobertura'
 import Shell from './Shell'
 
 const ordinal = (n: number) => `${n}º dono`
@@ -60,6 +61,8 @@ export default function Carro() {
         <p className="big">{car.odometer_km != null ? `${car.odometer_km.toLocaleString('pt-BR')} km` : '—'}</p>
         <p className="mut small">Registrada pelas empresas a cada serviço. O histórico de serviços entra aqui em breve.</p>
       </section>
+
+      <Cobertura car={car} />
 
       <Donos car={car} owners={owners} onSaved={load} />
 
