@@ -27,15 +27,26 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
    3. Dois dias depois, recebe um novo aviso: "o carro se manteve bem?" (de 1 a 5, com marcadores como "problema voltou").
    4. A oficina envia a foto da nota fiscal ou do cupom.
    5. A equipe confere a nota (prestador, CNPJ, data, placa e valor). Se aprovada, o serviço ganha o selo **Verificado**. Sem nota, fica com a marca **Sem nota fiscal**.
-7. **Quilometragem obrigatória e sem redução** (contra a adulteração do hodômetro):
+7. **Estética automotiva** é uma categoria própria, para o dono e para a empresa:
+   - O histórico do carro tem a aba Estética automotiva, ao lado de Mecânica, Funilaria e as outras.
+   - A empresa marca "Estética automotiva" no cadastro e escolhe quais serviços oferece. Eles aparecem com emoji no perfil e na busca.
+   - Serviços (22): 🚿 lavagem simples, 🧽 lavagem detalhada, 💧 lavagem a seco, ⚙️ limpeza do motor, 🧪 descontaminação, 🫧 enceramento, ✨ polimento técnico, 🪞 espelhamento, 💎 vitrificação, 🛡️ PPF, 🎨 envelopamento, 🕶️ insulfilm, 🪑 higienização interna, 🛋️ hidratação de couro, 🌬️ oxi-sanitização, ❄️ higienização do ar-condicionado, 🔦 restauração de faróis, 🌧️ cristalização de vidros, 🧴 revitalização de plásticos, 🛞 limpeza e proteção de rodas, 🔨 martelinho de ouro, 🐾 remoção de pelos de pet.
+   - Ao lançar estética, a empresa marca os serviços feitos (em vez de peças), informa o tempo e o valor dos serviços.
+8. **Proteção sobre valores lançados pela empresa:**
+   - O dono só confirma depois de ver o valor detalhado (peças, serviços e mão de obra) e marcar "confirmo que paguei R$ X".
+   - O dono vê o preço de referência de mercado das peças e dos serviços para comparar. Cada empresa define seu preço; a referência não acusa ninguém.
+   - O dono pode contestar com motivo: não fez o serviço, valor diferente (informando quanto pagou), serviço incompleto ou km errada. A empresa e a equipe são avisadas e a avaliação fica suspensa.
+   - A equipe recusa a nota fiscal se o valor dela for diferente do lançado. Sem nota aprovada, o serviço não ganha o selo Verificado.
+   - Outras empresas nunca veem os valores.
+9. **Quilometragem obrigatória e sem redução** (contra a adulteração do hodômetro):
    - Todo serviço exige a quilometragem do painel. A oficina vê o último registro do carro antes de lançar.
    - A quilometragem nunca pode diminuir. O dono não consegue informar um valor menor que o último registro.
    - A oficina só pode lançar um valor menor com justificativa (por exemplo, painel trocado). O serviço fica marcado "Km abaixo do anterior" e o dono é avisado.
    - Cada serviço confirmado atualiza a quilometragem do carro. O dono também pode atualizar entre os serviços.
    - A ficha técnica mostra o histórico de quilometragem com o selo "Quilometragem consistente" ou o alerta com a data da redução. A oficina vinculada vê o mesmo histórico, sem nomes de outras oficinas. Isso dá valor ao histórico na hora de vender o carro.
    - No banco, um gatilho (`odometer_guard`) rejeita leituras menores; a regra não depende só da tela.
-8. **Ranking de oficinas:** a média bayesiana da nota de entrega e da nota de 2 dias depois (oficinas com poucas avaliações puxam para 4,2), mais um bônus pela porcentagem de notas fiscais verificadas e por responder às avaliações. As melhores aparecem no topo da busca.
-9. **Cadastro da oficina:** razão social, nome fantasia, CNPJ, inscrição estadual (opcional), telefone ou WhatsApp, e-mail, endereço completo, especialidades, no mínimo 3 fotos (fachada e espaço) e um vídeo de até 60 s. Os links do Google Maps e do Waze são gerados a partir do endereço. O perfil só aparece nas buscas depois que a equipe confere o CNPJ.
+10. **Ranking de oficinas:** a média bayesiana da nota de entrega e da nota de 2 dias depois (oficinas com poucas avaliações puxam para 4,2), mais um bônus pela porcentagem de notas fiscais verificadas e por responder às avaliações. As melhores aparecem no topo da busca.
+11. **Cadastro da oficina:** razão social, nome fantasia, CNPJ, inscrição estadual (opcional), telefone ou WhatsApp, e-mail, endereço completo, especialidades, no mínimo 3 fotos (fachada e espaço) e um vídeo de até 60 s. Os links do Google Maps e do Waze são gerados a partir do endereço. O perfil só aparece nas buscas depois que a equipe confere o CNPJ.
 
 ## De onde vêm os dados
 

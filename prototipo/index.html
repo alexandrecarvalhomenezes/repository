@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O Meu Mecânico — Protótipo v2</title>
-<meta name="claude:search" content="Protótipo navegável de um aplicativo de histórico de manutenção de carros, com área do proprietário e área da oficina. O dono cadastra veículos pela placa, aceita vínculos de oficinas, confirma serviços e avalia; a oficina registra manutenções com peças, mão de obra e nota fiscal. Cada serviço registra a quilometragem, que nunca pode diminuir. Visual de app de celular com placas no padrão Mercosul, parecido com um app de delivery para encontrar oficinas bem avaliadas.">
+<meta name="claude:search" content="Protótipo navegável de um aplicativo de histórico de manutenção de carros, com área do proprietário e área da oficina. O dono cadastra veículos pela placa e guarda o histórico de mecânica e estética automotiva, aceita vínculos de oficinas, confirma serviços e avalia; a oficina registra manutenções com peças, mão de obra e nota fiscal. Cada serviço registra a quilometragem, que nunca pode diminuir. Visual de app de celular com placas no padrão Mercosul, parecido com um app de delivery para encontrar oficinas bem avaliadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -176,6 +176,14 @@ input.plin{font:700 26px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-s
 .kmr b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .kmr .small{grid-column:2/4}
 .kmw{display:none}.kmw.on{display:block}
+.ec{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+.egrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.egrid button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;text-align:left;font-size:14px;font-weight:600;line-height:1.25;min-height:56px}
+.egrid button i{font-style:normal;font-size:22px}
+.egrid button small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.egrid button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--blue2)}
+.opt2{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 8px;font-size:15px;cursor:pointer}
+.opt2 input{width:20px;min-height:20px;margin-top:2px;flex:none}
 .big{font:700 54px/1 'Barlow Condensed','Arial Narrow',sans-serif}
 .nav2{display:flex;gap:8px;margin-top:10px}
 .nav2 a{flex:1;text-decoration:none;text-align:center;border:1px solid var(--line);border-radius:12px;padding:11px;font-weight:700;min-height:46px}
@@ -263,7 +271,18 @@ const I={
 };
 const ic=(k,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 
-const CATS={mec:'Mecânica',fun:'Funilaria e pintura',vid:'Vidros',ele:'Elétrica',pne:'Pneus e rodas',ace:'Acessórios'};
+const CATS={mec:'Mecânica',est:'Estética automotiva',fun:'Funilaria e pintura',vid:'Vidros',ele:'Elétrica',pne:'Pneus e rodas',ace:'Acessórios'};
+/* auto detailing services: [id, emoji, name, reference price] */
+const EST=[
+ ['lav_simples','🚿','Lavagem simples',60],['lav_det','🧽','Lavagem detalhada',150],['lav_seco','💧','Lavagem a seco',80],['lav_motor','⚙️','Limpeza do motor',120],
+ ['descont','🧪','Descontaminação da pintura',180],['cera','🫧','Enceramento',90],['polimento','✨','Polimento técnico',450],['espelhamento','🪞','Espelhamento',650],
+ ['vitri','💎','Vitrificação de pintura',1200],['ppf','🛡️','Película de proteção (PPF)',3500],['envelop','🎨','Envelopamento',2800],['insulfilm','🕶️','Insulfilm',350],
+ ['higien','🪑','Higienização interna',280],['couro','🛋️','Hidratação de couro',220],['oxi','🌬️','Oxi-sanitização e odores',150],['ar','❄️','Higienização do ar-condicionado',140],
+ ['farol','🔦','Restauração de faróis',180],['vidros','🌧️','Cristalização de vidros',160],['plasticos','🧴','Revitalização de plásticos',120],['rodas','🛞','Limpeza e proteção de rodas',130],
+ ['martelinho','🔨','Martelinho de ouro',300],['pelos','🐾','Remoção de pelos de pet',90]
+];
+const E=Object.fromEntries(EST.map(x=>[x[0],{id:x[0],em:x[1],name:x[2],price:x[3]}]));
+const estChips=ids=>(ids||[]).map(id=>E[id]?`<span class="ec">${E[id].em} ${esc(E[id].name)}</span>`:'').join('');
 const CRIT=[['a','Atendimento'],['s','Serviço prestado'],['p','Proatividade'],['t','Pontualidade']];
 
 const PLACAS={
@@ -323,32 +342,35 @@ const SHOPS={
  s1:{name:'Auto Center Pereira',razao:'Pereira Serviços Automotivos Ltda.',cnpj:'12.345.678/0001-90',addr:'Rua Domingos de Morais, 1200 — Vila Mariana, São Paulo/SP',fone:'(11) 5555-0142',hours:'Seg a sex 8h–18h · Sáb 8h–12h',tags:['Mecânica','Elétrica','Pneus e rodas'],hue:'#0b3fd1',base:{n:312,a:4.9,s:4.8,p:4.7,t:4.8,post:4.8,nf:.94,rep:1}},
  s2:{name:'Funilaria Garage 77',razao:'Garage 77 Funilaria e Pintura ME',cnpj:'23.456.789/0001-12',addr:'Rua da Mooca, 2400 — Mooca, São Paulo/SP',fone:'(11) 5555-0177',hours:'Seg a sex 8h–18h',tags:['Funilaria e pintura','Vidros'],hue:'#c8282b',base:{n:148,a:4.6,s:4.7,p:4.4,t:4.1,post:4.6,nf:.71,rep:1}},
  s3:{name:'Irmãos Souza Mecânica',razao:'Souza & Souza Mecânica Ltda.',cnpj:'34.567.890/0001-34',addr:'Av. Santo Amaro, 5100 — Santo Amaro, São Paulo/SP',fone:'(11) 5555-0190',hours:'Seg a sáb 7h30–17h30',tags:['Mecânica','Pneus e rodas'],hue:'#1d7a46',base:{n:96,a:4.8,s:4.6,p:4.5,t:4.6,post:4.4,nf:.82,rep:0}},
+ s5:{name:'Brilho Fino Estética Automotiva',razao:'Brilho Fino Estética Automotiva ME',cnpj:'56.789.012/0001-78',addr:'Rua Augusta, 1500 — Consolação, São Paulo/SP',fone:'(11) 5555-0133',hours:'Seg a sáb 8h–19h',tags:['Estética automotiva'],est:['lav_det','descont','polimento','espelhamento','vitri','ppf','insulfilm','higien','couro','oxi','farol','vidros'],hue:'#7a2bd0',base:{n:204,a:4.9,s:4.8,p:4.8,t:4.6,post:4.9,nf:.88,rep:1}},
  s4:{name:'Rápido Vidros & Som',razao:'Rápido Acessórios Automotivos ME',cnpj:'45.678.901/0001-56',addr:'Rua Tuiuti, 900 — Tatuapé, São Paulo/SP',fone:'(11) 5555-0115',hours:'Seg a sáb 9h–19h',tags:['Vidros','Acessórios','Elétrica'],hue:'#f08a00',base:{n:41,a:4.4,s:4.3,p:4.2,t:4.5,post:4.2,nf:.55,rep:0}}
 };
 const REVIEWS={
  s1:[{who:'Carla M.',car:'Honda City',d:'2026-11-30',now:5,post:5,txt:'Explicaram o problema com foto da peça antes de trocar. Entregaram no horário.',reply:'Obrigado, Carla! Foto antes da troca é regra aqui.'},{who:'João P.',car:'Jeep Renegade',d:'2026-11-12',now:5,post:4,txt:'Serviço bom, mas voltou um barulho pequeno. Resolveram sem custo.',reply:'Ajustamos o coxim, João. Qualquer coisa, estamos aqui.'}],
  s2:[{who:'Bianca R.',car:'Fiat Argo',d:'2026-11-20',now:5,post:5,txt:'A cor ficou idêntica. Demorou um dia a mais que o combinado.',reply:'Desculpe pelo atraso, a tinta chegou depois.'}],
  s3:[{who:'Marcos T.',car:'Toyota Hilux',d:'2026-10-02',now:5,post:4,txt:'Preço justo e mostraram as peças velhas.',reply:''}],
+ s5:[{who:'Fernanda S.',car:'Jeep Compass',d:'2026-11-25',now:5,post:5,txt:'Vitrificação impecável, mandaram fotos do antes e depois.',reply:'Obrigado, Fernanda! A garantia da vitrificação já está no seu histórico.'}],
  s4:[{who:'Patrícia L.',car:'VW Gol',d:'2026-09-18',now:4,post:4,txt:'Trocaram o para-brisa rápido.',reply:''}]
 };
 
-function seed(){return{v:2,role:'owner',logged:{owner:false,shop:false},nav:{owner:['login'],shop:['login'],team:['queue']},
+function seed(){return{v:3,role:'owner',logged:{owner:false,shop:false},nav:{owner:['login'],shop:['login'],team:['queue']},
  me:{name:'Rafael Lima',email:'rafael.lima@exemplo.com'},
  vehicles:[{plate:'RIO2A18',owner:'me',km:21450},{plate:'BRA2E19',owner:'me',km:48900},{plate:'QWE4F56',owner:'o2',km:61200},{plate:'KLM3D21',owner:'o3',km:39800}],
- links:[{shop:'s1',plate:'RIO2A18',st:'ativo'},{shop:'s2',plate:'RIO2A18',st:'ativo'},{shop:'s3',plate:'BRA2E19',st:'ativo'},{shop:'s1',plate:'BRA2E19',st:'pendente'},{shop:'s1',plate:'QWE4F56',st:'ativo'},{shop:'s1',plate:'KLM3D21',st:'ativo'}],
+ links:[{shop:'s1',plate:'RIO2A18',st:'ativo'},{shop:'s2',plate:'RIO2A18',st:'ativo'},{shop:'s5',plate:'RIO2A18',st:'ativo'},{shop:'s3',plate:'BRA2E19',st:'ativo'},{shop:'s1',plate:'BRA2E19',st:'pendente'},{shop:'s1',plate:'QWE4F56',st:'ativo'},{shop:'s1',plate:'KLM3D21',st:'ativo'}],
  recs:[
   {id:'r1',plate:'RIO2A18',shop:'s1',cat:'mec',date:'2026-08-14',km:18200,prob:'Revisão dos 20.000 km',done:'Troca de óleo e filtros. Inspeção de freios, suspensão e fluidos.',parts:[['oleo',4],['filtro_oleo',1],['filtro_ar',1],['filtro_cab',1]],hours:1.5,labor:180,partsVal:379,st:'confirmado',nf:'verificada',now:{a:5,s:5,p:4,t:5},post:5,postReady:true,comment:'Rápidos e organizados.',reply:'Obrigado, Rafael!'},
   {id:'r2',plate:'RIO2A18',shop:'s2',cat:'fun',date:'2026-03-02',km:9800,prob:'Risco profundo na porta traseira direita',done:'Lixamento, repintura da porta e verniz. Polimento da lateral.',parts:[['tinta',1]],hours:6,labor:650,partsVal:350,st:'confirmado',nf:'nenhuma',now:{a:5,s:4,p:4,t:3},post:4,postReady:true,comment:'',reply:''},
   {id:'r3',plate:'BRA2E19',shop:'s3',cat:'mec',date:'2026-12-05',km:48700,prob:'Ruído metálico ao frear',done:'Troca de pastilhas e discos dianteiros. Sangria do fluido de freio.',parts:[['pastilha',1],['disco',2]],hours:2,labor:240,partsVal:700,st:'confirmado',nf:'analise',nfImg:'',now:{a:4,s:5,p:5,t:4},post:null,postReady:true,comment:'',reply:''},
   {id:'r4',plate:'RIO2A18',shop:'s1',cat:'pne',date:'2026-12-08',km:21400,prob:'Bolha no pneu dianteiro esquerdo',done:'Substituição dos 2 pneus dianteiros, balanceamento e alinhamento.',parts:[['pneu',2]],hours:1,labor:120,partsVal:1180,st:'aguardando',nf:'nenhuma',now:null,post:null,postReady:false,comment:'',reply:''},
   {id:'r5',plate:'QWE4F56',shop:'s1',cat:'mec',date:'2026-11-28',km:61000,prob:'Luz da injeção acesa e falha em marcha lenta',done:'Troca das 4 velas e limpeza do corpo de borboleta.',parts:[['vela',4]],hours:1.5,labor:220,partsVal:288,st:'confirmado',nf:'verificada',now:{a:5,s:5,p:5,t:5},post:5,postReady:true,comment:'',reply:''},
+  {id:'r7',plate:'RIO2A18',shop:'s5',cat:'est',date:'2026-10-10',km:19900,prob:'Pintura opaca e com marcas de lavagem',done:'Lavagem detalhada, descontaminação, polimento em duas etapas e vitrificação com 2 anos de garantia.',parts:[],svcs:['lav_det','descont','polimento','vitri'],svcVal:1450,hours:8,labor:0,partsVal:0,st:'confirmado',nf:'verificada',now:{a:5,s:5,p:5,t:4},post:5,postReady:true,comment:'Ficou com cara de carro novo.',reply:''},
   {id:'r6',plate:'KLM3D21',shop:'s1',cat:'ele',date:'2026-12-02',km:39750,prob:'Bateria descarregando de um dia para o outro',done:'Troca da bateria e teste do alternador (ok).',parts:[['bateria',1]],hours:.5,labor:60,partsVal:520,st:'confirmado',nf:'nenhuma',now:{a:5,s:4,p:5,t:5},post:null,postReady:false,comment:'',reply:''}
  ],
  shopEdit:{},decisions:[],kmlog:[{plate:'RIO2A18',date:'2026-11-02',km:20800}],ui:{}};}
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||S.v!==2)S=seed();
+if(!S||S.v!==3)S=seed();
 S.ui=S.ui||{};S.kmlog=S.kmlog||[];
 const save=()=>{try{const c={...S,ui:{}};localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 
@@ -357,7 +379,7 @@ const specOf=p=>{const v=S.vehicles.find(x=>x.plate===p);return (v&&v.spec)||PLA
 const carName=p=>{const s=specOf(p);return s.marca+' '+s.modelo};
 const mine=()=>S.vehicles.filter(v=>v.owner==='me');
 const isMine=p=>mine().some(v=>v.plate===p);
-const recTotal=r=>(+r.labor||0)+(+r.partsVal||0);
+const recTotal=r=>(+r.labor||0)+(+r.partsVal||0)+(+r.svcVal||0);
 const linkOf=(shop,plate)=>S.links.find(l=>l.shop===shop&&l.plate===plate);
 /* odometer: every service and every owner update is a reading; readings can never go down */
 function kmReadings(p,view){
@@ -387,7 +409,7 @@ function badge(r){
 }
 function recCard(r,view){
  const hide=view==='shop'&&r.shop!==MYSHOP;
- return `<button class="rc" data-go="${view==='shop'?'srec':'rec'}:${r.id}"><div class="rch"><span class="cat">${CATS[r.cat]}</span><span class="dt">${fmtD(r.date)} · ${num(r.km)} km</span></div><b>${esc(r.prob)}</b><p>${esc(r.done)}</p><div class="pp">${r.parts.slice(0,5).map(([id])=>`<span class="pi">${pic(id)}</span>`).join('')}</div><div class="rcf"><span>${hide?'Outra oficina':esc(shopInfo(r.shop).name)}</span>${hide?'':`<b>${brl(recTotal(r))}</b>`}</div>${badge(r)}${r.kmFlag?' <span class="bd bad">Km abaixo do anterior</span>':''}</button>`;
+ return `<button class="rc" data-go="${view==='shop'?'srec':'rec'}:${r.id}"><div class="rch"><span class="cat">${CATS[r.cat]}</span><span class="dt">${fmtD(r.date)} · ${num(r.km)} km</span></div><b>${esc(r.prob)}</b><p>${esc(r.done)}</p><div class="pp">${r.parts.slice(0,5).map(([id])=>`<span class="pi">${pic(id)}</span>`).join('')}</div>${r.svcs&&r.svcs.length?`<div>${estChips(r.svcs)}</div>`:''}<div class="rcf"><span>${hide?'Outra oficina':esc(shopInfo(r.shop).name)}</span>${hide?'':`<b>${brl(recTotal(r))}</b>`}</div>${badge(r)}${r.kmFlag?' <span class="bd bad">Km abaixo do anterior</span>':''}</button>`;
 }
 
 function shopStats(id){
@@ -430,6 +452,7 @@ function ownerNotifs(){
 function shopTodo(){
  const out=[];
  S.recs.filter(r=>r.shop===MYSHOP&&r.st==='confirmado'&&(r.nf==='nenhuma'||r.nf==='recusada')).forEach(r=>out.push({k:'nf',r}));
+ S.recs.filter(r=>r.shop===MYSHOP&&r.st==='contestado').forEach(r=>out.push({k:'contest',r}));
  S.recs.filter(r=>r.shop===MYSHOP&&r.st==='aguardando').forEach(r=>out.push({k:'wait',r}));
  S.links.filter(l=>l.shop===MYSHOP&&(l.st==='pendente'||l.st==='convite')).forEach(l=>out.push({k:'link',l}));
  return out;
@@ -508,8 +531,9 @@ function recDetail(r,view){
  <div class="card" style="margin-top:14px"><dl class="dl"><dt>Oficina</dt><dd>${hide?'Outra oficina':esc(sh.name)}</dd><dt>Veículo</dt><dd>${esc(carName(r.plate))} · ${esc(r.plate)}</dd></dl></div>
  <h4 class="sec">Problema identificado</h4><p style="margin:0">${esc(r.prob)}</p>
  <h4 class="sec">O que foi feito</h4><p style="margin:0">${esc(r.done)}</p>
- <h4 class="sec">Peças substituídas</h4>${r.parts.map(([id,q])=>`<div class="part"><span class="pi">${pic(id)}</span><div><b>${esc(P[id].name)}</b><span>${CATS[P[id].cat]}</span></div><b>${q}×</b></div>`).join('')||'<p class="small">Nenhuma peça.</p>'}
- <h4 class="sec">Mão de obra e valores</h4>${hide?'<p class="small">Valores de outras oficinas ficam visíveis só para o dono do carro.</p>':`<dl class="dl"><dt>Mão de obra</dt><dd>${dec(r.hours)} h · ${brl(r.labor)}</dd><dt>Peças</dt><dd>${brl(r.partsVal)}</dd><dt><b>Total</b></dt><dd style="font-size:18px">${brl(recTotal(r))}</dd></dl>`}
+ ${r.svcs&&r.svcs.length?`<h4 class="sec">Serviços de estética</h4><div>${estChips(r.svcs)}</div>`:''}
+ ${r.parts.length||!(r.svcs&&r.svcs.length)?`<h4 class="sec">Peças substituídas</h4>${r.parts.map(([id,q])=>`<div class="part"><span class="pi">${pic(id)}</span><div><b>${esc(P[id].name)}</b><span>${CATS[P[id].cat]}</span></div><b>${q}×</b></div>`).join('')||'<p class="small">Nenhuma peça.</p>'}`:''}
+ <h4 class="sec">Mão de obra e valores</h4>${hide?'<p class="small">Valores de outras oficinas ficam visíveis só para o dono do carro.</p>':`<dl class="dl">${r.svcVal?`<dt>Serviços de estética</dt><dd>${brl(r.svcVal)}</dd>`:''}${r.labor||!r.svcVal?`<dt>Mão de obra</dt><dd>${dec(r.hours)} h · ${brl(r.labor)}</dd>`:`<dt>Tempo de serviço</dt><dd>${dec(r.hours)} h</dd>`}${r.parts.length?`<dt>Peças</dt><dd>${brl(r.partsVal)}</dd>`:''}<dt><b>Total</b></dt><dd style="font-size:18px">${brl(recTotal(r))}</dd></dl>${view==='owner'&&(r.parts.length||(r.svcs&&r.svcs.length))?`<p class="small">Preço de referência de mercado: ${r.parts.length?'peças '+brl(r.parts.reduce((a,[id,q])=>a+P[id].price*q,0)):''}${r.parts.length&&r.svcs&&r.svcs.length?' · ':''}${r.svcs&&r.svcs.length?'serviços '+brl(r.svcs.reduce((a,id)=>a+(E[id]?E[id].price:0),0)):''}. Serve para comparar; cada oficina define seu preço.</p>`:''}${r.contest?`<div class="lock" style="background:var(--badbg);color:var(--bad);margin-top:10px">${ic('shield')}<span>Contestado pelo dono: ${esc(r.contest.reason)}${r.contest.paid?' · valor informado pelo dono: '+brl(r.contest.paid):''}${r.contest.txt?' · “'+esc(r.contest.txt)+'”':''}</span></div>`:''}`}
  ${r.now&&!hide?`<h4 class="sec">Avaliação do dono</h4><div class="bars">${CRIT.map(([k,n])=>`<div class="bar"><span>${n}</span><i style="--w:${r.now[k]*20}%"></i><b>${r.now[k]}</b></div>`).join('')}<div class="bar"><span>Após 2 dias</span><i style="--w:${(r.post||0)*20}%"></i><b>${r.post??'—'}</b></div></div>${r.comment?`<p>“${esc(r.comment)}”</p>`:''}${r.reply?`<div class="rv"><div class="rp"><b>Resposta da oficina:</b> ${esc(r.reply)}</div></div>`:''}`:''}</div>`;
 }
 OS.rec=id=>{const r=S.recs.find(x=>x.id===id);return{title:'Serviço',back:1,body:recDetail(r,'owner')+(r.st==='aguardando'?`<div class="pad" style="padding-top:0"><button class="btn" data-go="rate:${r.id}">Confirmar e avaliar</button></div>`:'')}};
@@ -528,7 +552,14 @@ OS.rate=id=>{const r=S.recs.find(x=>x.id===id);const u=S.ui.rate&&S.ui.rate.id==
  <label class="f" style="margin-top:12px">Comentário <small>opcional, fica público no perfil da oficina</small><textarea data-b="rate.comment">${esc(u.comment)}</textarea></label>
  <label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;font-size:15px"><input type="checkbox" style="width:22px;min-height:22px;margin-top:2px" data-act="okchk"${u.ok?' checked':''}> Confirmo que o serviço foi feito, que paguei ${brl(recTotal(r))} e que o painel marcava ${num(r.km)} km.</label>
  <button class="btn" data-act="sendrate" data-id="${id}"${done?'':' disabled'}>Confirmar e enviar avaliação</button>
- <button class="btn sec2" style="margin-top:8px" data-act="contest" data-id="${id}">Não reconheço este serviço</button></div>`}};
+ <button class="btn sec2" style="margin-top:8px" data-go="contest:${id}">Contestar: valor ou serviço diferente</button></div>`}};
+OS.contest=id=>{const r=S.recs.find(x=>x.id===id);const u=S.ui.ct&&S.ui.ct.id===id?S.ui.ct:(S.ui.ct={id,reason:'',paid:'',txt:''});
+ const RS=['Não fiz este serviço','O valor está diferente do que paguei','O serviço foi diferente ou ficou incompleto','A quilometragem está errada'];
+ return{title:'Contestar serviço',back:1,body:`<div class="pad"><p style="margin:0 0 6px"><b>${esc(shopInfo(r.shop).name)}</b> lançou ${brl(recTotal(r))} no seu ${esc(carName(r.plate))}.</p><p class="small" style="margin:0 0 14px">O serviço fica marcado como contestado. A oficina e a nossa equipe são avisadas, e a avaliação fica suspensa até resolver.</p>
+ ${RS.map(x=>`<label class="opt2"><input type="radio" name="ctr" data-act="ctr" value="${x}"${u.reason===x?' checked':''}>${x}</label>`).join('')}
+ ${u.reason==='O valor está diferente do que paguei'?`<label class="f" style="margin-top:8px">Quanto você pagou? (R$)<input type="number" min="0" step="0.01" inputmode="decimal" data-b="ct.paid" value="${esc(u.paid)}"></label>`:''}
+ <label class="f" style="margin-top:8px">Detalhes <small>opcional</small><textarea data-b="ct.txt">${esc(u.txt)}</textarea></label>
+ <button class="btn" data-act="contest" data-id="${id}"${u.reason?'':' disabled'}>Enviar contestação</button></div>`}};
 
 OS.post=id=>{const r=S.recs.find(x=>x.id===id);const u=S.ui.post&&S.ui.post.id===id?S.ui.post:(S.ui.post={id,v:0,tags:[]});const T=['Tudo certo','Problema voltou','Barulho novo','Luz no painel','Vazamento'];
  return{title:'Depois de 2 dias',back:1,body:`<div class="pad"><h3 style="font:800 24px/1.15 Figtree,system-ui,sans-serif;margin:0 0 6px">O carro se manteve bem depois do serviço?</h3><p class="small" style="margin:0 0 14px">${esc(r.prob)} · ${esc(shopInfo(r.shop).name)} · ${fmtD(r.date)}</p>
@@ -546,7 +577,7 @@ function shopPage(id){const s=shopInfo(id),x=shopStats(id);const ph=shopPhotos(i
  const rv=[...S.recs.filter(r=>r.shop===id&&r.now).map(r=>({who:'Rafael L.',car:carName(r.plate),d:r.date,now:Math.round(CRIT.reduce((a,[k])=>a+r.now[k],0)/4),post:r.post,txt:r.comment,reply:r.reply})),...(REVIEWS[id]||[])].sort((a,b)=>b.d.localeCompare(a.d));
  const addr=encodeURIComponent(s.addr.replace('—',','));
  return `<div style="padding-top:12px"><div class="gal">${ph.map((h,i)=>`<div>${h}<span class="cap">${caps[i]||'Foto'}</span></div>`).join('')}<div style="background:#15171a">${facade(id,1)}<div class="play"><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#15171a"/></svg></span></div><span class="cap">Vídeo${vid?': '+esc(vid):' · 0:42'}</span></div></div></div>
- <div class="pad"><h3 style="font:800 26px/1.1 Figtree,system-ui,sans-serif;margin:0">${esc(s.name)}</h3><p class="small" style="margin:4px 0 0">${s.tags.map(esc).join(' · ')}</p>
+ <div class="pad"><h3 style="font:800 26px/1.1 Figtree,system-ui,sans-serif;margin:0">${esc(s.name)}</h3><p class="small" style="margin:4px 0 0">${s.tags.map(esc).join(' · ')}</p>${s.est&&s.est.length?`<h4 class="sec" style="margin-top:14px">Serviços oferecidos</h4><div>${estChips(s.est)}</div>`:''}
  <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:14px"><div><div class="big">${dec(x.overall)}</div><span class="small">${num(x.n)} avaliações</span></div>
  <div class="bars">${CRIT.map(([k,n])=>`<div class="bar"><span>${n}</span><i style="--w:${x.crit[k]*20}%"></i><b>${dec(x.crit[k])}</b></div>`).join('')}<div class="bar"><span>Após 2 dias</span><i style="--w:${x.post*20}%"></i><b>${dec(x.post)}</b></div></div></div>
  <div class="card" style="margin-top:14px;display:flex;gap:10px;align-items:center">${ic('shield')}<span style="font-size:14px"><b>${Math.round(x.nf*100)}%</b> dos serviços com nota fiscal conferida pela equipe O Meu Mecânico. CNPJ ${esc(s.cnpj)}.</span></div>
@@ -578,6 +609,7 @@ SS.register=()=>{const f=S.ui.reg||(S.ui.reg={razao:'',fantasia:'',cnpj:'',ie:''
  <h4 class="sec">Endereço</h4><div class="row2">${fld('cep','CEP','required inputmode="numeric"')}${fld('num','Número','required')}</div>${fld('rua','Rua','required')}<div class="row2">${fld('bairro','Bairro','required')}${fld('cidade','Cidade/UF','required')}</div>
  <p class="small" style="margin:0 0 12px">Os links de Google Maps e Waze são gerados a partir do endereço${addr?': '+esc(addr):''}.</p>
  <h4 class="sec">Especialidades</h4><div>${Object.values(CATS).map(c=>`<button type="button" class="tag${f.tags.includes(c)?' on':''}" data-act="rtag" data-t="${c}">${c}</button>`).join('')}</div>
+ ${f.tags.includes('Estética automotiva')?`<h4 class="sec">Serviços de estética que você oferece</h4><p class="small" style="margin:0 0 8px">Aparecem no seu perfil e na busca.</p><div class="egrid">${EST.map(([id,em,n])=>`<button type="button" class="${(f.est||[]).includes(id)?'on':''}" data-act="rest" data-id="${id}"><i>${em}</i><span>${esc(n)}</span></button>`).join('')}</div>`:''}
  <h4 class="sec">Fotos da fachada e do espaço <small class="small">(mínimo 3)</small></h4><div class="ph">${[0,1,2].map(i=>f.photos[i]?`<div><img src="${esc(f.photos[i])}" alt="Foto ${i+1}"></div>`:`<div>Foto ${i+1}</div>`).join('')}${f.photos.slice(3).map(u=>`<div><img src="${esc(u)}" alt=""></div>`).join('')}</div>
  <label class="up">${ic('plus')} Adicionar fotos<input type="file" accept="image/*" multiple data-act="photos"></label>
  <h4 class="sec">Vídeo da oficina</h4><p class="small" style="margin:0 0 8px">Até 60 s mostrando a entrada e a localização.</p><label class="up">${f.video?esc(f.video):'Escolher vídeo'}<input type="file" accept="video/*" data-act="video"></label>
@@ -588,6 +620,7 @@ SS.dash=()=>{const s=shopInfo(MYSHOP),x=shopStats(MYSHOP),t=shopTodo();const vs=
  <button class="btn" style="margin-top:14px" data-go="addplate">${'Adicionar veículo pela placa'}</button>
  <h4 class="sec">Pendências (${t.length})</h4>${t.map(n=>{
   if(n.k==='nf')return `<div class="nt hot"><b>Envie a nota fiscal: ${esc(carName(n.r.plate))} ${esc(n.r.plate)}</b><p>${esc(n.r.prob)} · confirmado pelo cliente. ${n.r.nf==='recusada'?'A nota anterior foi recusada.':'Sem nota, o serviço fica marcado “Sem nota fiscal”.'}</p><button class="btn blue" data-go="srec:${n.r.id}">Enviar nota fiscal</button></div>`;
+  if(n.k==='contest')return `<div class="nt hot"><b>Cliente contestou: ${esc(carName(n.r.plate))} ${esc(n.r.plate)}</b><p>${esc(n.r.contest?n.r.contest.reason:'Contestado')}${n.r.contest&&n.r.contest.paid?' · cliente informa '+brl(n.r.contest.paid)+' (lançado '+brl(recTotal(n.r))+')':''}. Nossa equipe vai mediar.</p><button class="btn sec2" data-go="srec:${n.r.id}">Ver serviço</button></div>`;
   if(n.k==='wait')return `<div class="nt"><b>Aguardando o cliente confirmar</b><p>${esc(carName(n.r.plate))} ${esc(n.r.plate)} · ${esc(n.r.prob)} · ${brl(recTotal(n.r))}</p></div>`;
   return `<div class="nt"><b>Aguardando aceite do proprietário</b><p>${esc(carName(n.l.plate))} ${esc(n.l.plate)}. ${n.l.st==='convite'?'Placa sem dono no app: enviamos convite.':'O dono recebeu o pedido no app.'}</p></div>`}).join('')||'<p class="small">Nada pendente.</p>'}
  <h4 class="sec">Últimos serviços</h4>${S.recs.filter(r=>r.shop===MYSHOP).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(r=>recCard(r,'shop')).join('')}
@@ -605,7 +638,7 @@ SS.svehicle=p=>{const s=specOf(p),l=linkOf(MYSHOP,p);const rs=S.recs.filter(r=>r
  ${l&&l.st==='ativo'?`<button class="btn" data-act="newrec" data-p="${esc(p)}">Registrar manutenção</button><h4 class="sec">Histórico do veículo (${rs.length})</h4><p class="small" style="margin:-4px 0 10px">Serviços de outras oficinas aparecem sem nome e sem valores.</p>${rs.map(r=>recCard(r,'shop')).join('')}${kmBlock(p,'shop')}`
  :`<div class="lock">${ic('shield')}<span>Aguardando o proprietário aceitar. O histórico e o lançamento de serviços liberam depois do aceite.</span></div>`}</div>`}};
 
-SS.newrec=p=>{const u=S.ui.nr||(S.ui.nr={cat:'mec',pcat:'',km:'',prob:'',done:'',parts:{},hours:'',rate:120,pv:''});const s=specOf(p);const selCat=u.pcat||u.cat;
+SS.newrec=p=>{const u=S.ui.nr||(S.ui.nr={cat:'mec',pcat:'',km:'',prob:'',done:'',parts:{},svcs:{},sv:'',hours:'',rate:120,pv:''});u.svcs=u.svcs||{};if(u.cat==='est'&&u.rate===120&&u.hours==='')u.rate=0;const s=specOf(p);const selCat=u.pcat||u.cat;
  const parts=Object.entries(u.parts).filter(([,q])=>q>0);
  const catalog=PARTS.filter(x=>selCat==='all'||x[2]===selCat);
  return{title:'Nova manutenção',back:1,body:`<form data-form="newrec" data-p="${esc(p)}"><div class="pad"><div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">${plate(p)}<div><b>${esc(s.marca+' '+s.modelo)}</b><div class="small">${esc(s.versao)} · ${esc(s.ano)}</div></div></div>
@@ -615,14 +648,18 @@ SS.newrec=p=>{const u=S.ui.nr||(S.ui.nr={cat:'mec',pcat:'',km:'',prob:'',done:''
  <div class="mic">${ic('mic')}<span>Ditar por áudio e a IA preenche: em breve. Por enquanto, digite.</span></div>
  <label class="f">Problema identificado<textarea data-b="nr.prob" required placeholder="Ex.: ruído na suspensão dianteira ao passar em lombadas">${esc(u.prob)}</textarea></label>
  <label class="f">O que foi feito<textarea data-b="nr.done" required placeholder="Ex.: troca dos amortecedores dianteiros e batentes">${esc(u.done)}</textarea></label>
- <h4 class="sec">Peças substituídas</h4>${parts.map(([id,q])=>`<div class="part"><span class="pi">${pic(id)}</span><div><b>${esc(P[id].name)}</b><span>Referência ${brl(P[id].price)}</span></div><div class="qty"><button type="button" data-act="pq" data-id="${id}" data-d="-1" aria-label="Menos">−</button><b>${q}</b><button type="button" data-act="pq" data-id="${id}" data-d="1" aria-label="Mais">+</button></div></div>`).join('')||'<p class="small" style="margin:0">Toque nas peças abaixo para adicionar.</p>'}
+ ${u.cat==='est'?`<h4 class="sec">Serviços de estética realizados</h4><div class="egrid">${EST.map(([id,em,n,pr])=>`<button type="button" class="${u.svcs[id]?'on':''}" data-act="svc" data-id="${id}"><i>${em}</i><span>${esc(n)}<small>Referência ${brl(pr)}</small></span></button>`).join('')}</div>
+ <label class="f" style="margin-top:12px">Valor dos serviços (R$) <small>soma da referência, ajuste para o seu preço</small><input type="number" min="0" step="0.01" inputmode="decimal" data-b="nr.sv" data-live="tot" value="${esc(u.sv)}" placeholder="${svcRef()}"></label>`:''}
+ <div${u.cat==='est'?' style="display:none"':''}><h4 class="sec">Peças substituídas</h4>${parts.map(([id,q])=>`<div class="part"><span class="pi">${pic(id)}</span><div><b>${esc(P[id].name)}</b><span>Referência ${brl(P[id].price)}</span></div><div class="qty"><button type="button" data-act="pq" data-id="${id}" data-d="-1" aria-label="Menos">−</button><b>${q}</b><button type="button" data-act="pq" data-id="${id}" data-d="1" aria-label="Mais">+</button></div></div>`).join('')||'<p class="small" style="margin:0">Toque nas peças abaixo para adicionar.</p>'}
  <div class="chips" style="padding:12px 0 8px"><button type="button" class="${selCat==='all'?'on':''}" data-act="pcat" data-c="all">Todas</button>${Object.entries(CATS).map(([k,n])=>`<button type="button" class="${selCat===k?'on':''}" data-act="pcat" data-c="${k}">${n}</button>`).join('')}</div>
- <div class="pgrid">${catalog.map(x=>`<button type="button" class="${u.parts[x[0]]?'on':''}" data-act="pq" data-id="${x[0]}" data-d="1"><span class="pi">${pic(x[0])}</span>${esc(x[1])}</button>`).join('')}</div>
- <h4 class="sec">Mão de obra e valores</h4><div class="row2"><label class="f">Horas de mão de obra<input type="number" step="0.5" min="0" inputmode="decimal" data-b="nr.hours" data-live="tot" value="${esc(u.hours)}" required></label><label class="f">Valor da hora (R$)<input type="number" min="0" inputmode="decimal" data-b="nr.rate" data-live="tot" value="${esc(u.rate)}"></label></div>
- <label class="f">Valor das peças (R$) <small>calculado pela referência, pode ajustar</small><input type="number" min="0" step="0.01" inputmode="decimal" data-b="nr.pv" data-live="tot" value="${esc(u.pv)}" placeholder="${partsRef()}"></label></div>
+ <div class="pgrid">${catalog.map(x=>`<button type="button" class="${u.parts[x[0]]?'on':''}" data-act="pq" data-id="${x[0]}" data-d="1"><span class="pi">${pic(x[0])}</span>${esc(x[1])}</button>`).join('')}</div></div>
+ <h4 class="sec">${u.cat==='est'?'Tempo e valores':'Mão de obra e valores'}</h4><div class="row2"><label class="f">${u.cat==='est'?'Horas de serviço':'Horas de mão de obra'}<input type="number" step="0.5" min="0" inputmode="decimal" data-b="nr.hours" data-live="tot" value="${esc(u.hours)}" required></label><label class="f">Valor da hora (R$)${u.cat==='est'?' <small>opcional</small>':''}<input type="number" min="0" inputmode="decimal" data-b="nr.rate" data-live="tot" value="${esc(u.rate)}"></label></div>
+ <label class="f"${u.cat==='est'?' style="display:none"':''}>Valor das peças (R$) <small>calculado pela referência, pode ajustar</small><input type="number" min="0" step="0.01" inputmode="decimal" data-b="nr.pv" data-live="tot" value="${esc(u.pv)}" placeholder="${partsRef()}"></label></div>
  <div class="tot"><div><span>Total ao cliente</span><b id="nrtot">${brl(nrTotal())}</b></div><button class="btn">Enviar para o proprietário confirmar</button></div></form>`}};
 const partsRef=()=>Object.entries(S.ui.nr.parts).reduce((a,[id,q])=>a+P[id].price*q,0);
-const nrTotal=()=>{const u=S.ui.nr;const pv=u.pv===''||u.pv==null?partsRef():+u.pv;return(+u.hours||0)*(+u.rate||0)+pv};
+const svcRef=()=>Object.keys(S.ui.nr.svcs||{}).reduce((a,id)=>a+E[id].price,0);
+const nrVals=()=>{const u=S.ui.nr;const est=u.cat==='est';const pv=est?0:(u.pv===''||u.pv==null?partsRef():+u.pv);const sv=est?(u.sv===''||u.sv==null?svcRef():+u.sv):0;return{pv,sv,labor:(+u.hours||0)*(+u.rate||0)}};
+const nrTotal=()=>{const v=nrVals();return v.pv+v.sv+v.labor};
 
 SS.srec=id=>{const r=S.recs.find(x=>x.id===id);const own=r.shop===MYSHOP;
  let extra='';
@@ -636,7 +673,7 @@ SS.sprofile=()=>({title:'Perfil da empresa',tab:'sprofile',body:`<div class="pad
 /* ---------- team ---------- */
 const TS={};
 TS.queue=()=>{const q=S.recs.filter(r=>r.nf==='analise');
- return{title:'Equipe · notas fiscais',notab:1,body:`<div class="pad"><p class="small" style="margin:0 0 12px">Confira se prestador, CNPJ, data, placa e valor batem com o serviço lançado.</p>${q.map(r=>{const s=shopInfo(r.shop);return `<div class="nt"><b>${esc(s.name)}</b><dl class="dl"><dt>CNPJ</dt><dd>${esc(s.cnpj)}</dd><dt>Data</dt><dd>${fmtD(r.date)}</dd><dt>Placa</dt><dd>${esc(r.plate)}</dd><dt>Lançado</dt><dd>${brl(recTotal(r))}</dd></dl><div class="nf">${r.nfImg?`<img src="${esc(r.nfImg)}" alt="Nota fiscal enviada">`:NFSVG(r)}</div><div class="row2"><button class="btn sec2" data-act="nfdec" data-v="recusada" data-id="${r.id}">Recusar</button><button class="btn blue" data-act="nfdec" data-v="verificada" data-id="${r.id}">Aprovar</button></div></div>`}).join('')||'<div class="empty">Nenhuma nota na fila.</div>'}
+ return{title:'Equipe · notas fiscais',notab:1,body:`<div class="pad"><p class="small" style="margin:0 0 12px">Confira se prestador, CNPJ, data, placa e valor batem com o serviço lançado. Valor da nota diferente do lançado: recuse.</p>${q.map(r=>{const s=shopInfo(r.shop);return `<div class="nt"><b>${esc(s.name)}</b><dl class="dl"><dt>CNPJ</dt><dd>${esc(s.cnpj)}</dd><dt>Data</dt><dd>${fmtD(r.date)}</dd><dt>Placa</dt><dd>${esc(r.plate)}</dd><dt>Lançado</dt><dd>${brl(recTotal(r))}</dd></dl><div class="nf">${r.nfImg?`<img src="${esc(r.nfImg)}" alt="Nota fiscal enviada">`:NFSVG(r)}</div><div class="row2"><button class="btn sec2" data-act="nfdec" data-v="recusada" data-id="${r.id}">Recusar</button><button class="btn blue" data-act="nfdec" data-v="verificada" data-id="${r.id}">Aprovar</button></div></div>`}).join('')||'<div class="empty">Nenhuma nota na fila.</div>'}
  ${S.decisions.length?`<h4 class="sec">Decididas nesta sessão</h4>${S.decisions.map(d=>`<div class="srow"><span>${esc(d.t)}</span><span class="small">${d.v==='verificada'?'Aprovada':'Recusada'}</span></div>`).join('')}`:''}</div>`}};
 
 /* ---------- render ---------- */
@@ -701,7 +738,10 @@ const A={
  star(e){const u=S.ui[e.dataset.ctx];u[e.dataset.k]=+e.dataset.n;render()},
  okchk(e){S.ui.rate.ok=e.checked;render()},
  sendrate(e){const r=S.recs.find(x=>x.id===e.dataset.id);const u=S.ui.rate;r.now={a:u.a,s:u.s,p:u.p,t:u.t};r.comment=u.comment||'';r.st='confirmado';r.postReady=false;bumpKm(r.plate,r.km);S.ui.rate=null;S.nav.owner=['notifs'];toast('Serviço confirmado. Daqui a 2 dias perguntamos como o carro está.');render()},
- contest(e){const r=S.recs.find(x=>x.id===e.dataset.id);r.st='contestado';S.nav.owner=['notifs'];toast('Serviço contestado. Nossa equipe vai falar com você e com a oficina.');render()},
+ ctr(e){S.ui.ct.reason=e.value;render()},
+ svc(e){const u=S.ui.nr;const id=e.dataset.id;if(u.svcs[id])delete u.svcs[id];else u.svcs[id]=1;render()},
+ rest(e){const f=S.ui.reg;f.est=f.est||[];const id=e.dataset.id;f.est=f.est.includes(id)?f.est.filter(x=>x!==id):[...f.est,id];render()},
+ contest(e){const r=S.recs.find(x=>x.id===e.dataset.id);const u=S.ui.ct||{};r.st='contestado';r.contest={reason:u.reason||'Não reconheço este serviço',paid:+u.paid||0,txt:(u.txt||'').trim()};S.ui.ct=null;S.nav.owner=['notifs'];toast('Serviço contestado. Nossa equipe vai falar com você e com a oficina.');render()},
  ptag(e){const u=S.ui.post;const t=e.dataset.t;u.tags=u.tags.includes(t)?u.tags.filter(x=>x!==t):[...u.tags,t];render()},
  sendpost(e){const r=S.recs.find(x=>x.id===e.dataset.id);r.post=S.ui.post.v;S.ui.post=null;S.nav.owner=['notifs'];toast('Obrigado! A nota entrou na média da oficina.');render()},
  sf(e){S.ui.sf=e.dataset.f;render()},
@@ -711,7 +751,7 @@ const A={
   let v=S.vehicles.find(x=>x.plate===p);if(!v){v={plate:p,owner:'convite',km:0};if(st.state!=='found')v.spec=manualSpec(st.manual);S.vehicles.push(v)}
   const st2=v.owner==='convite'?'convite':'pendente';if(l)l.st=st2;else S.links.push({shop:MYSHOP,plate:p,st:st2});
   S.ui.sp=null;S.nav.shop=['svehicles'];toast(st2==='convite'?'Placa sem dono no app. Convite enviado.':'Pedido enviado. O dono recebe no app.');render()},
- newrec(e){S.ui.nr={cat:'mec',pcat:'',km:'',prob:'',done:'',parts:{},hours:'',rate:120,pv:''};go('newrec:'+e.dataset.p)},
+ newrec(e){S.ui.nr={cat:'mec',pcat:'',km:'',prob:'',done:'',parts:{},svcs:{},sv:'',hours:'',rate:120,pv:''};go('newrec:'+e.dataset.p)},
  pq(e){const u=S.ui.nr;const id=e.dataset.id;u.parts[id]=Math.max(0,(u.parts[id]||0)+(+e.dataset.d));if(!u.parts[id])delete u.parts[id];render()},
  pcat(e){S.ui.nr.pcat=e.dataset.c;render()},
  nfsample(e){const r=S.recs.find(x=>x.id===e.dataset.id);r.nf='analise';r.nfImg='';toast('Nota enviada para conferência');render()},
@@ -747,13 +787,14 @@ document.addEventListener('submit',e=>{
  if(f==='email'){S.me.email=document.getElementById('lg-email').value;S.logged.owner=true;S.nav.owner=['garage'];toast('Bem-vindo!');render()}
  if(f==='shoplogin'){S.logged.shop=true;S.nav.shop=['dash'];render()}
  if(f==='register'){const r=S.ui.reg;if(r.photos.length<3){toast('Envie pelo menos 3 fotos da oficina.');return}
-  S.shopEdit={name:r.fantasia,razao:r.razao,cnpj:r.cnpj,fone:r.fone,addr:`${r.rua}, ${r.num} — ${r.bairro}, ${r.cidade}`,tags:r.tags.length?r.tags:SHOPS.s1.tags,photos:r.photos,video:r.video};
+  S.shopEdit={name:r.fantasia,razao:r.razao,cnpj:r.cnpj,fone:r.fone,addr:`${r.rua}, ${r.num} — ${r.bairro}, ${r.cidade}`,tags:r.tags.length?r.tags:SHOPS.s1.tags,est:r.tags.includes('Estética automotiva')?(r.est||[]):[],photos:r.photos,video:r.video};
   S.logged.shop=true;S.nav.shop=['sprofile'];toast('Cadastro enviado. Perfil em análise pela equipe.');render()}
  if(f==='newrec'){const u=S.ui.nr;const p=e.target.dataset.p;if(!(+u.km>0)){toast('A quilometragem do painel é obrigatória.');return}
   const lk=lastKm(p);if(+u.km<lk&&!(u.kmj||'').trim()){toast('Km menor que o último registro ('+num(lk)+' km). Explique na justificativa.');render();return}
   if(!(+u.hours>=0)||!u.prob||!u.done){toast('Preencha problema, serviço e horas.');return}
+  if(u.cat==='est'&&!Object.keys(u.svcs||{}).length){toast('Selecione os serviços de estética realizados.');return}
   const pv=u.pv===''||u.pv==null?partsRef():+u.pv;
-  S.recs.push({id:'r'+Date.now(),plate:p,shop:MYSHOP,cat:u.cat,date:today(),km:Math.round(+u.km),kmFlag:+u.km<lk?u.kmj.trim():'',prob:u.prob,done:u.done,parts:Object.entries(u.parts),hours:+u.hours||0,labor:(+u.hours||0)*(+u.rate||0),partsVal:pv,st:'aguardando',nf:'nenhuma',now:null,post:null,postReady:false,comment:'',reply:''});
+  S.recs.push({id:'r'+Date.now(),plate:p,shop:MYSHOP,cat:u.cat,date:today(),km:Math.round(+u.km),svcs:u.cat==='est'?Object.keys(u.svcs):[],svcVal:nrVals().sv,kmFlag:+u.km<lk?u.kmj.trim():'',prob:u.prob,done:u.done,parts:u.cat==='est'?[]:Object.entries(u.parts),hours:+u.hours||0,labor:nrVals().labor,partsVal:nrVals().pv,st:'aguardando',nf:'nenhuma',now:null,post:null,postReady:false,comment:'',reply:''});
   S.ui.nr=null;S.nav.shop=['svehicles','svehicle:'+p];toast('Enviado. O proprietário confirma pelo app.');render()}
 });
 render();

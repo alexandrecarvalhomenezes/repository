@@ -82,7 +82,7 @@ create table vehicle_links (
 create table parts_catalog (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  category text not null check (category in ('mecanica','funilaria','vidros','eletrica','pneus','acessorios')),
+  category text not null check (category in ('mecanica','estetica','funilaria','vidros','eletrica','pneus','acessorios')),
   reference_price numeric(10,2),
   image_path text                    -- white background product image in Storage
 );
@@ -92,7 +92,7 @@ create table services (
   id uuid primary key default gen_random_uuid(),
   plate text not null references vehicles on delete cascade,
   shop_id uuid not null references shops,
-  category text not null check (category in ('mecanica','funilaria','vidros','eletrica','pneus','acessorios')),
+  category text not null check (category in ('mecanica','estetica','funilaria','vidros','eletrica','pneus','acessorios')),
   service_date date not null default current_date,
   odometer_km int not null check (odometer_km > 0),   -- mandatory on every service
   odometer_note text,                -- required justification when lower than the last reading
@@ -104,6 +104,11 @@ create table services (
   status text not null default 'aguardando' check (status in ('aguardando','confirmado','contestado')),
   invoice_status text not null default 'nenhuma' check (invoice_status in ('nenhuma','analise','verificada','recusada')),
   invoice_path text,
+  invoice_total numeric(10,2),       -- value read from the invoice by staff; must match the launched total
+  detailing_value numeric(10,2) not null default 0,
+  contest_reason text,               -- owner contest: not done, different value, incomplete, wrong km
+  contest_paid numeric(10,2),        -- what the owner says they paid
+  contest_note text,
   confirmed_at timestamptz,
   created_at timestamptz not null default now()
 );
@@ -114,6 +119,37 @@ create table service_parts (
   quantity int not null default 1 check (quantity > 0),
   primary key (service_id, part_id)
 );
+
+-- auto detailing (estética automotiva) services, with emoji for the app
+create table detailing_services (
+  id text primary key,               -- 'vitrificacao', 'ppf', 'higienizacao', ...
+  emoji text not null,
+  name text not null,
+  reference_price numeric(10,2)
+);
+
+create table shop_detailing_offers (
+  shop_id uuid not null references shops on delete cascade,
+  service_id text not null references detailing_services,
+  price_from numeric(10,2),
+  primary key (shop_id, service_id)
+);
+
+create table service_detailing (
+  service_id uuid not null references services on delete cascade,
+  detailing_id text not null references detailing_services,
+  primary key (service_id, detailing_id)
+);
+
+insert into detailing_services (id, emoji, name, reference_price) values
+ ('lavagem_simples','🚿','Lavagem simples',60),('lavagem_detalhada','🧽','Lavagem detalhada',150),('lavagem_seco','💧','Lavagem a seco',80),
+ ('limpeza_motor','⚙️','Limpeza do motor',120),('descontaminacao','🧪','Descontaminação da pintura',180),('enceramento','🫧','Enceramento',90),
+ ('polimento','✨','Polimento técnico',450),('espelhamento','🪞','Espelhamento',650),('vitrificacao','💎','Vitrificação de pintura',1200),
+ ('ppf','🛡️','Película de proteção (PPF)',3500),('envelopamento','🎨','Envelopamento',2800),('insulfilm','🕶️','Insulfilm',350),
+ ('higienizacao','🪑','Higienização interna',280),('couro','🛋️','Hidratação de couro',220),('oxi','🌬️','Oxi-sanitização e odores',150),
+ ('ar_condicionado','❄️','Higienização do ar-condicionado',140),('farois','🔦','Restauração de faróis',180),('cristalizacao_vidros','🌧️','Cristalização de vidros',160),
+ ('plasticos','🧴','Revitalização de plásticos',120),('rodas','🛞','Limpeza e proteção de rodas',130),('martelinho','🔨','Martelinho de ouro',300),
+ ('pelos_pet','🐾','Remoção de pelos de pet',90);
 
 create table ratings (
   service_id uuid primary key references services on delete cascade,
@@ -235,6 +271,9 @@ alter table service_parts enable row level security;
 alter table ratings enable row level security;
 alter table notifications enable row level security;
 alter table odometer_readings enable row level security;
+alter table detailing_services enable row level security;
+alter table shop_detailing_offers enable row level security;
+alter table service_detailing enable row level security;
 
 create policy "own profile" on profiles for all using (id = auth.uid()) with check (id = auth.uid());
 
@@ -258,6 +297,13 @@ create policy "owner decides link" on vehicle_links for update
   using (plate in (select plate from vehicles where owner_id = auth.uid()));
 
 create policy "catalog is public" on parts_catalog for select using (true);
+create policy "detailing catalog is public" on detailing_services for select using (true);
+create policy "offers are public" on shop_detailing_offers for select using (true);
+create policy "shop manages offers" on shop_detailing_offers for all using (shop_id = my_shop_id()) with check (shop_id = my_shop_id());
+create policy "detailing follows service" on service_detailing for select
+  using (service_id in (select id from services) or service_id in (select id from shop_vehicle_history));
+create policy "shop adds detailing" on service_detailing for insert
+  with check (service_id in (select id from services where shop_id = my_shop_id() and status = 'aguardando'));
 
 -- Owners read their services directly; shops read their own rows here and others through shop_vehicle_history.
 create policy "owner reads services" on services for select
