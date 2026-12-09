@@ -38,6 +38,8 @@ create policy "edit own profile" on profiles for update to authenticated
 create or replace function public.profile_kind_guard() returns trigger
 language plpgsql set search_path = public as $$
 begin
+  -- Changes made in the Supabase dashboard or SQL Editor (not through the app) are always allowed.
+  if current_user not in ('authenticated', 'anon') then return new; end if;
   if new.kind is distinct from old.kind and not is_staff() then
     raise exception 'O tipo de conta não pode ser alterado.';
   end if;
@@ -52,6 +54,8 @@ create trigger profile_kind_guard before update on profiles
 create or replace function public.shop_status_guard() returns trigger
 language plpgsql set search_path = public as $$
 begin
+  -- Changes made in the Supabase dashboard or SQL Editor (not through the app) are always allowed.
+  if current_user not in ('authenticated', 'anon') then return new; end if;
   if is_staff() then return new; end if;
   if tg_op = 'INSERT' then
     if (select kind from profiles where id = auth.uid()) is distinct from 'shop' then
