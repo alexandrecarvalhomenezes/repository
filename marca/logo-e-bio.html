@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo e bio — O Meu Mecânico</title>
+<meta name="claude:search" content="Propostas de logo e de bio do Instagram para o app O Meu Mecânico. Mostra três logos lado a lado como foto de perfil, uma prévia do perfil no Instagram e textos de bio prontos para copiar. Parecido com uma prancha de apresentação de identidade visual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday brand board: confident, simple, made to be judged at avatar size
+   IDEA an identity presentation board: the logo shown where it will live, the Instagram circle
+   PICTURE three logos large as profile circles on the Instagram dark ground, then a profile mock
+   COLOUR plate blue #0b3fd1, signal orange #ff5a1f, graphite #101215, white
+   TYPE Figtree 800 for titles + Figtree, Barlow Condensed for the small numbers
+   LAYOUT dark band with the three circles in a row; below, profile mock beside the bios; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101215);--ink:light-dark(#15171a,#eceef1);--mut:light-dark(#5d6470,#9aa1ad);--soft:light-dark(#f2f2ef,#1a1d21);--line:light-dark(#e3e3df,#2a2e34);--blue:#0b3fd1;--sig:#ff5a1f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1120px;margin:0 auto}
+.dark{background:#0b0d10;color:#f2f3f5}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Figtree,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font:800 26px/1.15 Figtree,system-ui,sans-serif;margin:0 0 12px}
+.lead{color:#b9c0cc;max-width:60ch;margin:0 0 28px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,3vw,32px)}
+.opt{display:grid;justify-items:center;gap:12px;text-align:center}
+.opt .av{width:min(100%,220px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #0b0d10,0 0 0 5px #2a2e34}
+.opt .av svg{display:block;width:100%;height:100%}
+.opt b{font-size:19px}
+.opt p{margin:0;color:#b9c0cc;font-size:15px;max-width:30ch}
+.opt.rec .av{box-shadow:0 0 0 3px #0b0d10,0 0 0 6px var(--sig)}
+.pill{display:inline-block;background:var(--sig);color:#fff;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px}
+.sizes{display:flex;gap:14px;align-items:flex-end;justify-content:center;margin-top:4px}
+.sizes span{display:block;border-radius:50%;overflow:hidden}
+.sizes svg{display:block;width:100%;height:100%}
+.grid2{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.ig{background:#0b0d10;color:#f2f3f5;border-radius:28px;padding:20px 18px 22px;font-size:15px}
+.ig .top{display:flex;justify-content:space-between;font-weight:800;font-size:19px;margin-bottom:14px}
+.ig .row{display:flex;gap:18px;align-items:center}
+.ig .pic{width:86px;height:86px;border-radius:50%;overflow:hidden;flex:none}
+.ig .pic svg{width:100%;height:100%;display:block}
+.ig .st{display:grid;grid-template-columns:repeat(3,auto);gap:14px;flex:1}
+.ig .st b{display:block;font-size:17px}
+.ig .nm{font-weight:700;margin:12px 0 2px}
+.ig .cat{color:#9aa1ad;font-size:14px}
+.ig .bio{white-space:pre-wrap;margin:4px 0}
+.ig .lk{color:#a9bcff;font-weight:600}
+.ig .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.ig .btns span{background:#24272d;border-radius:9px;text-align:center;padding:7px;font-weight:700;font-size:14px}
+.bios{display:grid;gap:12px}
+.bio-c{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;cursor:pointer;background:var(--bg);text-align:left;color:inherit;font:inherit}
+.bio-c.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.bio-c b{font-size:15px}
+.bio-c p{margin:0;font-size:16px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.meta .n{font:700 15px 'Barlow Condensed','Arial Narrow',sans-serif;white-space:nowrap}
+.cp{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;min-height:40px;color:inherit}
+.tips{margin:22px 0 0;padding:0 0 0 20px;color:var(--mut)}
+.tips li{margin:0 0 6px}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:760px){.opts{grid-template-columns:minmax(0,1fr)}.opt{grid-template-columns:120px minmax(0,1fr);justify-items:start;text-align:left;align-items:center}.opt .av{grid-row:span 3;width:120px}.sizes{display:none}.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band dark"><div class="in">
+<h1>Logo do O Meu Mecânico</h1>
+<p class="lead">Três propostas nas cores do app, vistas no círculo do Instagram. A engrenagem atual é bonita, mas é o símbolo de quase toda oficina. A placa é o que só o seu app tem: cada carro é uma placa, e o check é o histórico confirmado.</p>
+<div class="opts" id="opts"></div>
+</div></section>
+<section class="band"><div class="in grid2">
+<div>
+<h2>Como fica o perfil</h2>
+<div class="ig" aria-label="Prévia do perfil no Instagram">
+<div class="top"><span>omeumecanicoapp</span><span>☰</span></div>
+<div class="row"><div class="pic" id="igpic"></div><div class="st"><span><b>0</b>posts</span><span><b>6</b>seguidores</span><span><b>8</b>seguindo</span></div></div>
+<div class="nm">O Meu Mecânico | App do carro</div>
+<div class="cat">Aplicativo</div>
+<div class="bio" id="igbio"></div>
+<div class="lk">omeumecanico.com.br/lista</div>
+<div class="btns"><span>Editar</span><span>Compartilhar perfil</span></div>
+</div>
+<p class="note">Seguidores e link são ilustrativos. O link da lista de espera entra quando a página existir.</p>
+</div>
+<div>
+<h2>Bio do Instagram</h2>
+<p style="margin:0 0 14px">Toque numa opção para ver no perfil. Limite do Instagram: 150 caracteres.</p>
+<div class="bios" id="bios"></div>
+<h2 style="margin-top:26px">Nome do perfil</h2>
+<div class="bio-c" style="cursor:default"><p>O Meu Mecânico | App do carro</p><div class="meta"><span>O nome entra na busca do Instagram. Assim aparece para quem procura “app carro”.</span><button class="cp" data-copy="O Meu Mecânico | App do carro">Copiar</button></div></div>
+<ul class="tips">
+<li>Categoria do perfil: Aplicativo (ou Produto/serviço).</li>
+<li>Destaques sugeridos: Como funciona, Para oficinas, Km sem fraude, Lista de espera.</li>
+<li>Os arquivos PNG de 1080 × 1080 das três logos foram enviados na conversa.</li>
+</ul>
+</div>
+</div></section>
+<script>
+{
+const gear=()=>{let t='';for(let i=0;i<8;i++)t+=`<rect x="44" y="16" width="12" height="14" rx="2.5" fill="#fff" transform="rotate(${i*45} 50 50)"/>`;return t};
+const LOGOS=[
+ {id:'placa',name:'Placa verificada',rec:1,txt:'A placa Mercosul com o check. Liga direto com o app, onde cada carro é uma placa.',
+  svg:`<svg viewBox="0 0 100 100" aria-label="Logo placa verificada"><rect width="100" height="100" fill="#0b3fd1"/><defs><clipPath id="pc"><rect x="17" y="29" width="66" height="42" rx="7"/></clipPath></defs><g clip-path="url(#pc)"><rect x="17" y="29" width="66" height="42" fill="#fff"/><rect x="17" y="29" width="66" height="11" fill="#0033a0"/><rect x="21" y="33" width="6" height="3.5" rx=".8" fill="#fff" opacity=".85"/><rect x="73" y="33" width="6" height="3.5" rx=".8" fill="#ffdf00"/><rect x="73" y="33" width="6" height="1.75" fill="#009c3b"/></g><rect x="17" y="29" width="66" height="42" rx="7" fill="none" stroke="#15171a" stroke-width="2.2"/><path d="M36 55.5l9 8.5 19.5-18" fill="none" stroke="#ff5a1f" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`},
+ {id:'engrenagem',name:'Engrenagem nas cores do app',txt:'Mantém a ideia da sua logo atual (engrenagem com check), agora em azul e laranja.',
+  svg:`<svg viewBox="0 0 100 100" aria-label="Logo engrenagem"><rect width="100" height="100" fill="#0b3fd1"/>${gear()}<circle cx="50" cy="50" r="24" fill="#fff"/><circle cx="50" cy="50" r="15.5" fill="#0b3fd1"/><path d="M42.5 50.5l5.5 5.5 10-10.5" fill="none" stroke="#ff5a1f" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`},
+ {id:'hodometro',name:'Hodômetro',txt:'O mostrador do painel. Destaca a quilometragem protegida contra fraude.',
+  svg:`<svg viewBox="0 0 100 100" aria-label="Logo hodômetro"><rect width="100" height="100" fill="#15171a"/><path d="M24.5 64.7A28 28 0 1 1 75.5 64.7" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>${[...Array(7)].map((_,i)=>{const a=(210-i*40)*Math.PI/180;const x1=50+20*Math.cos(a),y1=52-20*Math.sin(a),x2=50+15.5*Math.cos(a),y2=52-15.5*Math.sin(a);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#9aa1ad" stroke-width="2.4" stroke-linecap="round"/>`}).join('')}<line x1="50" y1="52" x2="63" y2="36" stroke="#ff5a1f" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="52" r="6" fill="#0b3fd1" stroke="#fff" stroke-width="2"/><rect x="36" y="66" width="28" height="11" rx="3" fill="#0b3fd1"/><path d="M41 71.5h18" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 2.2"/></svg>`}
+];
+const BIOS=[
+ ['Para o dono do carro','O histórico do seu carro, registrado pela oficina e confirmado por você. Km sem fraude e nota fiscal verificada. Entre na lista de espera 👇'],
+ ['Mais leve','Oficina registra, você confirma. 🔧 Histórico do carro com km protegido e oficinas bem avaliadas perto de você. Lista de espera 👇'],
+ ['Fala com os dois lados','Dono de carro: histórico e km à prova de fraude. Oficina: clientes fiéis e reputação verificada. App em breve, entre na lista 👇']
+];
+const cnt=s=>[...s].length;
+let logo=0,bio=0;
+const opts=document.getElementById('opts');
+opts.innerHTML=LOGOS.map((l,i)=>`<div class="opt${l.rec?' rec':''}"><div class="av">${l.svg.replace(/id="pc"/,'id="pc'+i+'"').replace(/url\(#pc\)/,'url(#pc'+i+')')}</div><b>${l.name}</b>${l.rec?'<span class="pill">Recomendada</span>':''}<p>${l.txt}</p><div class="sizes">${[64,40,24].map(s=>`<span style="width:${s}px;height:${s}px" title="${s} px">${l.svg.replace(/id="pc"/,'id="pc'+i+'s'+s+'"').replace(/url\(#pc\)/,'url(#pc'+i+'s'+s+')')}</span>`).join('')}</div></div>`).join('');
+const bios=document.getElementById('bios');
+const draw=()=>{
+ document.getElementById('igpic').innerHTML=LOGOS[logo].svg.replace(/id="pc"/,'id="pcig"').replace(/url\(#pc\)/,'url(#pcig)');
+ document.getElementById('igbio').textContent=BIOS[bio][1];
+ bios.innerHTML=BIOS.map(([t,b],i)=>`<div class="bio-c${i===bio?' on':''}" role="button" tabindex="0" data-bio="${i}"><b>${t}</b><p>${b}</p><div class="meta"><span class="n">${cnt(b)}/150</span><button class="cp" data-copy="${i}">Copiar</button></div></div>`).join('');
+};
+draw();
+document.addEventListener('click',async e=>{
+ const c=e.target.closest('[data-copy]');
+ if(c){e.stopPropagation();const v=/^\d$/.test(c.dataset.copy)?BIOS[+c.dataset.copy][1]:c.dataset.copy;try{await navigator.clipboard.writeText(v);c.textContent='Copiado'}catch(err){c.textContent='Selecione e copie'}setTimeout(()=>{c.textContent='Copiar'},1800);return}
+ const b=e.target.closest('[data-bio]');if(b){bio=+b.dataset.bio;draw()}
+ const o=e.target.closest('.opt');if(o){logo=[...opts.children].indexOf(o);draw()}
+});
+document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-bio]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();bio=+b.dataset.bio;draw()}});
+window.__LOGOS=LOGOS;
+}
+</script>
+</body>
+</html>
