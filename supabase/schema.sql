@@ -864,3 +864,12 @@ grant execute on function public.shop_busy_slots(uuid, timestamptz, timestamptz)
 -- in_conversation, shop_plan and my_mechanic_ids are used inside RLS policies that anonymous
 -- visitors also evaluate (e.g. the public list of shops); they return nothing useful without a
 -- login. shop_ranking() is the public ranking.
+
+-- rls_auto_enable() is created by Supabase when "Enable RLS on new tables automatically" is on.
+-- It runs from an event trigger, so nobody needs to call it through the API.
+do $$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+end $$;
