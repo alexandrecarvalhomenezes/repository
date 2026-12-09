@@ -94,7 +94,7 @@ create table services (
   shop_id uuid not null references shops,
   category text not null check (category in ('mecanica','estetica','funilaria','vidros','eletrica','pneus','acessorios')),
   service_date date not null default current_date,
-  odometer_km int not null check (odometer_km > 0),   -- mandatory on every service
+  odometer_km int check (odometer_km > 0),   -- mandatory except on detailing-only services (see check below)
   odometer_note text,                -- required justification when lower than the last reading
   odometer_photo_path text,          -- optional dashboard photo taken with the in-app camera
   odometer_photo_taken_at timestamptz,
@@ -220,6 +220,7 @@ create trigger odometer_guard before insert on odometer_readings
 -- each service writes its reading automatically
 create or replace function service_odometer() returns trigger language plpgsql security definer set search_path = public as $$
 begin
+  if new.odometer_km is null then return new; end if;   -- detailing without km: no reading
   insert into odometer_readings (plate, km, read_on, source, service_id, note, photo_path)
   values (new.plate, new.odometer_km, new.service_date, 'oficina', new.id, new.odometer_note, new.odometer_photo_path);
   return new;
@@ -356,6 +357,9 @@ create policy "own notifications" on notifications for all using (user_id = auth
 
 -- TODO before production: move status changes (confirm, invoice decision, link decision) into
 -- security definer functions so each role can only change its own columns.
+
+alter table services add constraint km_required_outside_detailing
+  check (odometer_km is not null or category = 'estetica');
 
 -- ============================================================
 -- Chat, agenda e CRM

@@ -40,7 +40,7 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
    - Outras empresas nunca veem os valores.
 9. **Quilometragem obrigatória e sem redução** (contra a adulteração do hodômetro):
    - **Só a empresa que faz um serviço registra a quilometragem. O dono nunca altera o km**, nem no cadastro do carro: o km entra no primeiro serviço.
-   - Todo serviço exige a quilometragem do painel. A empresa vê o último registro do carro antes de lançar.
+   - Todo serviço exige a quilometragem do painel, exceto os de estética automotiva (lavagem, polimento etc.), em que é opcional. Se a empresa de estética informar o km, valem as mesmas regras; se não informar, o serviço aparece "sem km" e não entra no histórico de quilometragem. A empresa vê o último registro do carro antes de lançar.
    - **Foto do painel (opcional):** com foto, o registro aparece como "Km com foto" (verificado). Sem foto, aparece em vermelho, "Km sem foto, não verificado", para o dono, no histórico e para a equipe.
    - **Como garantir que a foto é real e não feita por IA** (camadas, nenhuma sozinha resolve):
      1. A foto só pode ser tirada pela câmera dentro do app, na hora. A galeria fica bloqueada, então não dá para subir uma imagem pronta.
