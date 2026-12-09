@@ -251,8 +251,13 @@ select s.id, s.plate, s.category, s.service_date, s.odometer_km, s.problem, s.wo
 from services s
 where shop_has_access(s.plate);
 
--- Public ranking (bayesian average, prior 4.2 with weight 20, plus invoice and reply bonuses)
-create or replace view shop_ranking as
+-- Public ranking (bayesian average, prior 4.2 with weight 20, plus invoice and reply bonuses).
+-- The ranking must count every rating, which RLS hides from any single user, so the view
+-- lives in a private schema (not exposed by the Data API) and only aggregates are published
+-- through the shop_ranking() function. The app calls supabase.rpc('shop_ranking').
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+create or replace view private.shop_ranking as
 with r as (
   select sv.shop_id,
          count(rt.*) as n,
@@ -269,6 +274,14 @@ select sh.id, sh.trade_name, sh.district, sh.city, sh.specialties, r.n, r.at_del
        + 0.15 * coalesce(r.invoice_share, 0) + case when r.replies then 0.05 else 0 end as score
 from shops sh join r on r.shop_id = sh.id
 where sh.status = 'aprovada';
+
+create or replace function public.shop_ranking()
+returns table (id uuid, trade_name text, district text, city text, specialties text[], n bigint,
+               at_delivery numeric, after_two_days numeric, invoice_share numeric, score numeric)
+language sql stable security definer set search_path = public, private as $$
+  select * from private.shop_ranking order by score desc;
+$$;
+grant execute on function public.shop_ranking() to anon, authenticated;
 
 -- ---------- row level security ----------
 alter table profiles enable row level security;
