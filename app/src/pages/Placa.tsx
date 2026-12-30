@@ -32,7 +32,7 @@ export default function Placa() {
 
   const load = useCallback(async () => {
     const [s, st, h, cars] = await Promise.all([
-      supabase.from('shops').select('*').eq('account_id', session!.user.id).maybeSingle(),
+      supabase.rpc('my_shop'),
       supabase.rpc('shop_plate_status', { p_plate: plate }),
       supabase.rpc('shop_car_history', { p_plate: plate }),
       supabase.rpc('shop_cars'),
@@ -40,7 +40,7 @@ export default function Placa() {
     const error = s.error ?? st.error ?? h.error ?? cars.error
     if (error) return setFailed(dbMessage(error.message, 'Não conseguimos carregar este carro. Verifique a internet e tente de novo.'))
     setFailed('')
-    setShop(s.data as Shop | null)
+    setShop((s.data as Shop[] | null)?.[0] ?? null)
     setCar((st.data as PlateStatus[])[0] ?? null)
     setHistory(h.data as HistoryRow[])
     setInvite((cars.data as ShopCar[]).find((c) => c.plate === plate)?.invite_code ?? null)

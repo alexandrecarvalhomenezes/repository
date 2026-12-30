@@ -21,8 +21,8 @@ export default function Oficina() {
   const [editing, setEditing] = useState(false)
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('shops').select('*').eq('account_id', session!.user.id).maybeSingle()
-    setShop(data as Shop | null)
+    const { data } = await supabase.rpc('my_shop')   // my own shop row, with the private columns
+    setShop((data as Shop[] | null)?.[0] ?? null)
     setLoading(false)
   }, [session])
 
