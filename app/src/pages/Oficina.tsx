@@ -3,12 +3,13 @@ import { useAuth } from '../auth'
 import { UFS, digits, lookupCep, maskCep, maskCnpj, maskPhone, validCnpj, validPhone } from '../lib/br'
 import { supabase, type Shop } from '../lib/supabase'
 import { Alert, Field, Spinner } from '../ui'
+import OficinaCarros from './OficinaCarros'
 import Shell from './Shell'
 
 export const SPECIALTIES = ['Mecânica', 'Estética automotiva', 'Funilaria e pintura', 'Vidros', 'Elétrica', 'Pneus e rodas', 'Acessórios']
 
 const STATUS: Record<Shop['status'], { label: string; kind: 'wait' | 'ok' | 'bad'; text: string }> = {
-  em_analise: { label: 'Em análise', kind: 'wait', text: 'Nossa equipe está conferindo o CNPJ. Quando aprovar, a empresa aparece nas buscas e no ranking.' },
+  em_analise: { label: 'Em análise', kind: 'wait', text: 'Nossa equipe está conferindo o CNPJ. Quando aprovar, você já pode lançar serviços.' },
   aprovada: { label: 'Aprovada', kind: 'ok', text: 'A empresa aparece nas buscas e no ranking.' },
   suspensa: { label: 'Suspensa', kind: 'bad', text: 'O perfil está fora das buscas. Fale com o suporte para entender o motivo.' },
 }
@@ -43,7 +44,7 @@ export default function Oficina() {
   return (
     <Shell>
       <h1>{shop.trade_name}</h1>
-      <div className={`alert ${st.kind}`} role="status"><b>Situação: {st.label}.</b> {st.text}</div>
+      {shop.status === 'aprovada' ? <OficinaCarros /> : <div className={`alert ${st.kind}`} role="status"><b>Situação: {st.label}.</b> {st.text}</div>}
       <section className="card">
         <div className="row-between">
           <h2>Dados da empresa</h2>
@@ -61,7 +62,7 @@ export default function Oficina() {
       </section>
       <section className="card empty">
         <h2>Próximos passos</h2>
-        <p className="mut">Em breve: fotos e vídeo da empresa, lançar serviços pela placa, agenda e chat com clientes.</p>
+        <p className="mut">Em breve: fotos e vídeo da empresa, agenda e chat com clientes.</p>
       </section>
     </Shell>
   )

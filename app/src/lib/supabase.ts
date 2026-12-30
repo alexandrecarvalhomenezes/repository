@@ -85,6 +85,7 @@ export type Transfer = {
   reason: TransferReason
   reason_note: string | null
   transfer_date: string
+  code: string
   created_at: string
 }
 
@@ -99,7 +100,7 @@ export type OwnerRow = {
 
 // Postgres errors raised by our functions are already in Portuguese.
 export function dbMessage(message: string, fallback = 'Não foi possível concluir. Tente de novo.') {
-  return /[áàâãéêíóôõúç]|^(Só|Já|Para|Informe|Explique|Entre|Este|Você|O contato|A data|Transferência)/i.test(message) ? message : fallback
+  return /[áàâãéêíóôõúç]|^(Só|Já|Para|Informe|Explique|Entre|Est[ea]|Você|O contato|A data|Transferência)/i.test(message) ? message : fallback
 }
 
 export type CoverageKind = 'seguro' | 'protecao_veicular'

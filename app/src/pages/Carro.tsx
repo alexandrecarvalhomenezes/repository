@@ -4,7 +4,9 @@ import { useAuth } from '../auth'
 import { digits, fmtDate, maskPhone, showPlate, todayISO } from '../lib/br'
 import { REASONS, dbMessage, supabase, type OwnerRow, type Transfer, type TransferReason, type Vehicle } from '../lib/supabase'
 import { Alert, Field, Spinner } from '../ui'
+import { codeUrl, whatsUrl } from '../lib/services'
 import Cobertura from './Cobertura'
+import Servicos from './Servicos'
 import Shell from './Shell'
 
 const ordinal = (n: number) => `${n}º dono`
@@ -59,8 +61,10 @@ export default function Carro() {
       <section className="card">
         <h2>Quilometragem</h2>
         <p className="big">{car.odometer_km != null ? `${car.odometer_km.toLocaleString('pt-BR')} km` : '—'}</p>
-        <p className="mut small">Registrada pelas empresas a cada serviço. O histórico de serviços entra aqui em breve.</p>
+        <p className="mut small">Registrada pelas empresas a cada serviço.</p>
       </section>
+
+      <Servicos plate={car.plate} />
 
       <Cobertura car={car} />
 
@@ -72,11 +76,9 @@ export default function Carro() {
           <p>
             {REASONS[pending.reason]} em {fmtDate(pending.transfer_date)} para <b>{pending.to_contact.includes('@') ? pending.to_contact : maskPhone(pending.to_contact)}</b>.
           </p>
-          <p className="mut small">O carro continua com você até o novo dono aceitar. Ele precisa entrar no app com este email ou celular.</p>
+          <p className="mut small">O carro continua com você até o novo dono aceitar. Ele aceita pelo link abaixo ou pelo código <b className="code">{pending.code}</b>. Quem tiver o código fica com o carro; envie só para o novo dono.</p>
           <div className="actions">
-            {!pending.to_contact.includes('@') && (
-              <a className="btn ghost" target="_blank" rel="noreferrer" href={whatsLink(pending.to_contact, car)}>Avisar pelo WhatsApp</a>
-            )}
+            <a className="btn primary" target="_blank" rel="noreferrer" href={transferLink(pending, car)}>Enviar pelo WhatsApp</a>
             <button className="btn ghost danger" onClick={cancel}>Cancelar transferência</button>
           </div>
         </section>
@@ -93,11 +95,9 @@ export default function Carro() {
   )
 }
 
-function whatsLink(contact: string, car: Vehicle) {
-  let d = digits(contact)
-  if (d.length <= 11) d = `55${d}`
-  const text = `Olá! Transferi o ${car.brand} ${car.model} (placa ${showPlate(car.plate)}) para você no O Meu Mecânico. Entre com este número de celular para aceitar e receber todo o histórico do carro: ${window.location.origin}`
-  return `https://wa.me/${d}?text=${encodeURIComponent(text)}`
+function transferLink(t: Transfer, car: Vehicle) {
+  const text = `Olá! Transferi o ${car.brand} ${car.model} (placa ${showPlate(car.plate)}) para você no O Meu Mecânico. Abra o link para aceitar e receber todo o histórico do carro: ${codeUrl(t.code)}`
+  return whatsUrl(text, t.to_contact.includes('@') ? '' : t.to_contact)
 }
 
 function Donos({ car, owners, onSaved }: { car: Vehicle; owners: OwnerRow[]; onSaved: () => void }) {
@@ -180,7 +180,7 @@ function Transferir({ car, start, onDone, onCancel }: { car: Vehicle; start?: st
     })
     setBusy(false)
     if (error) return setError(dbMessage(error.message))
-    onDone('Transferência enviada. Avise o novo dono para entrar no app e aceitar.')
+    onDone('Transferência criada. Agora envie o link para o novo dono aceitar.')
   }
 
   return (
@@ -204,7 +204,7 @@ function Transferir({ car, start, onDone, onCancel }: { car: Vehicle; start?: st
         <button type="button" role="radio" aria-checked={mode === 'whats'} className={mode === 'whats' ? 'on' : ''} onClick={() => { setMode('whats'); setContact('') }}><b>WhatsApp</b></button>
         <button type="button" role="radio" aria-checked={mode === 'email'} className={mode === 'email' ? 'on' : ''} onClick={() => { setMode('email'); setContact('') }}><b>Email</b></button>
       </div>
-      <Field label={mode === 'whats' ? 'Celular com DDD' : 'Email'} hint="O novo dono precisa entrar no app com este contato para aceitar.">
+      <Field label={mode === 'whats' ? 'Celular com DDD' : 'Email'} hint="Você envia o link de aceite para este contato no próximo passo.">
         {mode === 'whats'
           ? <input type="tel" inputMode="tel" value={contact} onChange={(e) => setContact(maskPhone(e.target.value))} placeholder="(11) 91234-5678" />
           : <input type="email" inputMode="email" value={contact} onChange={(e) => setContact(e.target.value)} />}
@@ -215,7 +215,7 @@ function Transferir({ car, start, onDone, onCancel }: { car: Vehicle; start?: st
       </label>
       <div className="actions">
         <button type="button" className="btn ghost" onClick={onCancel}>Cancelar</button>
-        <button className="btn primary" disabled={busy}>{busy ? 'Enviando…' : 'Enviar transferência'}</button>
+        <button className="btn primary" disabled={busy}>{busy ? 'Enviando…' : 'Criar transferência'}</button>
       </div>
     </form>
   )

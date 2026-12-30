@@ -141,3 +141,35 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .cov-history { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
 .cov-history li { display: flex; flex-direction: column; }
 input[type=file] { padding: .55rem; }
+
+textarea { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .7rem .8rem; width: 100%; resize: vertical; }
+textarea:focus { outline: 3px solid color-mix(in srgb, var(--blue) 45%, transparent); outline-offset: 1px; border-color: var(--blue); }
+.has-error textarea { border-color: var(--bad); }
+.linkish { font: inherit; font-weight: 600; color: var(--blue-ink); background: none; border: 0; padding: .35rem 0; cursor: pointer; }
+a.btn.primary { color: #fff; }
+a.btn.block { justify-content: center; }
+a.btn.ghost { color: var(--ink); font-weight: 700; }
+.stack { display: grid; gap: .75rem; margin-bottom: 1rem; }
+.camera video { width: 100%; max-height: 60vh; border-radius: 10px; background: #000; display: block; }
+.photo-row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.photo-row img { width: 140px; border-radius: 10px; border: 1px solid var(--line); }
+.photo-row .actions { margin: 0; }
+.after-btn { margin: .6rem 0 0; }
+.part { display: grid; grid-template-columns: 1fr 72px 150px auto; gap: 0 .75rem; align-items: end; }
+.part .btn { margin-bottom: 1.2rem; }
+.total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.1rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+.service p { margin-bottom: .4rem; }
+.service .row-between { margin-bottom: .25rem; }
+.service.line { padding: 1rem 0; border-top: 1px solid var(--line); }
+.service.line:first-of-type { border-top: 0; padding-top: 0; }
+.parts { list-style: none; padding: 0; margin: 0 0 .4rem; }
+.parts li { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; color: var(--mut); font-size: .925rem; }
+.km-bad { color: var(--bad); font-weight: 600; }
+.code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .06em; color: var(--ink); }
+.invite-code { margin: .75rem 0 0; }
+@media (max-width: 560px) {
+  .part { grid-template-columns: 72px 1fr; border-bottom: 1px solid var(--line); margin-bottom: .9rem; }
+  .part .field:first-child { grid-column: 1 / -1; }
+  .part .btn { grid-column: 1 / -1; justify-self: start; margin-bottom: .9rem; }
+}
+.gap { margin-bottom: 1rem; }

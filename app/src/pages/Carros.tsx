@@ -116,7 +116,7 @@ function NovoCarro({ onDone, onCancel }: { onDone: () => void; onCancel: () => v
     setBusy(false)
     if (error) {
       if (error.code === '23505' || error.code === '42501') {
-        return setError('Esta placa já está cadastrada por outra pessoa. Peça para o dono atual transferir o carro para você pelo app.')
+        return setError('Esta placa já está cadastrada. Se uma oficina ou o dono atual enviou um link para você, abra o link para receber o carro. Se não, peça ao dono atual para transferir pelo app.')
       }
       return setError('Não foi possível cadastrar. Tente de novo.')
     }

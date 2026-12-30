@@ -18,7 +18,7 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
 
 1. **Placa é a chave única do veículo.** Um veículo tem um só dono ativo. Se a placa já tiver dono, a transferência exige o CRLV.
 2. **Um dono pode ter vários veículos** (vários cartões na garagem).
-3. **Vínculo oficina–veículo só com aceite do dono.** A oficina digita a placa e o dono recebe um aviso dentro do app (Aceitar ou Recusar). Sem aceite, a oficina não vê histórico nem lança serviço. Se a placa não tem dono no app, fica como convite.
+3. **Vínculo oficina–veículo só com aceite do dono.** A oficina digita a placa e o dono recebe um aviso dentro do app (Aceitar ou Recusar). Sem aceite, a oficina não vê histórico nem lança serviço. Se a placa não tem dono no app, fica como convite. Só empresas aprovadas pedem acesso e lançam serviços.
 4. **O dono pode remover o acesso** de uma oficina a qualquer momento.
 5. **Privacidade entre oficinas.** A oficina vê o que foi feito e as peças trocadas por outras oficinas, mas não vê o nome delas nem os valores.
 6. **Fluxo de um serviço:**
@@ -26,6 +26,7 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
    2. O dono recebe um aviso, confere, confirma que foi feito e pago (ou contesta) e avalia na hora: atendimento, serviço prestado, proatividade e pontualidade (de 1 a 5).
    3. Dois dias depois, recebe um novo aviso: "o carro se manteve bem?" (de 1 a 5, com marcadores como "problema voltou").
    4. A oficina envia a foto da nota fiscal ou do cupom.
+      Só a oficina, a equipe e quem era dono na data do serviço abrem a nota. Um dono posterior vê a foto do painel, mas não a nota.
    5. A equipe confere a nota (prestador, CNPJ, data, placa e valor). Se aprovada, o serviço ganha o selo **Verificado**. Sem nota, fica com a marca **Sem nota fiscal**.
 7. **Estética automotiva** é uma categoria própria, para o dono e para a empresa:
    - O histórico do carro tem a aba Estética automotiva, ao lado de Mecânica, Funilaria e as outras.
@@ -73,11 +74,11 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
    - **WhatsApp:** com opt-in, os avisos (orçamento, carro pronto, confirmação de presença) também chegam por WhatsApp.
    - **Status do carro na oficina:** recebido, em diagnóstico, aguardando aprovação, aguardando peça, em execução, pronto, entregue. O dono acompanha em tempo real e confirma o checklist de entrada (avarias, combustível, objetos, fotos).
    - **Garantia de 90 dias:** cada serviço mostra até quando vale a garantia legal e abre a conversa com a oficina.
-   - **Relatório para venda e transferência:** link ou QR com o histórico e o selo de km, sem dados pessoais e, por padrão, sem valores. Na venda, o dono transfere o carro para o comprador; o histórico segue a placa.
+   - **Relatório para venda e transferência:** link ou QR com o histórico e o selo de km, sem dados pessoais e, por padrão, sem valores. Na venda, o dono transfere o carro para o comprador; o histórico segue a placa. A transferência gera um código, enviado no link do WhatsApp: só quem tem o código (ou entra com o email confirmado indicado) aceita o carro. Digitar o celular do comprador no perfil não dá acesso.
    - **Motos e motoristas de aplicativo:** motos têm cadastro e ícone próprios; o uso "aplicativo" encurta os intervalos dos lembretes.
 
 14. **Empresa: o que vem a mais**
-   - **Convite pelo WhatsApp:** ao lançar uma placa sem dono no app, a oficina manda um convite pronto pelo WhatsApp; o dono entra e já encontra o serviço. Adesivo de troca de óleo com QR code para colar no carro.
+   - **Convite pelo WhatsApp:** ao lançar uma placa sem dono no app, a oficina manda um convite pronto pelo WhatsApp; o dono entra e já encontra o serviço. O link leva um código de uso único; depois de receber o carro, o dono ainda precisa aceitar a oficina. Adesivo de troca de óleo com QR code para colar no carro.
    - **Orçamento digital** (regra 13) e **ordem de serviço** com checklist de entrada (fotos de 4 lados, avarias, combustível, objetos) e status que o dono acompanha.
    - **Kits prontos** (óleo + filtros, pastilhas, alinhamento e balanceamento, higienização…) e "Repetir último serviço" para lançar em segundos.
    - **Lembretes de retorno:** lista de clientes com óleo ou revisão vencendo; envio um a um ou automático, só para quem deu opt-in.

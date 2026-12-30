@@ -5,8 +5,11 @@ import CriarConta from './pages/CriarConta'
 import Dono from './pages/Dono'
 import Entrar from './pages/Entrar'
 import Oficina from './pages/Oficina'
+import Placa from './pages/Placa'
+import Receber from './pages/Receber'
 import { EsqueciSenha, NovaSenha } from './pages/Senha'
 import Shell from './pages/Shell'
+import { pendingCode } from './lib/services'
 import { Alert, Spinner } from './ui'
 
 function Home() {
@@ -21,6 +24,8 @@ function Home() {
       </Shell>
     )
   }
+  const code = pendingCode.get()
+  if (code) return <Navigate to={`/receber/${code}`} replace />
   if (profile.kind === 'shop') return <Oficina />
   if (profile.kind === 'staff') {
     return (
@@ -33,11 +38,11 @@ function Home() {
   return <Dono />
 }
 
-function OwnerOnly({ children }: { children: React.ReactNode }) {
+function Only({ kind, children }: { kind: 'owner' | 'shop'; children: React.ReactNode }) {
   const { session, profile, loading } = useAuth()
   if (loading) return <Spinner />
   if (!session) return <Navigate to="/entrar" replace />
-  if (profile && profile.kind !== 'owner') return <Navigate to="/" replace />
+  if (profile && profile.kind !== kind) return <Navigate to="/" replace />
   return <>{children}</>
 }
 
@@ -53,7 +58,9 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/carro/:plate" element={<OwnerOnly><Carro /></OwnerOnly>} />
+          <Route path="/carro/:plate" element={<Only kind="owner"><Carro /></Only>} />
+          <Route path="/placa/:plate" element={<Only kind="shop"><Placa /></Only>} />
+          <Route path="/receber/:code" element={<Receber />} />
           <Route path="/entrar" element={<GuestOnly><Entrar /></GuestOnly>} />
           <Route path="/criar-conta" element={<GuestOnly><CriarConta /></GuestOnly>} />
           <Route path="/esqueci-senha" element={<EsqueciSenha />} />
