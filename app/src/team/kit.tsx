@@ -210,7 +210,7 @@ function PersonPicker({ label, value, set }: { label: string; value: string; set
 export function queueLink(i: QueueItem) {
   switch (i.kind) {
     case 'suporte': return `/equipe/atendimento/${i.id}`
-    case 'empresa': case 'plano': return `/equipe/oficina/${i.shop_id}`
+    case 'empresa': case 'plano': case 'ponto': return `/equipe/oficina/${i.shop_id}`
     case 'km': return `/equipe/carro/${i.plate}?ver=km`
     case 'cobertura': case 'comprovante': return `/equipe/carro/${i.plate}?ver=cobertura`
     case 'indicacao': return '/?tipo=indicacao'

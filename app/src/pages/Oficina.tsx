@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { UFS, digits, lookupCep, maskCep, maskCnpj, maskPhone, validCnpj, validPhone } from '../lib/br'
 import { supabase, type Shop } from '../lib/supabase'
+import type { Point } from '../lib/geo'
+import PontoNoMapa from '../shop/PontoNoMapa'
 import { ServingPicker, servingErrors, servingRow, type Serving } from '../Brands'
 import { Alert, Field, toast } from '../ui'
 import Shell from './Shell'
@@ -43,6 +45,7 @@ function ShopForm({ shop, onSaved }: { shop: Shop | null; onSaved: () => Promise
     brands: shop?.brands ?? [],
     allBrands: shop ? !shop.brands.length : null,
   })
+  const [point, setPoint] = useState<Point | null>(shop?.lat != null && shop.lng != null ? { lat: shop.lat, lng: shop.lng } : null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -80,6 +83,7 @@ function ShopForm({ shop, onSaved }: { shop: Shop | null; onSaved: () => Promise
     if (!f.district.trim()) e.district = 'Informe o bairro.'
     if (!f.city.trim()) e.city = 'Informe a cidade.'
     if (!UFS.includes(f.state)) e.state = 'Escolha o estado.'
+    if (!point) e.point = 'Confirme o ponto da empresa no mapa.'
     if (f.specialties.length === 0) e.specialties = 'Escolha pelo menos uma especialidade.'
     Object.assign(e, servingErrors(f))
     setErrors(e)
@@ -108,6 +112,8 @@ function ShopForm({ shop, onSaved }: { shop: Shop | null; onSaved: () => Promise
       city: f.city.trim(),
       state: f.state,
       specialties: f.specialties,
+      lat: point!.lat,
+      lng: point!.lng,
       ...servingRow(f),
     }
     const { error } = shop
@@ -171,6 +177,9 @@ function ShopForm({ shop, onSaved }: { shop: Shop | null; onSaved: () => Promise
           </select>
         </Field>
       </div>
+
+      <h2>Ponto no mapa</h2>
+      <PontoNoMapa address={f} value={point} onChange={setPoint} error={errors.point} />
 
       <h2>Serviços</h2>
       <div className={errors.specialties ? 'tags has-error' : 'tags'} role="group" aria-label="Especialidades">

@@ -1,17 +1,17 @@
-import { Crosshair, Eye, ImagePlus, X } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { Eye, ImagePlus, X } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { ServingPicker, servingErrors, servingRow, type Serving } from '../Brands'
-import { askPosition, type Point } from '../lib/geo'
+import type { Point } from '../lib/geo'
 import { rows, supabase, type Hours } from '../lib/supabase'
 import { photoUrl } from '../owner/Oficinas'
 import { SPECIALTIES } from '../pages/Oficina'
 import Shell from '../pages/Shell'
 import { Action, Alert, Field, Load, toast, useLoad } from '../ui'
+import PontoNoMapa from './PontoNoMapa'
 import { useShop } from './useShop'
 
-const PinPicker = lazy(() => import('../Map').then((m) => ({ default: m.PinPicker })))
 const DAYS: [string, string][] = [['1', 'Segunda'], ['2', 'Terça'], ['3', 'Quarta'], ['4', 'Quinta'], ['5', 'Sexta'], ['6', 'Sábado'], ['0', 'Domingo']]
 type Media = { id: string; storage_path: string; position: number }
 
@@ -72,9 +72,8 @@ export default function PerfilPublico() {
 
       <section className="card">
         <h2>Ponto no mapa</h2>
-        <p className="mut small">{shop.street}, {shop.number}, {shop.city}. Toque no mapa ou arraste o ponto até a porta da empresa.</p>
-        <Suspense fallback={<div className="map small-map" />}><PinPicker value={point} onChange={setPoint} /></Suspense>
-        <Action className="btn ghost block" icon={Crosshair} onRun={async () => setPoint(await askPosition())}>Estou na empresa agora</Action>
+        <p className="mut small">{shop.street}, {shop.number}, {shop.city}. <Link to="/empresa/dados">Mudar endereço</Link></p>
+        <PontoNoMapa address={shop} value={point} onChange={setPoint} />
       </section>
 
       <section className="card">

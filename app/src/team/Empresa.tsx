@@ -11,6 +11,7 @@ import { SPECIALTIES } from '../pages/Oficina'
 import Shell from '../pages/Shell'
 import { Alert, Load, PlateTag, Seal, Stars, useLoad } from '../ui'
 import { Block, Ident, Kv, LogList, NextInQueue, PersonIdent, change, stamp } from './kit'
+import Local from './Local'
 import { ServiceLines, ShopSeal, TicketLines } from './lines'
 import type { ShopFile } from './types'
 
@@ -29,7 +30,7 @@ export default function Empresa() {
         const status = (st: string, title: string, ok: string, text: string, presets?: string[], label = 'O que a empresa precisa saber') =>
           change({ title, target, text, ok, danger: st === 'suspensa', reason: st === 'aprovada' ? 'opcional' : 'sim', reasonLabel: st === 'aprovada' ? undefined : label, presets, run: (_, r) => act('staff_set_shop_status', { p_id: id, p_status: st, p_note: r }) })
         const approve = () => status('aprovada', 'Aprovar a empresa', 'Aprovar', 'Ela aparece nas buscas e pode registrar serviços. A empresa recebe um aviso.')
-        const fix = () => status('em_analise', 'Pedir correção', 'Enviar para a empresa', 'A empresa recebe o aviso e volta para a fila quando corrigir os dados.', ['O CNPJ não confere com a razão social.', 'O CNPJ está baixado ou inapto na Receita.', 'O endereço está incompleto.', 'A atividade da empresa não é ligada a veículos.'])
+        const fix = () => status('em_analise', 'Pedir correção', 'Enviar para a empresa', 'A empresa recebe o aviso e volta para a fila quando corrigir os dados.', ['Falta marcar o ponto no mapa.', 'O ponto no mapa não fica no endereço.', 'O CNPJ não confere com a razão social.', 'O CNPJ está baixado ou inapto na Receita.', 'O endereço está incompleto.', 'A atividade da empresa não é ligada a veículos.'])
         const plan = (to?: Plan) => change({ title: 'Mudar o plano', target, text: `Plano atual: ${PLAN[s.plan]}.`, fields: [{ k: 'plan', label: 'Plano', type: 'select', value: to ?? s.plan, options: Object.entries(PLAN) }, { k: 'founder', label: 'Parceiro fundador', type: 'check', value: s.founder, hint: 'Mostra o selo e a condição especial.' }], presets: ['Pagamento confirmado.', 'Período de teste combinado.', 'Parceiro fundador da cidade.'], ok: 'Salvar plano', run: (v, r) => act('staff_set_plan', { p_id: id, p_plan: v.plan, p_founder: v.founder, p_reason: r }) })
         return (
           <>
@@ -42,9 +43,11 @@ export default function Empresa() {
                 {!validCnpj(s.cnpj) && <Alert title="CNPJ inválido">Os números não formam um CNPJ válido.</Alert>}
                 {s.review_note && <Alert kind="wait" title="Correção já pedida">{s.review_note}</Alert>}
                 <p><a href="https://solucoes.receita.fazenda.gov.br/servicos/cnpjreva/cnpjreva_solicitacao.asp" target="_blank" rel="noreferrer">Consultar o CNPJ na Receita <ExternalLink size={15} /></a></p>
-                <div className="pair-btn"><button className="btn primary" onClick={approve}>Aprovar</button><button className="btn ghost" onClick={fix}>Pedir correção</button><button className="btn ghost danger" onClick={() => status('suspensa', 'Recusar a empresa', 'Recusar', 'A empresa fica fora das buscas e não registra serviços.', ['Não é uma empresa do ramo automotivo.', 'O CNPJ não existe.'])}>Recusar</button></div>
+                {s.lat == null && <p className="mut small">Para aprovar, falta o ponto no mapa. Veja abaixo.</p>}
+                <div className="pair-btn"><button className="btn primary" disabled={s.lat == null} onClick={approve}>Aprovar</button><button className="btn ghost" onClick={fix}>Pedir correção</button><button className="btn ghost danger" onClick={() => status('suspensa', 'Recusar a empresa', 'Recusar', 'A empresa fica fora das buscas e não registra serviços.', ['Não é uma empresa do ramo automotivo.', 'O CNPJ não existe.'])}>Recusar</button></div>
               </Block>
             )}
+            {s.account && (s.status === 'em_analise' || s.location_changed_at) && <Local s={s} target={target} reload={q.reload} />}
             {s.plan_request && (
               <Block title={`Decidir: pedido do plano ${PLAN[s.plan_request.plan]}`} className="decide">
                 <p>A empresa quer sair do {PLAN[s.plan]} para o {PLAN[s.plan_request.plan]}. Combine o pagamento antes de mudar.</p>

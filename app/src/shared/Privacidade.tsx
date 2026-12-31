@@ -47,7 +47,8 @@ export default function Privacidade() {
           <li>Usamos seus dados só para o histórico do veículo e o contato com as oficinas que você escolher.</li>
           <li>Nenhuma oficina vê o histórico sem a sua autorização.</li>
           <li>O relatório de venda sai sem dados pessoais e sem valores.</li>
-          <li>A localização é usada só no seu aparelho, para calcular distâncias.</li>
+          <li>A sua localização é usada só no seu aparelho, para calcular distâncias.</li>
+          <li>As imagens do mapa vêm do OpenStreetMap. O endereço da empresa é enviado a ele para achar o ponto no mapa.</li>
         </ul>
       </section>
       <section className="card"><h2>Baixar meus dados</h2><p className="mut">Um arquivo com tudo o que está ligado à sua conta.</p><Action className="btn ghost block" icon={Download} onRun={download}>Baixar dados</Action></section>

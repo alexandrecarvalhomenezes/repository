@@ -60,7 +60,7 @@ export default function Oficinas() {
         <button role="radio" aria-checked={order === 'perto'} className={order === 'perto' ? 'tag on' : 'tag'} disabled={locating} onClick={near}><Crosshair size={16} />{locating ? 'Localizando…' : 'Mais perto'}</button>
         <button role="radio" aria-checked={order === 'nota'} className={order === 'nota' ? 'tag on' : 'tag'} onClick={() => setOrder('nota')}>Melhor avaliadas</button>
       </div>
-      {!me && !notice && <p className="mut small">Em “Mais perto”, pedimos sua localização só para calcular a distância. Ela não sai do seu aparelho.</p>}
+      {!me && !notice && <p className="mut small">Em “Mais perto”, pedimos sua localização só para calcular a distância. Ela não é guardada nem enviada para as oficinas.</p>}
       {notice && <Alert kind="wait">{notice}</Alert>}
       {service && <Alert kind="info">Escolha a oficina para agendar: {service}.</Alert>}
       <Load q={q}>{() => (

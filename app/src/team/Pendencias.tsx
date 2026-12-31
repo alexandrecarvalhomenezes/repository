@@ -1,4 +1,4 @@
-import { Building2, Car, CheckCheck, CreditCard, FileCheck2, Gauge, LifeBuoy, MailPlus, ShieldCheck, TrendingDown, UserRound, XCircle, type LucideIcon } from 'lucide-react'
+import { Building2, Car, CheckCheck, CreditCard, FileCheck2, Gauge, LifeBuoy, MailPlus, MapPin, ShieldCheck, TrendingDown, UserRound, XCircle, type LucideIcon } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { maskCnpj, maskPhone } from '../lib/br'
 import { whatsUrl } from '../lib/services'
@@ -10,7 +10,7 @@ import type { QueueItem, QueueKind } from './types'
 
 const KINDS: Record<QueueKind, [string, LucideIcon]> = {
   suporte: ['Atendimento', LifeBuoy], contestacao: ['Contestações', XCircle], km: ['Correção de km', Gauge], km_menor: ['Km menor', TrendingDown], nota: ['Notas fiscais', FileCheck2],
-  empresa: ['Empresas novas', Building2], cobertura: ['Seguros', ShieldCheck], comprovante: ['Comprovantes', CreditCard], plano: ['Planos', CreditCard], indicacao: ['Indicações', MailPlus],
+  empresa: ['Empresas novas', Building2], cobertura: ['Seguros', ShieldCheck], comprovante: ['Comprovantes', CreditCard], plano: ['Planos', CreditCard], indicacao: ['Indicações', MailPlus], ponto: ['Mudança de endereço', MapPin],
 }
 type Totals = { people: number; vehicles: number; shops: number; services: number; pending: number }
 

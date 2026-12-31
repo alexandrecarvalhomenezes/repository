@@ -83,6 +83,7 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
 
 14. **Empresa: o que vem a mais**
    - **Convite pelo WhatsApp:** ao lançar uma placa sem dono no app, a oficina manda um convite pronto pelo WhatsApp; o dono entra e já encontra o serviço. O link leva um código de uso único; depois de receber o carro, o dono ainda precisa aceitar a oficina. Adesivo de troca de óleo com QR code para colar no carro.
+   - **Ponto no mapa:** no cadastro, o endereço vira um ponto no mapa (busca do OpenStreetMap) e a empresa ajusta até a porta. Se a busca só acha a rua, ou se o GPS está impreciso, a empresa precisa confirmar o ponto. Sem ponto a equipe não aprova. Depois de aprovada, mudar o endereço ou mover o ponto 200 m ou mais abre uma pendência para a equipe, que aceita ou volta ao local anterior.
    - **Orçamento digital** (regra 13) e **ordem de serviço** com checklist de entrada (fotos de 4 lados, avarias, combustível, objetos) e status que o dono acompanha.
    - **Kits prontos** (óleo + filtros, pastilhas, alinhamento e balanceamento, higienização…) e "Repetir último serviço" para lançar em segundos.
    - **Lembretes de retorno:** lista de clientes com óleo ou revisão vencendo; envio um a um ou automático, só para quem deu opt-in.

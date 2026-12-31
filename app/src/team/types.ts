@@ -1,10 +1,11 @@
 import type { AccountKind, Coverage, Plan, Shop, Vehicle, VehicleType } from '../lib/supabase'
 import type { Category, ContestReason, InvoiceStatus, Rating, ServiceStatus } from '../lib/services'
+import type { Address } from '../lib/geo'
 import type { Part } from './kit'
 
 export type PersonRef = { id: string; name: string; email: string; phone: string | null; kind: AccountKind }
 export type LogRow = { id: number; at: string; staff_name: string | null; action: string; kind: string; label: string; reason: string | null; changes: Record<string, [unknown, unknown]> | null }
-export type QueueKind = 'suporte' | 'empresa' | 'contestacao' | 'km' | 'nota' | 'cobertura' | 'comprovante' | 'km_menor' | 'plano' | 'indicacao'
+export type QueueKind = 'suporte' | 'empresa' | 'contestacao' | 'km' | 'nota' | 'cobertura' | 'comprovante' | 'km_menor' | 'plano' | 'indicacao' | 'ponto'
 export type QueueItem = { kind: QueueKind; id: string; since: string; plate: string | null; car: string | null; person_id: string | null; person: string | null; shop_id: string | null; shop: string | null; service_id: string | null; title: string; detail: string | null }
 export type SearchResult = {
   people: { id: string; kind: AccountKind; name: string | null; email: string; phone: string | null; cars: number; shop: string | null }[]
@@ -32,7 +33,7 @@ export type CarFile = Vehicle & {
   report_open: boolean; tickets: TicketRow[]; log: LogRow[]
 }
 export type ShopFile = Shop & {
-  created_at: string; review_note: string | null; account: PersonRef | null; photos: { id: string; path: string }[]
+  created_at: string; review_note: string | null; location_changed_at: string | null; checked_location: (Address & { lat: number | null; lng: number | null }) | null; account: PersonRef | null; photos: { id: string; path: string }[]
   mechanics: { id: string; name: string; specialty: string | null; active: boolean }[]; cars: number; services: ServiceLine[]
   reviews: { service_id: string; plate: string; author: string | null; rated_at: string; stars: number | null; comment: string | null; shop_reply: string | null }[]
   plan_request: { id: string; plan: Plan } | null; tickets: TicketRow[]; log: LogRow[]

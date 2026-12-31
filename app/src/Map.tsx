@@ -9,10 +9,10 @@ const pin = (color: string, big = false) => L.divIcon({
 })
 const BLUE = '#0b3fd1'
 const ORANGE = '#ff5a1f'
-const BRAZIL: L.LatLngTuple = [-22.9, -43.1]
+const BRAZIL: L.LatLngBoundsExpression = [[-33.8, -73.9], [5.3, -34.8]]
 
 function base(el: HTMLElement) {
-  const map = L.map(el, { zoomControl: true, attributionControl: true }).setView(BRAZIL, 11)
+  const map = L.map(el, { zoomControl: true, attributionControl: true }).fitBounds(BRAZIL)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>' }).addTo(map)
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noreferrer">Leaflet</a>')
   return map
@@ -53,8 +53,8 @@ export function ShopMap({ pins, selected, me, onSelect }: { pins: Pin[]; selecte
   return <div ref={el} className="map" role="region" aria-label="Mapa das oficinas" />
 }
 
-/** The shop drags the pin, or taps the map, to mark its door. */
-export function PinPicker({ value, onChange }: { value: Point | null; onChange: (p: Point) => void }) {
+/** The shop drags the pin, or taps the map, to mark its door. "center" only moves the map, without a pin. */
+export function PinPicker({ value, center, onChange }: { value: Point | null; center?: Point | null; onChange: (p: Point) => void }) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map>(null)
   const marker = useRef<L.Marker>(null)
@@ -67,7 +67,7 @@ export function PinPicker({ value, onChange }: { value: Point | null; onChange: 
     return () => { m.remove(); marker.current = null }
   }, [])
   useEffect(() => {
-    if (!value) return
+    if (!value) { marker.current?.remove(); marker.current = null; return }
     if (marker.current) marker.current.setLatLng([value.lat, value.lng])
     else {
       const k = L.marker([value.lat, value.lng], { icon: pin(ORANGE, true), draggable: true, title: 'Sua empresa', alt: 'Sua empresa' }).addTo(map.current!)
@@ -78,5 +78,6 @@ export function PinPicker({ value, onChange }: { value: Point | null; onChange: 
     }
     if (!map.current!.getBounds().contains([value.lat, value.lng])) map.current!.setView([value.lat, value.lng], 16)
   }, [value])
+  useEffect(() => { if (center && !marker.current) map.current!.setView([center.lat, center.lng], 13) }, [center])
   return <div ref={el} className="map small-map" role="region" aria-label="Mapa para marcar a empresa" />
 }
