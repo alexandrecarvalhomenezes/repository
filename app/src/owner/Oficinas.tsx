@@ -67,7 +67,7 @@ export default function Oficinas() {
         <>
           {!list && <Suspense fallback={<div className="map" />}><ShopMap pins={pins} selected={current} me={me} onSelect={setSelected} /></Suspense>}
           <div className="row-between"><p className="mut small" role="status">{found.length} {found.length === 1 ? 'oficina encontrada' : 'oficinas encontradas'}{car && !all ? ` que ${found.length === 1 ? 'atende' : 'atendem'} ${mine}` : ''}</p>
-            {car && <button className="linkish small" onClick={() => setAll(!all)}>{all ? `Só ${mine}` : 'Todas as marcas'}</button>}</div>
+            {car && <button className="linkish small" style={{ whiteSpace: 'nowrap', flexShrink: 0 }} onClick={() => setAll(!all)}>{all ? `Só ${mine}` : 'Todas as marcas'}</button>}</div>
           {found.length === 0 ? (
             <Empty icon={SearchX} title="Nenhuma oficina aqui ainda" action={<div className="stack">
               {(text || (car && !all)) && <button className="btn primary" onClick={() => { setText(''); setAll(true) }}>Ampliar a busca</button>}
