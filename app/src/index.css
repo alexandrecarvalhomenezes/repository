@@ -152,6 +152,7 @@ input[type=file] { padding: .55rem; }
 .alert.info svg { color: var(--blue); }
 
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: 1.1rem; }
+.field .seg { margin-bottom: 0; }
 .seg button { font: inherit; text-align: left; color: inherit; background: var(--bg); border: 1.5px solid var(--line); border-radius: 14px; padding: .75rem; cursor: pointer; display: flex; flex-direction: column; gap: .2rem; }
 .seg button span { font-size: .8rem; color: var(--mut); line-height: 1.3; }
 .seg button.on { border-color: var(--blue); background: var(--blue2); box-shadow: inset 0 0 0 1px var(--blue); }

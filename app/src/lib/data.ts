@@ -24,7 +24,7 @@ export type Appointment = {
   id: string; os_number: number; shop_id: string; shop_name: string; address: string; plate: string | null; brand: string | null; model: string | null
   service: string; starts_at: string; ends_at: string; status: AppointmentStatus; os_status: OsStatus | null; note: string | null
   mechanic_id: string | null; mechanic: string | null; ready_at: string | null; service_value: number | null
-  checklist: { name: string; done: boolean }[]; presence_confirmed_at: string | null; client: string | null; has_owner: boolean; conversation_id: string | null
+  checklist: { name: string; done: boolean }[]; presence_confirmed_at: string | null; client: string | null; has_owner: boolean; wants_quote: boolean; wants_tracking: boolean; conversation_id: string | null
   events: { os_status: OsStatus; at: string }[]
   checkin: { damages: string[]; fuel: string | null; objects: string | null; notes: string | null; photo_paths: string[]; owner_confirmed_at: string | null; created_at: string } | null
   quotes: { id: string; title: string; status: string; valid_until: string }[]

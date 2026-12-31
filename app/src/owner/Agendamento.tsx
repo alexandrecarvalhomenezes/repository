@@ -39,7 +39,7 @@ export default function Agendamento() {
             {a.status === 'pedido' && <Alert kind="wait">Aguardando confirmação da oficina. Você recebe um aviso.</Alert>}
             {(a.status === 'recusado' || a.status === 'cancelado') && <Alert kind="bad" title={APPOINTMENT_STATUS[a.status]}>Escolha outro horário ou outra oficina.</Alert>}
             {quote && <Link className="card pending row" to={`/orcamento/${quote.id}`}><span className="ico orange"><FileText size={20} /></span><span className="row-main"><b>Orçamento para aprovar</b><span className="small">{quote.title}</span></span><Seal kind="pendente">Pendente</Seal></Link>}
-            {a.os_status && <section className="card"><Track a={a} /></section>}
+            {a.os_status && (a.wants_tracking ? <section className="card"><Track a={a} /></section> : a.os_status !== 'pronto' && a.os_status !== 'entregue' && <Alert kind="info" title="Seu carro está na oficina">Você escolheu não acompanhar cada etapa. O aviso chega quando ficar pronto. <Link to="/preferencias">Mudar escolha</Link></Alert>)}
             <section className="card list">
               <Info icon={CalendarDays} label="Data e hora">{fmtWhen(a.starts_at)}</Info>
               {!a.os_status && a.plate && <Info icon={Car} label="Veículo">{a.plate} · {a.brand} {a.model}</Info>}

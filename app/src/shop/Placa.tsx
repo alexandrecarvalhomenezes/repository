@@ -26,8 +26,8 @@ export default function Placa() {
   const setLaunching = (on: boolean) => setParams(on ? { registrar: '1' } : {}, { replace: true })
   const [done, setDone] = useState(false)
   const q = useLoad(async () => {
-    const [st, history, cars] = await Promise.all([rpc<PlateStatus[]>('shop_plate_status', { p_plate: plate }), rpc<HistoryRow[]>('shop_car_history', { p_plate: plate }), rpc<ShopCar[]>('shop_cars')])
-    return { car: st[0] ?? null, history, invite: cars.find((c) => c.plate === plate)?.invite_code ?? null }
+    const [st, history, cars, wantsQuote] = await Promise.all([rpc<PlateStatus[]>('shop_plate_status', { p_plate: plate }), rpc<HistoryRow[]>('shop_car_history', { p_plate: plate }), rpc<ShopCar[]>('shop_cars'), rpc<boolean | null>('car_wants_quote', { p_plate: plate })])
+    return { car: st[0] ?? null, history, invite: cars.find((c) => c.plate === plate)?.invite_code ?? null, wantsQuote: wantsQuote !== false }
   }, [plate])
 
   async function add(extra: Record<string, unknown> = {}) {
@@ -38,7 +38,7 @@ export default function Placa() {
   if (!validPlate(plate)) return <Shell title="Veículo"><Empty icon={Store} title="Placa inválida" action={<Link className="btn primary" to="/servicos/novo">Digitar de novo</Link>} /></Shell>
   return (
     <Shell title={launching ? 'Novo serviço' : 'Veículo'}>
-      <Load q={q}>{({ car, history, invite }) => {
+      <Load q={q}>{({ car, history, invite, wantsQuote }) => {
         if (!car) return <><Steps now={0} names={PASSOS} /><Plate>{plate}</Plate><CarroNovo onSave={add} /></>
         const canLaunch = car.link_status === 'ativo' || (car.link_status === 'convite' && !car.has_owner)
         const inviteCard = invite && history.length > 0 && (
@@ -67,7 +67,8 @@ export default function Placa() {
             {canLaunch ? (
               <div className="stack">
                 <button className="btn primary block" onClick={() => setLaunching(true)}><Plus size={20} />Registrar serviço</button>
-                {car.link_status === 'ativo' && isPro(shop.plan) && <Link className="btn ghost block" to={`/orcamento/novo?placa=${plate}`}><FileText size={20} />Montar orçamento</Link>}
+                {car.link_status === 'ativo' && !wantsQuote ? <p className="mut small center-text">Este cliente aprova o orçamento pessoalmente. Registre só o serviço.</p>
+                  : car.link_status === 'ativo' && isPro(shop.plan) && <Link className="btn ghost block" to={`/orcamento/novo?placa=${plate}`}><FileText size={20} />Montar orçamento</Link>}
               </div>
             ) : car.link_status === 'pendente' ? <Alert kind="wait" title="Aguardando o dono">Ele precisa autorizar a sua empresa no app. Você recebe um aviso quando ele responder.</Alert> : (
               <section className="card">

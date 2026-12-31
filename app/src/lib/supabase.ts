@@ -18,6 +18,8 @@ export type Profile = {
   whatsapp: string | null
   whatsapp_opt_in: boolean
   notify_prefs: Record<string, boolean>
+  wants_quote: boolean | null       // quote in the app before the service; null = not answered yet
+  wants_tracking: boolean | null    // follows each step of the service
 }
 
 export type Plan = 'gratis' | 'pro' | 'plus'

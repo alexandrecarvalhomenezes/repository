@@ -11,6 +11,7 @@ import Shell from '../pages/Shell'
 import { Action, Alert, Empty, Load, PlateTag, Row, Seal, toast, useLoad } from '../ui'
 import CarImage from '../CarImage'
 import { shortModel } from '../lib/carphotos'
+import { EscolhasForm } from '../shared/Escolhas'
 import AtualizarKm from './AtualizarKm'
 import { ServiceRow } from './ServiceRow'
 
@@ -62,6 +63,7 @@ export default function Inicio() {
         </section>
       ))}
       {p && <Avisos p={p} today={today} />}
+      {profile && (profile.wants_quote === null || profile.wants_tracking === null) && <EscolhasForm />}
 
       <Load q={q}>{() => !car ? <SemCarro /> : (
         <>
@@ -84,7 +86,7 @@ function Avisos({ p, today }: { p: Pending; today: string }) {
       {links.map((l) => <Row key={l.shop_id + l.plate} tone="orange" icon={Store} to={`/acessos/${l.shop_id}/${l.plate}`} title={`${l.shop_name} pede acesso`} sub={`Quer acessar o histórico do ${l.plate}.`} />)}
       {quotes.map((x) => <Row key={x.id} tone="orange" icon={FileText} to={`/orcamento/${x.id}`} title="Orçamento para aprovar" sub={`${x.shop_name} · ${x.title}`} />)}
       {open.slice(0, 3).map((a) => (
-        <Row key={a.id} icon={CalendarClock} to={`/agendamento/${a.id}`} title={a.service} sub={`${a.shop_name} · ${a.os_status ? osLabel(a.os_status) : fmtWhen(a.starts_at)}`}
+        <Row key={a.id} icon={CalendarClock} to={`/agendamento/${a.id}`} title={a.service} sub={`${a.shop_name} · ${a.os_status ? (a.wants_tracking || a.os_status === 'pronto' ? osLabel(a.os_status) : 'Na oficina') : fmtWhen(a.starts_at)}`}
           end={!a.os_status && <Seal kind={a.status === 'pedido' ? 'pendente' : 'confirmado'}>{a.status === 'pedido' ? 'Pendente' : 'Confirmado'}</Seal>} />
       ))}
       {open.length > 3 && <Row icon={CalendarClock} to="/agendamentos" title="Ver todos os agendamentos" />}

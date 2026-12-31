@@ -31,7 +31,7 @@ export default function Perfil() {
         </>
       ) : <OwnerRows />}
       <section className="card list">
-        <Row icon={Bell} title="Notificações" sub="Escolha o que quer receber" to="/preferencias" />
+        <Row icon={Bell} title="Notificações" sub={profile?.kind === 'owner' ? 'Orçamento, andamento e avisos' : 'Escolha o que quer receber'} to="/preferencias" />
         <Row icon={ShieldCheck} title="Privacidade e dados" sub="Editar, baixar ou excluir" to="/privacidade" />
         <Row icon={CircleHelp} title="Ajuda e suporte" to="/ajuda" />
       </section>

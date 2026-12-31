@@ -31,8 +31,9 @@ function Ver({ a, reload }: { a: Appointment; reload: () => Promise<void> }) {
   const [sheet, setSheet] = useState<'etapa' | 'hora' | 'pronto' | 'placa' | null>(null)
   const change = async (row: Record<string, unknown>, text: string) => { await rows(supabase.from('appointments').update(row).eq('id', a.id)); toast(text); setSheet(null); await reload() }
   const advance = async (p_status: OsStatus, p_value: number | null = null) => {
+    if ((p_status === 'execucao' || (p_status === 'pronto' && os !== 'execucao')) && a.has_owner && a.wants_quote && !answered && !(await ask({ title: 'Começar sem orçamento aprovado?', text: 'Este cliente pediu para receber o orçamento antes do serviço.', ok: 'Começar mesmo assim' }))) return
     await rpc('advance_os', { p_id: a.id, p_status, p_value })
-    toast(a.has_owner ? 'Etapa atualizada. O dono recebeu um aviso.' : 'Etapa atualizada.')
+    toast(a.has_owner && (a.wants_tracking || p_status === 'pronto') ? 'Etapa atualizada. O dono recebeu um aviso.' : 'Etapa atualizada.')
     setSheet(null)
     await reload()
   }
@@ -44,7 +45,10 @@ function Ver({ a, reload }: { a: Appointment; reload: () => Promise<void> }) {
   const os = a.os_status
   const waiting = a.quotes.find((x) => x.status === 'enviado' && x.valid_until >= todayISO())
   const answered = a.quotes.some((x) => x.status === 'respondido')
-  const next = os && os !== 'entregue' ? OS_STEPS[Math.min(OS_STEPS.findIndex((s) => s[0] === os) + (os === 'orcamento' ? 2 : 1), OS_STEPS.length - 1)] : null   // "waiting for part" is not a step everyone goes through
+  // "Waiting for part" is not a step everyone goes through; a customer who does not follow the steps goes straight to "ready".
+  const path: OsStatus[] = !a.wants_tracking ? ['pronto', 'entregue'] : a.wants_quote ? ['diagnostico', 'orcamento', 'execucao', 'pronto', 'entregue'] : ['diagnostico', 'execucao', 'pronto', 'entregue']
+  const place = (s: OsStatus) => OS_STEPS.findIndex((x) => x[0] === s)
+  const next = os ? OS_STEPS.find((x) => x[0] === path.find((s) => place(s) > place(os))) ?? null : null
   const checks = a.checklist
   const saveChecks = (list: Appointment['checklist']) => change({ checklist: list }, 'Checklist salvo.').catch((e) => toast(e.message, 'bad'))
   const team = (mechanics.data ?? []).filter((m) => m.active || m.id === a.mechanic_id)
@@ -57,6 +61,9 @@ function Ver({ a, reload }: { a: Appointment; reload: () => Promise<void> }) {
       {a.status === 'pedido' && <Alert kind="wait" title="Pedido de agendamento">O cliente pediu {fmtWhen(a.starts_at)}. Confirme ou sugira outro horário.</Alert>}
       {a.presence_confirmed_at && !os && <Alert kind="ok">O cliente confirmou a presença.</Alert>}
 
+      {open && a.has_owner && os !== 'pronto' && !(a.wants_quote && a.wants_tracking) && (
+        <Alert kind="info" title="Preferência do cliente">{[!a.wants_quote && 'Aprova o orçamento pessoalmente: combine com ele e registre só o serviço.', !a.wants_tracking && 'Não acompanha as etapas: recebe só o aviso de carro pronto.'].filter(Boolean).join(' ')}</Alert>
+      )}
       {os && <section className="card"><Track a={a} /></section>}
       <section className="card list">
         <Info icon={CalendarDays} label="Data e hora">{fmtWhen(a.starts_at)}</Info>
@@ -87,11 +94,11 @@ function Ver({ a, reload }: { a: Appointment; reload: () => Promise<void> }) {
         </section>
       )}
 
-      {(a.quotes.length > 0 || (open && pro && os)) && (
+      {(a.quotes.length > 0 || (open && pro && os && a.wants_quote)) && (
         <section className="card">
           <h2>Orçamento</h2>
           {a.quotes.map((x) => <Row key={x.id} icon={FileText} title={x.title} to={`/orcamento/${x.id}`} end={<Seal kind={x.status === 'respondido' ? 'confirmado' : 'pendente'}>{x.status === 'respondido' ? 'Respondido' : 'Aguardando'}</Seal>} />)}
-          {open && pro && os && !waiting && (a.has_owner ? <Link className="btn ghost block" to={`/orcamento/novo?agendamento=${a.id}`}><Plus size={20} />Montar orçamento</Link> : <p className="mut small">O orçamento pelo app precisa do dono com conta. Convide pelo serviço.</p>)}
+          {open && pro && os && a.wants_quote && !waiting && (a.has_owner ? <Link className="btn ghost block" to={`/orcamento/novo?agendamento=${a.id}`}><Plus size={20} />Montar orçamento</Link> : <p className="mut small">O orçamento pelo app precisa do dono com conta. Convide pelo serviço.</p>)}
         </section>
       )}
 

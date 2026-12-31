@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const { data } = await supabase
       .from('profiles')
-      .select('id, kind, full_name, phone, whatsapp, whatsapp_opt_in, notify_prefs')
+      .select('id, kind, full_name, phone, whatsapp, whatsapp_opt_in, notify_prefs, wants_quote, wants_tracking')
       .eq('id', s.user.id)
       .maybeSingle()
     if ((data as Profile | null)?.kind === 'shop') await loadShop()

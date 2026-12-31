@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { maskPhone, validPhone } from '../lib/br'
 import { authMessage, supabase } from '../lib/supabase'
+import { Escolhas, type Choices } from '../shared/Escolhas'
 import { Alert, AuthShell, Field } from '../ui'
 import Google from './Google'
 
@@ -14,6 +15,7 @@ export default function CriarConta() {
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [choices, setChoices] = useState<Choices>({ wants_quote: null, wants_tracking: null })
   const [accept, setAccept] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
@@ -26,6 +28,8 @@ export default function CriarConta() {
     if (kind === 'shop' && !validPhone(phone)) e.phone = 'Informe o telefone com DDD.'
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = 'E-mail inválido.'
     if (password.length < 8) e.password = 'Use pelo menos 8 caracteres.'
+    if (kind === 'owner' && choices.wants_quote === null) e.wants_quote = 'Escolha uma opção.'
+    if (kind === 'owner' && choices.wants_tracking === null) e.wants_tracking = 'Escolha uma opção.'
     if (!accept) e.accept = 'Para criar a conta, aceite os termos.'
     setErrors(e)
     return Object.keys(e).length === 0
@@ -41,7 +45,7 @@ export default function CriarConta() {
       password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { kind, full_name: name.trim(), ...(kind === 'shop' && { phone: phone.replace(/\D/g, '') }) },
+        data: { kind, full_name: name.trim(), ...(kind === 'shop' ? { phone: phone.replace(/\D/g, '') } : choices) },
       },
     })
     setBusy(false)
@@ -82,6 +86,7 @@ export default function CriarConta() {
         <Field label="Senha" hint="Pelo menos 8 caracteres." error={errors.password}>
           <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
+        {kind === 'owner' && <><h2>Como você quer ser atendido?</h2><Escolhas value={choices} onChange={setChoices} errors={errors} /><p className="mut small">Você pode mudar depois no seu perfil.</p></>}
         <label className={errors.accept ? 'check has-error' : 'check'}>
           <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
           <span>Li e aceito os termos de uso e a política de privacidade.</span>

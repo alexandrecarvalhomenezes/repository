@@ -6,6 +6,7 @@ import { fmtDay, fmtTime } from '../lib/br'
 import { view, type Notice } from '../lib/notices'
 import { rows, supabase } from '../lib/supabase'
 import Shell from '../pages/Shell'
+import { EscolhasForm } from './Escolhas'
 import { Action, Alert, Empty, Load, Tabs, toast, useLoad } from '../ui'
 
 export default function Notificacoes() {
@@ -60,6 +61,7 @@ export function Preferencias() {
   }
   return (
     <Shell title="Preferências de aviso">
+      {profile?.kind === 'owner' && <EscolhasForm />}
       <h1>Escolha o que quer receber</h1>
       <section className="card list">
         {OPTIONS.filter((o) => o[3] === 'all' || profile?.kind === o[3]).map(([k, t, d]) => (

@@ -4,7 +4,7 @@ import { OS_STEPS, type Appointment } from '../lib/data'
 import { openServiceDoc } from '../lib/services'
 import { Action, Info, Seal, toast } from '../ui'
 
-/** Steps with the date each one started. "Waiting for part" appears only when it happened. */
+/** Steps with the date each one started. "Waiting for part" appears only when it happened, and so does the approval when the customer approves in person. */
 export function Track({ a }: { a: Appointment }) {
   const now = OS_STEPS.findIndex((s) => s[0] === a.os_status)
   const at = (k: string) => [...a.events].reverse().find((e) => e.os_status === k)?.at
@@ -13,7 +13,7 @@ export function Track({ a }: { a: Appointment }) {
       {OS_STEPS.map(([k, label, text], i) => {
         const when = at(k)
         const done = i < now || a.os_status === 'entregue'
-        if (k === 'peca' && !when) return null
+        if ((k === 'peca' || (k === 'orcamento' && !a.wants_quote)) && !when) return null
         return (
           <li key={k} className={done ? 'done' : i === now ? 'on' : ''} aria-current={i === now ? 'step' : undefined}>
             <span>{(done || i === now) && <Check size={16} strokeWidth={3} />}</span>
