@@ -86,6 +86,7 @@ export type Vehicle = {
   manufacture_year: number | null
   color: string | null
   odometer_km: number | null
+  odometer_source: 'oficina' | 'proprietario' | null
   engine: string | null
   power: string | null
   fuel: string | null

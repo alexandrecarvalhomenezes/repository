@@ -9,6 +9,7 @@ import { rows, rpc, supabase, type OwnerRow, type Vehicle } from '../lib/supabas
 import Cobertura from '../pages/Cobertura'
 import Shell from '../pages/Shell'
 import { Action, Empty, Field, Info, Load, Plate, Row, Seal, Tabs, toast, useLoad } from '../ui'
+import AtualizarKm from './AtualizarKm'
 import { Donos } from './Donos'
 import { ItemManutencao } from './Manutencao'
 
@@ -43,7 +44,7 @@ export default function Veiculo() {
           <Tabs label="Seções do veículo" value={tab} onChange={(t) => setParams({ aba: t }, { replace: true })} options={[['resumo', 'Resumo'], ['manutencao', 'Manutenção'], ['documentos', 'Documentos']]} />
           <Load q={extra}>{({ services, items, owners }) => (
             <>
-              {tab === 'resumo' && <Resumo car={car} services={services} items={items} />}
+              {tab === 'resumo' && <Resumo car={car} services={services} items={items} onKm={() => Promise.all([q.reload(), extra.reload()])} />}
               {tab === 'manutencao' && (
                 <>
                   <section className="card list">{items.slice(0, 5).map((m) => <ItemManutencao key={m.id} m={m} />)}
@@ -66,7 +67,7 @@ export default function Veiculo() {
   )
 }
 
-function Resumo({ car, services, items }: { car: Vehicle; services: Service[]; items: Maint[] }) {
+function Resumo({ car, services, items, onKm }: { car: Vehicle; services: Service[]; items: Maint[]; onKm: () => Promise<unknown> }) {
   const last = services.find((s) => serviceGroup(s) === 'revisoes') ?? services[0]
   const next = items.filter((m) => m.last_on).sort((a, b) => (a.due_on ?? '9').localeCompare(b.due_on ?? '9'))[0]
   const st = MAINT[carStatus(items)]
@@ -74,9 +75,10 @@ function Resumo({ car, services, items }: { car: Vehicle; services: Service[]; i
   return (
     <>
       <div className="pair gap">
-        <Link className="card stat" to={`${p}/km`}><span className="mut small">Quilometragem</span><b>{car.odometer_km != null ? fmtKm(car.odometer_km) : 'Sem registro'}</b></Link>
+        <Link className="card stat" to={`${p}/km`}><span className="mut small">Quilometragem</span><b>{car.odometer_km != null ? fmtKm(car.odometer_km) : 'Sem registro'}</b>{car.odometer_source === 'proprietario' && <span className="mut small">Adicionada pelo proprietário</span>}</Link>
         <Link className="card stat" to={`${p}/plano`}><span className="mut small">Status</span><Seal kind={st.seal}>{st.label}</Seal></Link>
       </div>
+      <AtualizarKm car={car} onSaved={onKm} />
       <section className="card list">
         <Info icon={Settings2} label="Motorização">{[car.engine, car.power, car.fuel].filter(Boolean).join(' · ') || 'Não informada'}</Info>
         <Info icon={Droplets} label="Transmissão">{car.transmission || 'Não informada'}</Info>

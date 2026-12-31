@@ -394,3 +394,5 @@ details p { color: var(--mut); padding-bottom: .85rem; }
 .chart g[role=button] { cursor: pointer; outline-offset: 2px; }
 .google { background: var(--bg); color: var(--ink); border-color: #8a99ad; }
 .card .tags.scroll { margin-inline: 0; padding-inline: 0; }
+
+.km-btn { margin-bottom: 1rem; }

@@ -56,7 +56,7 @@ function OwnerRows() {
 
 const FAQ: Record<'owner' | 'shop', [string, string][]> = {
   owner: [
-    ['Por que não posso informar a quilometragem?', 'Só a oficina registra a km, no momento do serviço. Assim quem compra o carro confia no número.'],
+    ['Posso atualizar a quilometragem?', 'Pode, na tela do carro. Ela ajuda nos lembretes e aparece com o selo “Adicionado pelo proprietário”. Só a km registrada pela oficina com foto do painel conta como prova para quem compra.'],
     ['Qual a diferença entre Confirmado e Verificado?', 'Confirmado é quando você diz que o serviço foi feito e pago. Verificado é quando a nossa equipe conferiu a nota fiscal.'],
     ['Uma oficina pediu acesso ao meu carro. É seguro?', 'Ela vê o histórico sem nomes nem valores de outras empresas, e você remove o acesso quando quiser em Perfil, Oficinas com acesso.'],
     ['O serviço registrado está errado. E agora?', 'Abra o serviço e toque em Contestar serviço. Escolha o motivo e conte o que houve. A equipe analisa.'],
@@ -67,6 +67,7 @@ const FAQ: Record<'owner' | 'shop', [string, string][]> = {
     ['Como abro a agenda para os clientes?', 'Informe os horários de funcionamento no Perfil público. Os horários livres aparecem sozinhos para o cliente.'],
     ['O dono do carro não está no app. Posso registrar?', 'Pode. Registre o serviço pela placa e envie o convite pelo WhatsApp. Ele recebe o carro com o serviço.'],
     ['Preciso da foto do painel?', 'A km é obrigatória e a foto é opcional. Sem foto, a km aparece como não verificada.'],
+    ['O dono informou uma km maior que a do painel. E agora?', 'Registre o que está no painel. A sua leitura passa a valer e a do dono fica marcada como diferente.'],
     ['Posso pedir avaliação ao cliente?', 'O app faz o convite sozinho depois que o dono confirma o serviço. Você pode responder às avaliações.'],
   ],
 }

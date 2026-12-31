@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, CalendarClock, Camera, Check, ChevronRight, Clock, Loader2, ShieldCheck, Star, X, XCircle, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, Bell, CalendarClock, Camera, Check, ChevronRight, Clock, Loader2, ShieldCheck, Star, UserRound, X, XCircle, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -97,7 +97,7 @@ export function Empty({ icon: Icon, title, children, action }: { icon: LucideIco
 // ---------- status seals: always icon + text, never only colour ----------
 const SEALS = {
   verificado: ['ok', ShieldCheck], confirmado: ['blue', Check], analise: ['wait', Clock], pendente: ['wait', Clock],
-  contestado: ['bad', XCircle], km: ['grey', Camera], km_sem: ['bad', AlertTriangle], previsto: ['blue', CalendarClock], neutro: ['grey', Clock], ok: ['ok', Check],
+  contestado: ['bad', XCircle], km: ['grey', Camera], km_dono: ['blue', UserRound], km_sem: ['bad', AlertTriangle], previsto: ['blue', CalendarClock], neutro: ['grey', Clock], ok: ['ok', Check],
 } as const
 export type SealKind = keyof typeof SEALS
 export function Seal({ kind, children }: { kind: SealKind; children: ReactNode }) {

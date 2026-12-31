@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { normalizePlate, validPlate } from '../lib/br'
+import { fmtKm, maskKm } from '../lib/services'
 import { rpc, supabase } from '../lib/supabase'
 import Shell from '../pages/Shell'
 import { Alert, Field, Plate, PlateTag, Steps, Success } from '../ui'
@@ -13,11 +14,12 @@ export default function NovoVeiculo() {
   const { session } = useAuth()
   const nav = useNavigate()
   const [step, setStep] = useState(0)
-  const [f, setF] = useState({ plate: '', version: '', model_year: '', color: '' })
+  const [f, setF] = useState({ plate: '', version: '', model_year: '', color: '', km: '' })
   const [v, setV] = useState<Picked>({ type: 'carro', brand: '', model: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
   const [taken, setTaken] = useState(false)
+  const [kmError, setKmError] = useState('')
   const [busy, setBusy] = useState(false)
   const set = (k: keyof typeof f, val: string) => { setF((p) => ({ ...p, [k]: val })); setErrors({}) }
   const plate = normalizePlate(f.plate)
@@ -37,6 +39,8 @@ export default function NovoVeiculo() {
     if (!v.model.trim()) er.model = 'Informe o modelo.'
     const y = Number(f.model_year)
     if (f.model_year && (!Number.isInteger(y) || y < 1950 || y > year + 1)) er.model_year = 'Ano inválido.'
+    const km = Number(f.km.replace(/\D/g, ''))
+    if (km > 2000000) er.km = 'Confira a quilometragem.'
     setErrors(er)
     if (Object.keys(er).length) return
     setBusy(true)
@@ -45,6 +49,7 @@ export default function NovoVeiculo() {
       plate, owner_id: session!.user.id, vehicle_type: v.type, brand: v.brand.trim(), model: v.model.trim(),
       version: f.version.trim() || null, model_year: f.model_year ? y : null, color: f.color.trim() || null, lookup_source: 'manual',
     })
+    if (!error && km) await rpc('add_owner_km', { p_plate: plate, p_km: km }).catch(() => setKmError(`Não conseguimos salvar ${fmtKm(km)}. Atualize a quilometragem na tela do carro.`))
     setBusy(false)
     if (error) {
       if (error.code === '23505' || error.code === '42501') return setTaken(true)
@@ -94,8 +99,9 @@ export default function NovoVeiculo() {
               <Field label="Versão (opcional)"><input value={f.version} onChange={(e) => set('version', e.target.value)} placeholder="Ex.: EXL 2.0" /></Field>
               <Field label="Ano do modelo (opcional)" error={errors.model_year}><input inputMode="numeric" value={f.model_year} onChange={(e) => set('model_year', e.target.value.replace(/\D/g, '').slice(0, 4))} /></Field>
               <Field label="Cor (opcional)"><input value={f.color} onChange={(e) => set('color', e.target.value)} /></Field>
+              <Field label="Km do painel (opcional)" error={errors.km}><input inputMode="numeric" value={f.km} onChange={(e) => set('km', maskKm(e.target.value))} placeholder="Ex.: 48.250" /></Field>
             </div>
-            <p className="mut small">A quilometragem entra no primeiro serviço, registrada pela oficina. Assim ninguém pode alterar o número.</p>
+            <p className="mut small">A km que você informa aparece com o selo “Adicionado pelo proprietário”. No serviço, a oficina registra a dela.</p>
           </section>
           <div className="foot two">
             <button type="button" className="btn ghost" onClick={() => setStep(0)}>Trocar placa</button>
@@ -106,6 +112,7 @@ export default function NovoVeiculo() {
       {step === 2 && (
         <>
           <Success title="Veículo cadastrado!">{v.brand} {v.model} <PlateTag>{plate}</PlateTag> já está na sua garagem.</Success>
+          {kmError && <Alert kind="wait">{kmError}</Alert>}
           <div className="foot">
             <button className="btn primary block" onClick={() => nav('/', { replace: true })}>Ir para o início</button>
             <Link className="btn ghost block" to="/oficinas">Buscar oficinas</Link>

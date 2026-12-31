@@ -75,7 +75,7 @@ export default function Relatorio() {
 }
 
 type Report = {
-  plate: string; brand: string; model: string; version: string | null; model_year: number | null; color: string | null; odometer_km: number | null; show_values: boolean
+  plate: string; brand: string; model: string; version: string | null; model_year: number | null; color: string | null; odometer_km: number | null; odometer_source: 'oficina' | 'proprietario' | null; shop_km: { km: number; read_on: string } | null; show_values: boolean
   services: { date: string; category: Category; work_done: string; km: number | null; photo: boolean; km_lower: boolean; status: ServiceStatus; verified: boolean; shop: string | null; value: number | null }[]
 }
 type Period = { owner_number: number; started_at: string; ended_at: string | null; previous_owners_declared: number | null }
@@ -98,7 +98,8 @@ export function RelatorioPublico() {
             <Plate>{r.plate}</Plate>
             <div className="center-text"><b className="big-name">{r.brand} {r.model}</b><p className="mut">{[r.version, r.model_year, r.color].filter(Boolean).join(' · ')}</p></div>
             <section className="card list">
-              <Info icon={Gauge} label="Última quilometragem">{r.odometer_km != null ? fmtKm(r.odometer_km) : 'Sem registro'}</Info>
+              <Info icon={Gauge} label="Última quilometragem">{r.odometer_km != null ? fmtKm(r.odometer_km) : 'Sem registro'}{r.odometer_source === 'proprietario' && <span className="pills"><Seal kind="km_dono">Adicionado pelo proprietário</Seal></span>}</Info>
+              {r.odometer_source === 'proprietario' && <Info icon={Store} label="Última km registrada por oficina">{r.shop_km ? `${fmtKm(r.shop_km.km)} em ${fmtDate(r.shop_km.read_on)}` : 'Nenhuma ainda'}</Info>}
               <Info icon={History} label="Serviços">{r.services.length} registrados · {r.services.filter((s) => s.verified).length} verificados com nota fiscal</Info>
               <Info icon={Users} label="Donos">{owners.length} desde que entrou no app{owners[0]?.previous_owners_declared ? ` · mais ${owners[0].previous_owners_declared} antes, informado pelo dono` : ''}</Info>
               {cover.map((c, i) => <Info key={i} icon={ShieldCheck} label={COVERAGE_KIND[c.kind]}>{c.provider_name}, desde {fmtDate(c.starts_on)}{c.ends_on ? ` até ${fmtDate(c.ends_on)}` : ''} · {c.verified ? 'documento conferido' : c.confirmed_month ? `confirmado em ${fmtMonth(c.confirmed_month)}` : 'informado pelo dono'}</Info>)}
@@ -117,7 +118,7 @@ export function RelatorioPublico() {
                 </div>
               </article>
             ))}
-            <Alert kind="info" title="Como ler os selos">“Verificado” é nota fiscal conferida pela nossa equipe. “Confirmado” é a confirmação do dono. O relatório é um registro do que foi informado no app e não substitui a vistoria.</Alert>
+            <Alert kind="info" title="Como ler os selos">“Verificado” é nota fiscal conferida pela nossa equipe. “Confirmado” é a confirmação do dono. A km “Adicionado pelo proprietário” foi digitada por ele, sem conferência. O relatório é um registro do que foi informado no app e não substitui a vistoria.</Alert>
             <button className="btn ghost block" onClick={() => print()}>Imprimir ou salvar em PDF</button>
           </>
         )}</Load>

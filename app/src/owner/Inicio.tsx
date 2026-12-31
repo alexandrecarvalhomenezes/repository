@@ -9,6 +9,7 @@ import { brl, fmtKm, serviceTitle, serviceTotal, type Service } from '../lib/ser
 import { REASONS, rpc, type TransferReason, type Vehicle } from '../lib/supabase'
 import Shell from '../pages/Shell'
 import { Action, Alert, Chips, Empty, Load, PlateTag, Row, Seal, toast, useLoad } from '../ui'
+import AtualizarKm from './AtualizarKm'
 import { ServiceRow } from './ServiceRow'
 
 type Incoming = { id: string; plate: string; brand: string; model: string; model_year: number | null; reason: TransferReason; transfer_date: string; from_name: string | null }
@@ -63,7 +64,7 @@ export default function Inicio() {
       <Load q={q}>{() => !car ? <SemCarro /> : (
         <>
           {cars.length > 1 && <Chips label="Veículo" value={car.plate} onChange={choose} options={cars.map((c) => [c.plate, `${c.model.split(' ')[0]} · ${c.plate}`])} />}
-          <Resumo car={car} key={car.plate} />
+          <Resumo car={car} key={car.plate} onKm={q.reload} />
           <Link className="btn ghost block" to="/veiculo/novo"><Plus size={20} />Adicionar veículo</Link>
         </>
       )}</Load>
@@ -105,7 +106,7 @@ function SemCarro() {
   )
 }
 
-function Resumo({ car }: { car: Vehicle }) {
+function Resumo({ car, onKm }: { car: Vehicle; onKm: () => Promise<unknown> }) {
   const q = useLoad(async () => {
     const load = () => rpc<Maint[]>('maintenance_status', { p_plate: car.plate })
     const [services, items] = await Promise.all([rpc<Service[]>('owner_services', { p_plate: car.plate }), load()])
@@ -118,10 +119,11 @@ function Resumo({ car }: { car: Vehicle }) {
       <Link className="card car-card" to={`/carro/${car.plate}`}>
         <span className="row-between"><span><b className="big-name">{car.brand} {car.model}</b><span className="mut small">{[car.model_year, car.color].filter(Boolean).join(' · ')}</span></span><PlateTag>{car.plate}</PlateTag></span>
         <span className="pair">
-          <span><span className="mut small">Quilometragem</span><b>{car.odometer_km != null ? fmtKm(car.odometer_km) : 'Sem registro'}</b></span>
+          <span><span className="mut small">Quilometragem</span><b>{car.odometer_km != null ? fmtKm(car.odometer_km) : 'Sem registro'}</b>{car.odometer_source === 'proprietario' && <span className="mut small">Adicionada pelo proprietário</span>}</span>
           <span><span className="mut small">Status</span>{q.data ? <Seal kind={MAINT[carStatus(q.data.items)].seal}>{MAINT[carStatus(q.data.items)].label}</Seal> : '…'}</span>
         </span>
       </Link>
+      <AtualizarKm car={car} onSaved={() => Promise.all([onKm(), q.reload()])} />
       <Load q={q}>{({ services }) => {
         const wait = services.filter((s) => s.status === 'aguardando' && s.mine)
         return (

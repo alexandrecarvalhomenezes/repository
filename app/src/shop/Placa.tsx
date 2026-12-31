@@ -12,7 +12,7 @@ import Registrar from './Registrar'
 import { AnexarNota, PASSOS, type ShopCar } from './Servicos'
 import { isPro, useShop } from './useShop'
 
-export type PlateStatus = { plate: string; brand: string; model: string; model_year: number | null; color: string | null; has_owner: boolean; link_status: LinkStatus | null; odometer_km: number | null }
+export type PlateStatus = { plate: string; brand: string; model: string; model_year: number | null; color: string | null; has_owner: boolean; link_status: LinkStatus | null; odometer_km: number | null; odometer_source: 'oficina' | 'proprietario' | null; shop_km: number | null }
 type HistoryRow = {
   id: string; service_date: string; category: Category; odometer_km: number | null; odometer_flagged: boolean; problem: string; work_done: string
   parts: string | null; status: ServiceStatus; invoice_status: InvoiceStatus; declared: boolean; is_mine: boolean
@@ -63,7 +63,7 @@ export default function Placa() {
         return (
           <>
             <Plate>{plate}</Plate>
-            <div className="center-text"><h1>{car.brand} {car.model}</h1><p className="mut">{[car.model_year, car.color, car.odometer_km != null && fmtKm(car.odometer_km)].filter(Boolean).join(' · ')}</p></div>
+            <div className="center-text"><h1>{car.brand} {car.model}</h1><p className="mut">{[car.model_year, car.color, car.odometer_km != null && `${fmtKm(car.odometer_km)}${car.odometer_source === 'proprietario' ? ' (informado pelo dono)' : ''}`].filter(Boolean).join(' · ')}</p></div>
             {canLaunch ? (
               <div className="stack">
                 <button className="btn primary block" onClick={() => setLaunching(true)}><Plus size={20} />Registrar serviço</button>

@@ -1,4 +1,4 @@
-import { Camera, Gauge } from 'lucide-react'
+import { Camera, Gauge, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { fmtDate } from '../lib/br'
@@ -6,15 +6,23 @@ import { kmPerMonth, type KmRow } from '../lib/data'
 import { fmtKm, openServiceDoc } from '../lib/services'
 import { rpc } from '../lib/supabase'
 import Shell from '../pages/Shell'
-import { Empty, Load, PlateTag, Seal, toast, useLoad } from '../ui'
+import { Empty, Load, PlateTag, Seal, ask, toast, useLoad } from '../ui'
+import AtualizarKm from './AtualizarKm'
+import { NoCar, useCar } from './Veiculo'
 
 export default function Km() {
   const { plate = '' } = useParams()
   const q = useLoad(() => rpc<KmRow[]>('km_history', { p_plate: plate }), [plate])
+  const cq = useCar(plate)
+  const reload = () => Promise.all([q.reload(), cq.reload()])
+  async function remove(r: KmRow) {
+    if (!(await ask({ title: `Apagar ${fmtKm(r.km)}?`, text: 'Use para corrigir um número digitado errado. Volta a valer o registro anterior.', ok: 'Apagar', danger: true }))) return
+    try { await rpc('remove_owner_km', { p_id: r.id }); toast('Registro apagado.'); await reload() } catch (e) { toast((e as Error).message, 'bad') }
+  }
   return (
     <Shell title="Histórico de km">
-      <Load q={q}>{(list) => {
-        if (!list.length) return <Empty icon={Gauge} title="Nenhum registro ainda">A oficina registra a quilometragem em cada serviço, de preferência com foto do painel.</Empty>
+      <Load q={cq}>{(car) => !car ? <NoCar /> : <Load q={q}>{(list) => {
+        if (!list.length) return <Empty icon={Gauge} title="Nenhum registro ainda" action={<AtualizarKm car={car} onSaved={reload} className="btn primary" />}>Informe a km do painel para receber os lembretes na hora certa. A oficina também registra em cada serviço.</Empty>
         const avg = kmPerMonth(list)
         return (
           <>
@@ -24,21 +32,23 @@ export default function Km() {
               <p className="big">{avg ? `≈ ${fmtKm(avg)}` : 'Aparece com mais registros'}</p>
               {list.length > 1 && <Chart rows={[...list].reverse()} />}
             </section>
+            <AtualizarKm car={car} onSaved={reload} />
             <section className="card list">
               {list.map((r) => (
                 <div className="row" key={r.id}>
                   <span className="ico"><Gauge size={20} /></span>
                   <span className="row-main"><b>{fmtKm(r.km)}</b><span className="mut small">{fmtDate(r.read_on)}{r.shop_name && ` · ${r.shop_name}`}</span>
                     {r.note && <span className="small">Explicação: {r.note}</span>}
-                    <span className="pills">{r.photo_path ? <Seal kind="km">Com foto</Seal> : <Seal kind="km_sem">Sem foto, não verificado</Seal>}{r.flagged && <Seal kind="pendente">Redução em revisão</Seal>}</span></span>
+                    <span className="pills">{r.by_owner ? <Seal kind="km_dono">Adicionado pelo proprietário</Seal> : r.photo_path ? <Seal kind="km">Com foto</Seal> : <Seal kind="km_sem">Sem foto, não verificado</Seal>}{r.flagged && <Seal kind="pendente">Redução em revisão</Seal>}{r.mismatch && <Seal kind="pendente">Maior que a da oficina</Seal>}</span></span>
+                  {r.can_remove && <button className="icon-btn" aria-label={`Apagar ${fmtKm(r.km)}`} onClick={() => remove(r)}><Trash2 size={20} /></button>}
                   {r.photo_path && <button className="icon-btn blue-ink" aria-label={`Ver foto de ${fmtKm(r.km)}`} onClick={async () => { if (!(await openServiceDoc(r.photo_path!))) toast('Não conseguimos abrir a foto.', 'bad') }}><Camera size={22} /></button>}
                 </div>
               ))}
             </section>
-            <p className="mut small">Só oficinas registram a quilometragem. Se a leitura diminui, a oficina precisa explicar e a equipe revisa.</p>
+            <p className="mut small">Só a km da oficina com foto do painel conta como prova. A que você adiciona ajuda nos lembretes e aparece com o seu selo.</p>
           </>
         )
-      }}</Load>
+      }}</Load>}</Load>
     </Shell>
   )
 }
