@@ -22,6 +22,6 @@ export function ServiceRow({ s, showPlate }: { s: Service; showPlate?: boolean }
   return (
     <Row icon={Wrench} to={`/servico/${s.id}`} title={serviceTitle(s)}
       sub={<>{fmtDate(s.service_date)}{s.odometer_km != null && ` · ${fmtKm(s.odometer_km)}`}{showPlate && ` · ${s.plate}`}
-        <StatusSeals status={s.status} invoice={s.invoice_status} km={s.odometer_km != null} photo={!!s.odometer_photo_path} lower={!!s.odometer_note} /></>} />
+        <StatusSeals status={s.status} invoice={s.invoice_status} km={s.odometer_km != null} photo={!!s.odometer_photo_path} lower={s.odometer_flagged} /></>} />
   )
 }

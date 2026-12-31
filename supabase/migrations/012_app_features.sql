@@ -355,7 +355,8 @@ create or replace function public.owner_services(p_plate text default null, p_id
 returns setof jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'id', s.id, 'plate', s.plate, 'shop_id', s.shop_id, 'mine', s.owner_id is not distinct from me.id, 'category', s.category,
-    'service_date', s.service_date, 'odometer_km', s.odometer_km, 'odometer_note', s.odometer_note, 'odometer_photo_path', s.odometer_photo_path,
+    'service_date', s.service_date, 'odometer_km', s.odometer_km, 'odometer_note', s.odometer_note,
+    'odometer_flagged', exists (select 1 from odometer_readings o where o.service_id = s.id and o.flagged), 'odometer_photo_path', s.odometer_photo_path,
     'problem', s.problem, 'work_done', s.work_done, 'labor_hours', s.labor_hours, 'status', s.status, 'invoice_status', s.invoice_status,
     'mechanic', s.mechanic_name, 'declared', s.declared, 'declared_shop_name', s.declared_shop_name, 'confirmed_at', s.confirmed_at,
     'shop_name', sh.trade_name, 'brand', v.brand, 'model', v.model,

@@ -41,8 +41,8 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
    - Outras empresas nunca veem os valores.
 9. **Quilometragem obrigatória e sem redução** (contra a adulteração do hodômetro):
    - **Só o km registrado pela empresa que faz um serviço pode ser verificado.** O dono também pode adicionar o km (no cadastro do carro ou depois), para manter os lembretes em dia. Esse registro leva o selo "Adicionado pelo proprietário" e nunca conta como verificado.
-   - O km do dono não pode ser menor que o atual. Ele pode apagar o próprio último registro, para corrigir um erro de digitação, enquanto não houver outro registro depois.
-   - Quando uma empresa registra o km, a leitura dela passa a valer. Se for menor que a do dono, a empresa não precisa justificar, e o registro do dono fica marcado "Maior que a da oficina".
+   - **Nenhum registro de km é apagado.** O km do dono não pode ser menor que o atual, e o app avisa isso antes de salvar. Se o dono digitou errado, ele envia uma justificativa. Só a equipe pode anular o registro, que continua visível para o dono como "Anulado pela equipe". Até a resposta, o registro continua valendo.
+   - Quando uma empresa registra um km menor que o último registro, dela, de outra empresa ou do dono, ela precisa justificar. O km do carro não diminui sozinho. Um km que o dono informou depois da data do serviço não exige justificativa.
    - Todo serviço exige a quilometragem do painel, exceto os de estética automotiva (lavagem, polimento etc.), em que é opcional. Se a empresa de estética informar o km, valem as mesmas regras; se não informar, o serviço aparece "sem km" e não entra no histórico de quilometragem. A empresa vê o último registro do carro antes de lançar.
    - **Foto do painel (opcional):** com foto, o registro aparece como "Km com foto" (verificado). Sem foto, aparece em vermelho, "Km sem foto, não verificado", para o dono, no histórico e para a equipe.
    - **Como garantir que a foto é real e não feita por IA** (camadas, nenhuma sozinha resolve):
@@ -54,7 +54,7 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
      6. Uma segunda foto, na mesma sessão, com a placa ou o chassi visível, prova que o painel é daquele carro.
      7. A equipe confere por amostragem e sempre que algo for marcado. Empresa pega fraudando perde o selo e pode ser suspensa.
    - A quilometragem nunca pode diminuir.
-   - A oficina só pode lançar um valor menor que o de outra oficina com justificativa (por exemplo, painel trocado). O serviço fica marcado "Km abaixo do anterior" e o dono é avisado.
+   - A oficina só pode lançar um valor menor que o último registro com justificativa (por exemplo, painel trocado). O serviço fica marcado "Km abaixo do anterior" e o dono é avisado.
    - Cada serviço confirmado atualiza a quilometragem do carro.
    - A ficha técnica mostra o histórico de quilometragem com o selo "Quilometragem consistente" ou o alerta com a data da redução. A oficina vinculada vê o mesmo histórico, sem nomes de outras oficinas. Isso dá valor ao histórico na hora de vender o carro.
    - No banco, um gatilho (`odometer_guard`) rejeita leituras menores; a regra não depende só da tela.

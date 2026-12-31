@@ -49,10 +49,10 @@ export default function Registrar({ car, onDone, onCancel }: { car: PlateStatus;
 
   const detailing = category === 'estetica'
   const km = f.km ? Number(f.km.replace(/\D/g, '')) : null
-  const last = car.shop_km   // only shop readings ask for an explanation
+  const last = car.shop_km
   const owner = car.odometer_source === 'proprietario' ? car.odometer_km : null
   const top = car.odometer_km
-  const lower = km != null && last != null && km < last
+  const lower = km != null && top != null && km < top
   const jump = km != null && top != null && km > top + 50000
   const partsTotal = parts.reduce((t, p) => t + moneyValue(p.value) * (Number(p.qty) || 0), 0)
   const total = partsTotal + moneyValue(f.labor) + (detailing ? moneyValue(f.detailing) : 0)
@@ -123,7 +123,6 @@ export default function Registrar({ car, onDone, onCancel }: { car: PlateStatus;
               <input inputMode="numeric" value={f.km} onChange={(e) => { set('km', maskKm(e.target.value)); setJumpOk(false) }} placeholder="Ex.: 48.250" />
             </Field>
             {lower && <Field label="Por que a quilometragem é menor?" error={errors.kmNote} hint="O dono vê esta explicação e a equipe revisa. Ex.: painel trocado."><input value={f.kmNote} onChange={(e) => set('kmNote', e.target.value)} maxLength={300} /></Field>}
-            {!lower && km != null && owner != null && km < owner && <Alert kind="wait" title="Menor que a km informada pelo dono">Confira o painel. Se o número está certo, a sua leitura passa a valer.</Alert>}
             {jump && <label className={errors.jump ? 'check has-error' : 'check'}><input type="checkbox" checked={jumpOk} onChange={(e) => setJumpOk(e.target.checked)} /><span>São {fmtKm(km! - top!)} a mais que o último registro. Conferi o painel e o número está certo.</span></label>}
             {camera ? <Camera onClose={() => setCamera(false)} onPhoto={(b) => { setPhoto(b); setCamera(false) }} /> : photo ? (
               <div className="photo-row"><img src={photoUrl} alt="Foto do painel" /><div className="actions"><button className="btn ghost sm" onClick={() => setCamera(true)}>Tirar outra</button><button className="btn danger sm" onClick={() => setPhoto(null)}>Remover</button></div></div>

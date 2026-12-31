@@ -51,10 +51,10 @@ export const MAINT: Record<MaintStatus, { label: string; seal: 'ok' | 'pendente'
 export const carStatus = (items: Maint[]): MaintStatus =>
   (['atrasado', 'atencao', 'em_dia'] as const).find((s) => items.some((m) => m.status === s)) ?? 'sem_registro'
 
-export type KmRow = { id: string; km: number; read_on: string; shop_name: string | null; photo_path: string | null; note: string | null; flagged: boolean; by_owner: boolean; mismatch: boolean; can_remove: boolean }
+export type KmRow = { id: string; km: number; read_on: string; shop_name: string | null; photo_path: string | null; note: string | null; flagged: boolean; by_owner: boolean; mismatch: boolean; voided: boolean; request: 'pendente' | 'aceita' | 'recusada' | null; answer: string | null }
 /** Average km a month between the first and the last regular readings; null while there is too little data. */
 export function kmPerMonth(list: KmRow[]) {
-  const ok = [...list].reverse().filter((r) => !r.flagged && !r.mismatch).sort((a, b) => a.read_on.localeCompare(b.read_on))
+  const ok = [...list].reverse().filter((r) => !r.flagged && !r.mismatch && !r.voided).sort((a, b) => a.read_on.localeCompare(b.read_on))
   if (ok.length < 2) return null
   const days = (Date.parse(ok[ok.length - 1].read_on) - Date.parse(ok[0].read_on)) / 86400000
   const km = ok[ok.length - 1].km - ok[0].km

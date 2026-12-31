@@ -50,6 +50,7 @@ export type Service = {
   service_date: string
   odometer_km: number | null
   odometer_note: string | null
+  odometer_flagged: boolean
   odometer_photo_path: string | null
   problem: string
   work_done: string

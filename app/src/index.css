@@ -396,3 +396,4 @@ details p { color: var(--mut); padding-bottom: .85rem; }
 .card .tags.scroll { margin-inline: 0; padding-inline: 0; }
 
 .km-btn { margin-bottom: 1rem; }
+.voided { text-decoration: line-through; color: var(--mut); }

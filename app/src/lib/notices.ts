@@ -1,6 +1,7 @@
-import { AlertTriangle, Bell, CalendarCheck, CalendarClock, CalendarX, Car, FileCheck2, FileText, MessageCircle, ShieldCheck, Star, Store, Wrench, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, Bell, CalendarCheck, CalendarClock, CalendarX, Car, FileCheck2, FileText, Gauge, MessageCircle, ShieldCheck, Star, Store, Wrench, type LucideIcon } from 'lucide-react'
 import { fmtTime } from './br'
 import { osLabel, type OsStatus } from './data'
+import { fmtKm } from './services'
 
 export type Notice = { id: string; kind: string; ref_id: string | null; due_at: string; read_at: string | null; data: Record<string, string | number | null> }
 export type NoticeView = { title: string; text: string; icon: LucideIcon; to: string; reminder?: boolean }
@@ -42,6 +43,8 @@ export function view(n: Notice): NoticeView {
     case 'orcamento_respondido': return { title: Number(d.total) > 0 ? 'Orçamento aprovado' : 'Orçamento recusado', text: `O dono${car} respondeu o orçamento “${d.service}”.`, icon: FileText, to: `/orcamento/${ref}` }
     case 'mensagem': return { title: 'Nova mensagem', text: fromShop ? `${shop} respondeu.` : `${client} enviou uma mensagem.`, icon: MessageCircle, to: `/mensagens/${ref}` }
     case 'manutencao': return { title: d.status === 'atrasado' ? 'Manutenção atrasada' : 'Manutenção chegando', text: `${d.service}${car}. ${d.status === 'atrasado' ? 'Passou do prazo.' : 'Está perto do prazo.'}`, icon: CalendarClock, to: `/carro/${d.plate}/lembrete/${ref}`, reminder: true }
+    case 'km_correcao_aceita': return { title: 'Correção de km aceita', text: `A equipe anulou o registro de ${fmtKm(Number(d.km))}${car}. Atualize a quilometragem com o número do painel.`, icon: Gauge, to: `/carro/${d.plate}/km` }
+    case 'km_correcao_recusada': return { title: 'Correção de km recusada', text: `O registro de ${fmtKm(Number(d.km))}${car} foi mantido. Veja a resposta da equipe.`, icon: Gauge, to: `/carro/${d.plate}/km` }
     case 'transferencia_aceita': return { title: 'Transferência concluída', text: `O novo dono recebeu o ${d.plate ?? 'carro'}.`, icon: Car, to: '/' }
     case 'transferencia_recusada': return { title: 'Transferência recusada', text: `O carro ${d.plate ?? ''} continua com você.`, icon: Car, to: d.plate ? `/carro/${d.plate}` : '/' }
     case 'oficina_aprovada': return { title: 'Empresa aprovada!', text: 'Seu perfil já aparece nas buscas. Complete fotos e horários.', icon: ShieldCheck, to: '/perfil' }

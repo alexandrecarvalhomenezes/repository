@@ -43,7 +43,7 @@ function Detalhe({ s, onConfirm, onContest, onRate, reload }: { s: Service; onCo
     <>
       <h1>{serviceTitle(s)}</h1>
       <p className="mut">{s.declared ? s.declared_shop_name : s.shop_name} · {CATEGORIES[s.category]}</p>
-      <StatusSeals status={s.status} invoice={s.invoice_status} km={s.odometer_km != null} photo={!!s.odometer_photo_path} lower={!!s.odometer_note} />
+      <StatusSeals status={s.status} invoice={s.invoice_status} km={s.odometer_km != null} photo={!!s.odometer_photo_path} lower={s.odometer_flagged} />
       {waiting && <Alert kind="wait" title="Confira antes de confirmar">Veja as peças, a mão de obra e o total. Se algo estiver diferente, conteste.</Alert>}
       {s.status === 'contestado' && <Alert kind="bad" title="Serviço contestado">{s.contest_reason ? CONTEST[s.contest_reason] : ''}{s.contest_paid != null && ` · você pagou ${brl(s.contest_paid)}`}{s.contest_note && `. ${s.contest_note}`}. A equipe analisa, e a avaliação da oficina fica pausada até a decisão.</Alert>}
       <section className="card list">
@@ -54,7 +54,7 @@ function Detalhe({ s, onConfirm, onContest, onRate, reload }: { s: Service; onCo
         <Info icon={Store} label="Problema relatado">{s.problem}</Info>
         <Info icon={Wrench} label="O que foi feito">{s.work_done}</Info>
       </section>
-      {s.odometer_note && <Alert kind="wait" title="Quilometragem menor que a anterior">Explicação da oficina: {s.odometer_note}</Alert>}
+      {s.odometer_flagged && <Alert kind="wait" title="Quilometragem menor que a anterior">Explicação da oficina: {s.odometer_note}</Alert>}
       {(s.parts.length > 0 || s.mine || s.detailing.length > 0) && (
         <section className="card">
           <h2>Itens do serviço</h2>

@@ -1,4 +1,4 @@
-import { Camera, Gauge, Trash2 } from 'lucide-react'
+import { Camera, Gauge, PencilLine } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { fmtDate } from '../lib/br'
@@ -6,7 +6,7 @@ import { kmPerMonth, type KmRow } from '../lib/data'
 import { fmtKm, openServiceDoc } from '../lib/services'
 import { rpc } from '../lib/supabase'
 import Shell from '../pages/Shell'
-import { Empty, Load, PlateTag, Seal, ask, toast, useLoad } from '../ui'
+import { Action, Alert, Empty, Field, Load, PlateTag, Seal, Sheet, toast, useLoad } from '../ui'
 import AtualizarKm from './AtualizarKm'
 import { NoCar, useCar } from './Veiculo'
 
@@ -15,41 +15,64 @@ export default function Km() {
   const q = useLoad(() => rpc<KmRow[]>('km_history', { p_plate: plate }), [plate])
   const cq = useCar(plate)
   const reload = () => Promise.all([q.reload(), cq.reload()])
-  async function remove(r: KmRow) {
-    if (!(await ask({ title: `Apagar ${fmtKm(r.km)}?`, text: 'Use para corrigir um número digitado errado. Volta a valer o registro anterior.', ok: 'Apagar', danger: true }))) return
-    try { await rpc('remove_owner_km', { p_id: r.id }); toast('Registro apagado.'); await reload() } catch (e) { toast((e as Error).message, 'bad') }
-  }
+  const [fixing, setFixing] = useState<KmRow | null>(null)
   return (
     <Shell title="Histórico de km">
       <Load q={cq}>{(car) => !car ? <NoCar /> : <Load q={q}>{(list) => {
         if (!list.length) return <Empty icon={Gauge} title="Nenhum registro ainda" action={<AtualizarKm car={car} onSaved={reload} className="btn primary" />}>Informe a km do painel para receber os lembretes na hora certa. A oficina também registra em cada serviço.</Empty>
         const avg = kmPerMonth(list)
+        const valid = list.filter((r) => !r.voided)
         return (
           <>
             <p className="center-text"><PlateTag>{plate}</PlateTag></p>
             <section className="card">
               <span className="mut small">Média mensal</span>
               <p className="big">{avg ? `≈ ${fmtKm(avg)}` : 'Aparece com mais registros'}</p>
-              {list.length > 1 && <Chart rows={[...list].reverse()} />}
+              {valid.length > 1 && <Chart rows={[...valid].reverse()} />}
             </section>
             <AtualizarKm car={car} onSaved={reload} />
             <section className="card list">
               {list.map((r) => (
                 <div className="row" key={r.id}>
                   <span className="ico"><Gauge size={20} /></span>
-                  <span className="row-main"><b>{fmtKm(r.km)}</b><span className="mut small">{fmtDate(r.read_on)}{r.shop_name && ` · ${r.shop_name}`}</span>
+                  <span className="row-main"><b className={r.voided ? 'voided' : undefined}>{fmtKm(r.km)}</b><span className="mut small">{fmtDate(r.read_on)}{r.shop_name && ` · ${r.shop_name}`}</span>
                     {r.note && <span className="small">Explicação: {r.note}</span>}
-                    <span className="pills">{r.by_owner ? <Seal kind="km_dono">Adicionado pelo proprietário</Seal> : r.photo_path ? <Seal kind="km">Com foto</Seal> : <Seal kind="km_sem">Sem foto, não verificado</Seal>}{r.flagged && <Seal kind="pendente">Redução em revisão</Seal>}{r.mismatch && <Seal kind="pendente">Maior que a da oficina</Seal>}</span></span>
-                  {r.can_remove && <button className="icon-btn" aria-label={`Apagar ${fmtKm(r.km)}`} onClick={() => remove(r)}><Trash2 size={20} /></button>}
+                    {r.answer && <span className="small">Resposta da equipe: {r.answer}</span>}
+                    <span className="pills">{r.by_owner ? <Seal kind="km_dono">Adicionado pelo proprietário</Seal> : r.photo_path ? <Seal kind="km">Com foto</Seal> : <Seal kind="km_sem">Sem foto, não verificado</Seal>}{r.flagged && <Seal kind="pendente">Redução em revisão</Seal>}{r.mismatch && <Seal kind="pendente">Maior que a da oficina</Seal>}{r.voided ? <Seal kind="neutro">Anulado pela equipe</Seal> : r.request === 'pendente' ? <Seal kind="pendente">Correção em análise</Seal> : r.request === 'recusada' && <Seal kind="neutro">Correção recusada</Seal>}</span></span>
+                  {r.by_owner && !r.voided && r.request !== 'pendente' && <button className="icon-btn blue-ink" aria-label={`Pedir correção de ${fmtKm(r.km)}`} onClick={() => setFixing(r)}><PencilLine size={20} /></button>}
                   {r.photo_path && <button className="icon-btn blue-ink" aria-label={`Ver foto de ${fmtKm(r.km)}`} onClick={async () => { if (!(await openServiceDoc(r.photo_path!))) toast('Não conseguimos abrir a foto.', 'bad') }}><Camera size={22} /></button>}
                 </div>
               ))}
             </section>
-            <p className="mut small">Só a km da oficina com foto do painel conta como prova. A que você adiciona ajuda nos lembretes e aparece com o seu selo.</p>
+            <p className="mut small">Nenhum registro pode ser apagado. Se você errou, toque no lápis e explique: a equipe analisa. Só a km da oficina com foto do painel conta como prova.</p>
+            {fixing && <PedirCorrecao row={fixing} onClose={() => setFixing(null)} onSent={reload} />}
           </>
         )
       }}</Load>}</Load>
     </Shell>
+  )
+}
+
+/** The owner explains; the team decides. The reading keeps counting until then. */
+function PedirCorrecao({ row, onClose, onSent }: { row: KmRow; onClose: () => void; onSent: () => Promise<unknown> }) {
+  const [reason, setReason] = useState('')
+  const [error, setError] = useState('')
+  async function send() {
+    if (reason.trim().length < 10) return setError('Explique o que aconteceu.')
+    try { await rpc('request_km_correction', { p_reading: row.id, p_reason: reason }) } catch (e) { return setError((e as Error).message) }
+    onClose()
+    toast('Pedido enviado para a equipe.')
+    await onSent()
+  }
+  return (
+    <Sheet title="Pedir correção" onClose={onClose}>
+      <p>Registro de <b>{fmtKm(row.km)}</b> em {fmtDate(row.read_on)}.</p>
+      <Field label="O que aconteceu?" error={error} hint="Diga também a quilometragem certa.">
+        <textarea rows={3} maxLength={500} value={reason} onChange={(e) => { setReason(e.target.value); setError('') }} placeholder="Ex.: digitei um zero a mais. O painel mostra 48.250 km." />
+      </Field>
+      <Alert kind="info">O registro continua valendo até a equipe responder. Se for aceito, ele fica no histórico como anulado.</Alert>
+      <Action className="btn primary block" onRun={send}>Enviar para a equipe</Action>
+    </Sheet>
   )
 }
 

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { normalizePlate, validPlate } from '../lib/br'
 import { fmtKm, maskKm } from '../lib/services'
+import { confirmKm } from './AtualizarKm'
 import { rpc, supabase } from '../lib/supabase'
 import Shell from '../pages/Shell'
 import { Alert, Field, Plate, PlateTag, Steps, Success } from '../ui'
@@ -43,6 +44,7 @@ export default function NovoVeiculo() {
     if (km > 2000000) er.km = 'Confira a quilometragem.'
     setErrors(er)
     if (Object.keys(er).length) return
+    if (km && !(await confirmKm(km))) return
     setBusy(true)
     setError('')
     const { error } = await supabase.from('vehicles').insert({
@@ -101,7 +103,7 @@ export default function NovoVeiculo() {
               <Field label="Cor (opcional)"><input value={f.color} onChange={(e) => set('color', e.target.value)} /></Field>
               <Field label="Km do painel (opcional)" error={errors.km}><input inputMode="numeric" value={f.km} onChange={(e) => set('km', maskKm(e.target.value))} placeholder="Ex.: 48.250" /></Field>
             </div>
-            <p className="mut small">A km que você informa aparece com o selo “Adicionado pelo proprietário”. No serviço, a oficina registra a dela.</p>
+            <p className="mut small">A km que você informa aparece com o selo “Adicionado pelo proprietário” e não pode ser apagada depois. Confira o painel antes de digitar.</p>
           </section>
           <div className="foot two">
             <button type="button" className="btn ghost" onClick={() => setStep(0)}>Trocar placa</button>
