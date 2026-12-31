@@ -45,6 +45,21 @@ const Perfil = page(() => import('./shared/Perfil'), 'default')
 const Ajuda = page(() => import('./shared/Perfil'), 'Ajuda')
 const Privacidade = page(() => import('./shared/Privacidade'), 'default')
 
+const Atendimento = page(() => import('./shared/Atendimento'), 'default')
+
+const Pendencias = page(() => import('./team/Pendencias'), 'default')
+const Buscar = page(() => import('./team/Buscar'), 'default')
+const FichaCarro = page(() => import('./team/Carro'), 'default')
+const FichaPessoa = page(() => import('./team/Pessoa'), 'default')
+const FichaEmpresa = page(() => import('./team/Empresa'), 'default')
+const FichaServico = page(() => import('./team/Servico'), 'default')
+const Atendimentos = page(() => import('./team/Atendimento'), 'default')
+const Ticket = page(() => import('./team/Atendimento'), 'Ticket')
+const Mais = page(() => import('./team/Mais'), 'default')
+const Registro = page(() => import('./team/Mais'), 'Registro')
+const Time = page(() => import('./team/Mais'), 'Time')
+const Imagens = page(() => import('./team/Mais'), 'Imagens')
+
 const Oficina = page(() => import('./pages/Oficina'), 'default')
 const Painel = page(() => import('./shop/Painel'), 'default')
 const Agenda = page(() => import('./shop/Agenda'), 'default')
@@ -72,11 +87,11 @@ function Home() {
   const code = pendingCode.get()
   if (code) return <Navigate to={`/receber/${code}`} replace />
   if (profile.kind === 'shop') return shop ? <Painel /> : <Oficina />
-  if (profile.kind === 'staff') return <Shell><h1>Equipe O Meu Mecânico</h1><p className="mut">A área da equipe ainda não está pronta.</p></Shell>
+  if (profile.kind === 'staff') return <Pendencias />
   return <Inicio />
 }
 
-type Kind = 'owner' | 'shop'
+type Kind = 'owner' | 'shop' | 'staff'
 /** Opens a page only for the right account; a shop also needs its company registered. */
 function Only({ kind, children }: { kind?: Kind; children: ReactNode }) {
   const { session, profile, shop, loading } = useAuth()
@@ -109,9 +124,13 @@ const SHOP: [string, ReactNode][] = [
   ['/placa/:plate', <Placa />], ['/orcamento/novo', <NovoOrcamento />], ['/orcamentos', <Orcamentos />], ['/clientes', <Clientes />], ['/clientes/:id', <Cliente />],
   ['/avaliacoes', <MinhasAvaliacoes />], ['/empresa/perfil', <PerfilPublico />], ['/empresa/dados', <Oficina />], ['/mecanicos', <Mecanicos />], ['/planos', <Planos />],
 ]
+const STAFF: [string, ReactNode][] = [
+  ['/equipe/buscar', <Buscar />], ['/equipe/carro/:plate', <FichaCarro />], ['/equipe/pessoa/:id', <FichaPessoa />], ['/equipe/oficina/:id', <FichaEmpresa />], ['/equipe/servico/:id', <FichaServico />],
+  ['/equipe/atendimento', <Atendimentos />], ['/equipe/atendimento/:id', <Ticket />], ['/equipe/registro', <Registro />], ['/equipe/mais', <Mais />], ['/equipe/time', <Time />], ['/equipe/imagens', <Imagens />],
+]
 const BOTH: [string, ReactNode][] = [
   ['/oficina/:id', <PerfilOficina />], ['/oficina/:id/avaliacoes', <AvaliacoesOficina />], ['/orcamento/:id', <Orcamento />], ['/mensagens', <Mensagens />], ['/mensagens/:id', <Conversa />],
-  ['/notificacoes', <Notificacoes />], ['/preferencias', <Preferencias />], ['/perfil', <Perfil />], ['/privacidade', <Privacidade />], ['/ajuda', <Ajuda />],
+  ['/notificacoes', <Notificacoes />], ['/preferencias', <Preferencias />], ['/perfil', <Perfil />], ['/privacidade', <Privacidade />], ['/ajuda', <Ajuda />], ['/atendimento/:id', <Atendimento />],
 ]
 
 export default function App() {
@@ -123,6 +142,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             {OWNER.map(([path, el]) => <Route key={path} path={path} element={<Only kind="owner">{el}</Only>} />)}
             {SHOP.map(([path, el]) => <Route key={path} path={path} element={<Only kind="shop">{el}</Only>} />)}
+            {STAFF.map(([path, el]) => <Route key={path} path={path} element={<Only kind="staff">{el}</Only>} />)}
             {BOTH.map(([path, el]) => <Route key={path} path={path} element={<Only>{el}</Only>} />)}
             <Route path="/servico/:id" element={<ByKind owner={<Servico />} shop={<Navigate to="/servicos" replace />} />} />
             <Route path="/agendamento/:id" element={<ByKind owner={<Agendamento />} shop={<Ordem />} />} />

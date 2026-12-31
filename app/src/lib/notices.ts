@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, CalendarCheck, CalendarClock, CalendarX, Car, FileCheck2, FileText, Gauge, MessageCircle, ShieldCheck, Star, Store, Wrench, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, Bell, CalendarCheck, CalendarClock, CalendarX, Car, FileCheck2, FileText, Gauge, LifeBuoy, MessageCircle, ShieldCheck, Star, Store, Wrench, type LucideIcon } from 'lucide-react'
 import { fmtTime } from './br'
 import { osLabel, type OsStatus } from './data'
 import { fmtKm } from './services'
@@ -28,7 +28,7 @@ export function view(n: Notice): NoticeView {
     case 'avaliacao': return { title: 'Nova avaliação', text: `Um cliente avaliou o serviço${car}. Você pode responder.`, icon: Star, to: '/avaliacoes' }
     case 'avaliacao_resposta': return { title: 'Resposta à sua avaliação', text: `${shop} respondeu o seu comentário.`, icon: Star, to: `/servico/${ref}` }
     case 'nf_verificada': return { title: 'Serviço verificado', text: `A nota fiscal do serviço${car} foi conferida pela equipe.`, icon: FileCheck2, to: `/servico/${ref}` }
-    case 'nf_recusada': return { title: 'Nota fiscal recusada', text: `A nota do serviço${car} tem dados diferentes. Envie outra.`, icon: AlertTriangle, to: '/servicos?filtro=nota' }
+    case 'nf_recusada': return { title: 'Nota fiscal recusada', text: `A nota do serviço${car} ${d.note ? `foi recusada: ${d.note}` : 'tem dados diferentes. Envie outra.'}`, icon: AlertTriangle, to: '/servicos?filtro=nota' }
     case 'os_etapa': return d.os_status === 'pronto'
       ? { title: 'Carro pronto', text: `O ${d.plate ?? 'seu carro'} está pronto para retirada na ${shop}.`, icon: Car, to: `/agendamento/${ref}` }
       : { title: osLabel(d.os_status as OsStatus), text: `${shop} atualizou a ordem de serviço${car}.`, icon: Wrench, to: `/agendamento/${ref}` }
@@ -48,6 +48,8 @@ export function view(n: Notice): NoticeView {
     case 'transferencia_aceita': return { title: 'Transferência concluída', text: `O novo dono recebeu o ${d.plate ?? 'carro'}.`, icon: Car, to: '/' }
     case 'transferencia_recusada': return { title: 'Transferência recusada', text: `O carro ${d.plate ?? ''} continua com você.`, icon: Car, to: d.plate ? `/carro/${d.plate}` : '/' }
     case 'oficina_aprovada': return { title: 'Empresa aprovada!', text: 'Seu perfil já aparece nas buscas. Complete fotos e horários.', icon: ShieldCheck, to: '/perfil' }
+    case 'equipe': return { title: String(d.title ?? 'Aviso da equipe'), text: String(d.text ?? ''), icon: ShieldCheck, to: String(d.to ?? '/') }
+    case 'suporte': return { title: 'A equipe respondeu', text: `Atendimento: ${d.subject ?? 'sua mensagem'}.`, icon: LifeBuoy, to: `/atendimento/${ref}` }
     default: return { title: 'Aviso', text: 'Você tem uma novidade no app.', icon: Bell, to: '/' }
   }
 }

@@ -61,17 +61,18 @@ export default function Servicos() {
         <>
           <Chips label="Filtro" value={filter} onChange={(f) => setParams(f === 'todos' ? {} : { filtro: f }, { replace: true })} options={[['todos', 'Todos'], ['aguardando', 'Aguardando o dono'], ['nota', 'Sem nota fiscal'], ['contestado', 'Contestados'], ['confirmado', 'Confirmados']]} />
           <Load q={q}>{(l) => {
-            const list = l.filter((s) => match(s) && (filter === 'todos' || (filter === 'nota' ? noInvoice(s) && s.status !== 'contestado' : s.status === filter)))
+            const list = l.filter((s) => match(s) && (filter === 'todos' || (filter === 'nota' ? noInvoice(s) && s.status !== 'contestado' && s.status !== 'anulado' : s.status === filter)))
             if (!list.length) return <Empty icon={Wrench} title={l.length ? 'Nada neste filtro' : 'Nenhum serviço registrado'} action={!l.length && shop.status === 'aprovada' && <Link className="btn primary" to="/servicos/novo">Registrar o primeiro</Link>}>{l.length ? 'Mude o filtro ou a busca.' : 'Digite a placa do carro e registre o que foi feito.'}</Empty>
             return list.map((s) => (
               <article className="card" key={s.id}>
                 <div className="row-between"><b>{serviceTitle(s)}</b><b>{brl(s.total)}</b></div>
                 <p className="mut small"><Link to={`/placa/${s.plate}`}>{s.plate}</Link> · {s.brand} {s.model} · {fmtDate(s.service_date)}{s.odometer_km != null && ` · ${fmtKm(s.odometer_km)}`}</p>
                 <StatusSeals status={s.status} invoice={s.invoice_status} km={s.odometer_km != null} photo={s.has_photo} />
+                {s.status === 'anulado' && <Alert kind="wait">Este serviço foi anulado pela equipe e não aparece no histórico de venda.</Alert>}
                 {s.status === 'contestado' && <Alert title={s.contest_reason ? CONTEST[s.contest_reason] : 'Contestado'}>{s.contest_paid != null && `O dono diz que pagou ${brl(s.contest_paid)}. `}{s.contest_note} A equipe analisa os dois lados.</Alert>}
                 {s.invoice_status === 'recusada' && <Alert kind="wait">A nota foi recusada: os dados não batem com o serviço. Envie outra.</Alert>}
                 {s.stars != null && <p className="small"><Stars value={s.stars} /> {s.comment} <Link to="/avaliacoes">{s.shop_reply ? 'Ver resposta' : 'Responder'}</Link></p>}
-                {noInvoice(s) && s.status !== 'contestado' && <AnexarNota service={s.id} plate={s.plate} onDone={q.reload} />}
+                {noInvoice(s) && s.status !== 'contestado' && s.status !== 'anulado' && <AnexarNota service={s.id} plate={s.plate} onDone={q.reload} />}
               </article>
             ))
           }}</Load>

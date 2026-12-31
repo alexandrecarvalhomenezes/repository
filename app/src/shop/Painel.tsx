@@ -23,8 +23,8 @@ export default function Painel() {
     <Shell>
       <h1>{shop.trade_name}</h1>
       <p className="mut">Visão geral da operação</p>
-      {shop.status === 'em_analise' && <Alert kind="wait" title="Empresa em análise">A equipe está conferindo o CNPJ. Quando aprovar, você registra serviços e aparece nas buscas. Enquanto isso, complete o perfil.</Alert>}
-      {shop.status === 'suspensa' && <Alert title="Empresa suspensa">O perfil está fora das buscas. Fale com o suporte para entender o motivo.</Alert>}
+      {shop.review_note && shop.status === 'em_analise' ? <Alert kind="wait" title="Corrija os dados da empresa"><p>{shop.review_note}</p><Link to="/empresa/dados">Corrigir agora</Link></Alert> : shop.status === 'em_analise' && <Alert kind="wait" title="Empresa em análise">A equipe está conferindo o CNPJ. Quando aprovar, você registra serviços e aparece nas buscas. Enquanto isso, complete o perfil.</Alert>}
+      {shop.status === 'suspensa' && <Alert title="Empresa suspensa">O perfil está fora das buscas. {shop.review_note ? ` Motivo: ${shop.review_note}` : ''} <Link to="/ajuda">Falar com a equipe</Link></Alert>}
       <Load q={q}>{({ d, list, photos }) => {
         const today = list.filter((a) => isoDay(new Date(a.starts_at)) === todayISO() && (a.status === 'pedido' || a.status === 'confirmado'))
         const pending = d.requests + d.quotes + d.to_confirm + d.contested + d.no_invoice + d.unread

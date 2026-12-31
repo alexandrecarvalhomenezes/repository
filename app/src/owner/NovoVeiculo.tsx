@@ -7,6 +7,7 @@ import { confirmKm } from './AtualizarKm'
 import { rpc, supabase } from '../lib/supabase'
 import Shell from '../pages/Shell'
 import { Alert, Field, Plate, PlateTag, Steps, Success } from '../ui'
+import CarImage from '../CarImage'
 import { VehiclePicker, type Picked } from '../VehiclePicker'
 
 const STEPS = ['Placa', 'Confirmar', 'Pronto']
@@ -93,6 +94,7 @@ export default function NovoVeiculo() {
       {step === 1 && (
         <form onSubmit={save} noValidate>
           <Plate>{plate}</Plate>
+          {v.model.trim() && <CarImage car={{ vehicle_type: v.type, brand: v.brand, model: v.model, model_year: Number(f.model_year) > 1949 ? Number(f.model_year) : null, color: f.color }} />}
           <section className="card">
             <h2>Dados do veículo</h2>
             {error && <Alert>{error}</Alert>}
@@ -113,6 +115,7 @@ export default function NovoVeiculo() {
       )}
       {step === 2 && (
         <>
+          <CarImage car={{ vehicle_type: v.type, brand: v.brand, model: v.model, model_year: Number(f.model_year) || null, color: f.color }} />
           <Success title="Veículo cadastrado!">{v.brand} {v.model} <PlateTag>{plate}</PlateTag> já está na sua garagem.</Success>
           {kmError && <Alert kind="wait">{kmError}</Alert>}
           <div className="foot">

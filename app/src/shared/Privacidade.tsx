@@ -6,7 +6,7 @@ import Shell from '../pages/Shell'
 import { Action, Alert, ask, toast } from '../ui'
 
 /** Files go first, while the account can still delete them. Service files stay: they are proof of the car's history. */
-async function removeFiles(uid: string, plates: string[], shop?: string) {
+export async function removeFiles(uid: string, plates: string[], shop?: string) {
   const { data: photos } = shop ? await supabase.storage.from('shop-photos').list(shop, { limit: 1000 }) : { data: null }
   if (shop && photos?.length) await supabase.storage.from('shop-photos').remove(photos.map((f) => `${shop}/${f.name}`))
   for (const bucket of ['user-docs', 'coverage-docs']) {

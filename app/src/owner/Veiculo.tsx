@@ -9,6 +9,7 @@ import { rows, rpc, supabase, type OwnerRow, type Vehicle } from '../lib/supabas
 import Cobertura from '../pages/Cobertura'
 import Shell from '../pages/Shell'
 import { Action, Empty, Field, Info, Load, Plate, Row, Seal, Tabs, toast, useLoad } from '../ui'
+import CarImage from '../CarImage'
 import AtualizarKm from './AtualizarKm'
 import { Donos } from './Donos'
 import { ItemManutencao } from './Manutencao'
@@ -39,6 +40,7 @@ export default function Veiculo() {
     <Shell title="Veículo" nav>
       <Load q={q}>{(car) => !car ? <NoCar /> : (
         <>
+          <CarImage car={car} credit />
           <Plate>{car.plate}</Plate>
           <div className="center-text"><h1>{car.brand} {car.model}</h1><p className="mut">{[car.version, car.model_year, car.color].filter(Boolean).join(' · ')}</p></div>
           <Tabs label="Seções do veículo" value={tab} onChange={(t) => setParams({ aba: t }, { replace: true })} options={[['resumo', 'Resumo'], ['manutencao', 'Manutenção'], ['documentos', 'Documentos']]} />

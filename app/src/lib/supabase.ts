@@ -50,6 +50,7 @@ export type Shop = {
   plan: Plan
   founder: boolean
   status: 'em_analise' | 'aprovada' | 'suspensa'
+  review_note?: string | null
 }
 
 /** Sign-in methods switched on in the Supabase project; the Google button only appears when it works. */

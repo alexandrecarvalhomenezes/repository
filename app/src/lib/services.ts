@@ -13,7 +13,7 @@ export const CATEGORIES: Record<Category, string> = {
 }
 
 export type LinkStatus = 'pendente' | 'convite' | 'ativo' | 'recusado' | 'removido'
-export type ServiceStatus = 'aguardando' | 'confirmado' | 'contestado' | 'declarado'
+export type ServiceStatus = 'aguardando' | 'confirmado' | 'contestado' | 'declarado' | 'anulado'
 export type InvoiceStatus = 'nenhuma' | 'analise' | 'verificada' | 'recusada'
 
 export const SERVICE_STATUS: Record<ServiceStatus, string> = {
@@ -21,6 +21,7 @@ export const SERVICE_STATUS: Record<ServiceStatus, string> = {
   confirmado: 'Confirmado pelo dono',
   contestado: 'Contestado pelo dono',
   declarado: 'Declarado pelo dono',
+  anulado: 'Anulado pela equipe',
 }
 export const INVOICE_STATUS: Record<InvoiceStatus, string> = {
   nenhuma: 'Sem nota fiscal',

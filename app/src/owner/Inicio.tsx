@@ -9,6 +9,7 @@ import { brl, fmtKm, serviceTitle, serviceTotal, type Service } from '../lib/ser
 import { REASONS, rpc, type TransferReason, type Vehicle } from '../lib/supabase'
 import Shell from '../pages/Shell'
 import { Action, Alert, Chips, Empty, Load, PlateTag, Row, Seal, toast, useLoad } from '../ui'
+import CarImage from '../CarImage'
 import AtualizarKm from './AtualizarKm'
 import { ServiceRow } from './ServiceRow'
 
@@ -118,6 +119,7 @@ function Resumo({ car, onKm }: { car: Vehicle; onKm: () => Promise<unknown> }) {
     <>
       <Link className="card car-card" to={`/carro/${car.plate}`}>
         <span className="row-between"><span><b className="big-name">{car.brand} {car.model}</b><span className="mut small">{[car.model_year, car.color].filter(Boolean).join(' · ')}</span></span><PlateTag>{car.plate}</PlateTag></span>
+        <CarImage car={car} />
         <span className="pair">
           <span><span className="mut small">Quilometragem</span><b>{car.odometer_km != null ? fmtKm(car.odometer_km) : 'Sem registro'}</b>{car.odometer_source === 'proprietario' && <span className="mut small">Adicionada pelo proprietário</span>}</span>
           <span><span className="mut small">Status</span>{q.data ? <Seal kind={MAINT[carStatus(q.data.items)].seal}>{MAINT[carStatus(q.data.items)].label}</Seal> : '…'}</span>

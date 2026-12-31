@@ -45,6 +45,7 @@ function Detalhe({ s, onConfirm, onContest, onRate, reload }: { s: Service; onCo
       <p className="mut">{s.declared ? s.declared_shop_name : s.shop_name} · {CATEGORIES[s.category]}</p>
       <StatusSeals status={s.status} invoice={s.invoice_status} km={s.odometer_km != null} photo={!!s.odometer_photo_path} lower={s.odometer_flagged} />
       {waiting && <Alert kind="wait" title="Confira antes de confirmar">Veja as peças, a mão de obra e o total. Se algo estiver diferente, conteste.</Alert>}
+      {s.status === 'anulado' && <Alert kind="wait" title="Serviço anulado pela equipe">Ele não aparece no relatório de venda e não conta no histórico do carro.</Alert>}
       {s.status === 'contestado' && <Alert kind="bad" title="Serviço contestado">{s.contest_reason ? CONTEST[s.contest_reason] : ''}{s.contest_paid != null && ` · você pagou ${brl(s.contest_paid)}`}{s.contest_note && `. ${s.contest_note}`}. A equipe analisa, e a avaliação da oficina fica pausada até a decisão.</Alert>}
       <section className="card list">
         <Info icon={CalendarDays} label="Data">{fmtDate(s.service_date)}</Info>

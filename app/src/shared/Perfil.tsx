@@ -2,6 +2,7 @@ import { Bell, CalendarDays, Car, CircleHelp, ClipboardList, Crown, LogOut, Mess
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { useCars } from '../lib/cars'
+import { FaleComAEquipe } from './Atendimento'
 import Shell from '../pages/Shell'
 import { Action, Alert, Avatar, Row, Seal, ask } from '../ui'
 
@@ -18,7 +19,7 @@ export default function Perfil() {
       <section className="card row plain-row"><Avatar name={name} /><span className="row-main"><b className="big-name">{name}</b><span className="mut small">{session?.user.email}</span></span></section>
       {profile?.kind === 'shop' ? shop && (
         <>
-          {shop.status !== 'aprovada' && <Alert kind="wait" title={shop.status === 'em_analise' ? 'Empresa em análise' : 'Empresa suspensa'}>{shop.status === 'em_analise' ? 'A equipe está conferindo o CNPJ. Enquanto isso, complete o perfil.' : 'O perfil está fora das buscas. Fale com o suporte.'}</Alert>}
+          {shop.status !== 'aprovada' && <Alert kind="wait" title={shop.status === 'em_analise' ? 'Empresa em análise' : 'Empresa suspensa'}>{shop.status === 'em_analise' ? 'A equipe está conferindo o CNPJ. Enquanto isso, complete o perfil.' : 'O perfil está fora das buscas. Fale com a equipe em Ajuda e suporte.'}{shop.review_note && <p><b>Recado da equipe:</b> {shop.review_note}</p>}</Alert>}
           <section className="card list">
             <Row icon={Store} title="Perfil público" sub="Fotos, horários, marcas e ponto no mapa" to="/empresa/perfil" />
             <Row icon={ClipboardList} title="Dados da empresa" sub="CNPJ, telefone e endereço" to="/empresa/dados" />
@@ -78,7 +79,8 @@ export function Ajuda() {
     <Shell title="Ajuda e suporte">
       <h1>Perguntas frequentes</h1>
       <section className="card list">{FAQ[profile?.kind === 'shop' ? 'shop' : 'owner'].map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
-      <section className="card"><h2>Fale com a gente</h2><p className="mut">Mande mensagem no Instagram @omeumecanicoapp.</p><a className="btn ghost block" target="_blank" rel="noreferrer" href="https://instagram.com/omeumecanicoapp">Abrir Instagram</a></section>
+      <FaleComAEquipe />
+      <p className="center-text mut">Também estamos no Instagram: <a target="_blank" rel="noreferrer" href="https://instagram.com/omeumecanicoapp">@omeumecanicoapp</a></p>
       <p className="center-text"><Link to="/privacidade">Privacidade e dados</Link></p>
     </Shell>
   )

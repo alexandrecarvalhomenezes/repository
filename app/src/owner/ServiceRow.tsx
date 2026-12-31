@@ -7,13 +7,14 @@ import { Row, Seal } from '../ui'
 export function StatusSeals({ status, invoice, photo, km, lower }: { status: ServiceStatus; invoice: InvoiceStatus; photo?: boolean; km?: boolean; lower?: boolean }) {
   return (
     <span className="pills">
-      {status === 'contestado' ? <Seal kind="contestado">Contestado</Seal>
+      {status === 'anulado' ? <Seal kind="neutro">Anulado pela equipe</Seal>
+        : status === 'contestado' ? <Seal kind="contestado">Contestado</Seal>
         : invoice === 'verificada' ? <Seal kind="verificado">Verificado</Seal>
         : status === 'aguardando' ? <Seal kind="pendente">Pendente</Seal>
         : status === 'declarado' ? <Seal kind="neutro">Declarado pelo dono</Seal> : <Seal kind="confirmado">Confirmado</Seal>}
-      {invoice === 'analise' && status !== 'contestado' && <Seal kind="analise">NF em análise</Seal>}
+      {invoice === 'analise' && status !== 'contestado' && status !== 'anulado' && <Seal kind="analise">NF em análise</Seal>}
       {km && (photo ? <Seal kind="km">Km com foto</Seal> : <Seal kind="km_sem">Km sem foto, não verificado</Seal>)}
-      {lower && <Seal kind="pendente">Redução em revisão</Seal>}
+      {lower && <Seal kind="pendente">Menor que a anterior</Seal>}
     </span>
   )
 }

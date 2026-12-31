@@ -103,7 +103,20 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
    - "Meu cliente não usa app": o convite vai pelo WhatsApp e o histórico já está lá quando ele entra.
    - "Quanto custa": começa grátis, sem comissão.
 
-A parte da equipe interna (moderação, alertas de fraude, leitura de notas) será revista depois do retorno da equipe.
+## Área da equipe
+
+A equipe entra pelo mesmo app, com uma conta separada (sem carro e sem empresa). Só a administração coloca e tira pessoas da equipe.
+
+- **Pendências:** uma fila única, da mais antiga para a mais nova, com atendimento, contestações, correções de km, km menor que a anterior, notas fiscais, empresas novas, seguros, comprovantes, pedidos de plano e indicações.
+- **Buscar:** acha carro, pessoa ou empresa por placa, nome, e-mail, telefone ou CNPJ.
+- **Fichas:** carro (azul), pessoa (verde), empresa (laranja) e serviço (preto). Cada uma mostra o identificador que não se repete: placa, e-mail, CNPJ ou número do serviço. O alvo aparece de novo na janela de cada alteração.
+- **Alterações:** a equipe corrige dados, muda dono e placa, anula km e serviço, remove avaliação e foto, muda plano e situação da empresa, bloqueia e exclui conta. Quase todas pedem motivo, e a pessoa afetada recebe um aviso.
+- **Registro:** toda alteração fica gravada com quem fez, quando, o motivo e o antes e depois. Nem a equipe apaga o registro.
+- **Limites:** a equipe não apaga arquivos de serviço (nota fiscal e foto do painel) e não vê as conversas entre dono e oficina.
+
+## Imagem do carro
+
+Os modelos mais comuns têm foto por modelo e geração, sempre com licença livre ou autorização e com o nome do autor. Os outros mostram um desenho pelo formato e pela cor. A equipe troca as fotos em Mais, Imagens dos modelos.
 
 ## De onde vêm os dados
 
