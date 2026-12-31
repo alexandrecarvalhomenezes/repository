@@ -173,3 +173,10 @@ a.btn.ghost { color: var(--ink); font-weight: 700; }
   .part .btn { grid-column: 1 / -1; justify-self: start; margin-bottom: .9rem; }
 }
 .gap { margin-bottom: 1rem; }
+
+.combo { position: relative; }
+.combo-pop { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% - .7rem); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .18); overflow: hidden; }
+.combo-pop ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+.combo-pop li { padding: .65rem .8rem; min-height: 44px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.combo-pop li.on, .combo-pop li:hover { background: var(--blue2); }
+.combo-note { margin: 0; padding: .6rem .8rem; font-size: .85rem; color: var(--mut); }

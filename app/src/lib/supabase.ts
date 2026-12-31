@@ -52,7 +52,10 @@ export function authMessage(message: string): string {
   return message
 }
 
+export type VehicleType = 'carro' | 'moto' | 'caminhao' | 'van' | 'onibus' | 'outro'
+
 export type Vehicle = {
+  vehicle_type: VehicleType
   plate: string
   owner_id: string | null
   brand: string

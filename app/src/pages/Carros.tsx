@@ -4,6 +4,7 @@ import { useAuth } from '../auth'
 import { fmtDate, normalizePlate, showPlate, validPlate } from '../lib/br'
 import { REASONS, dbMessage, supabase, type TransferReason, type Vehicle } from '../lib/supabase'
 import { Alert, Field, Spinner } from '../ui'
+import { VehiclePicker, type Picked } from '../VehiclePicker'
 
 type Incoming = { id: string; plate: string; brand: string; model: string; model_year: number | null; color: string | null; reason: TransferReason; transfer_date: string; from_name: string | null }
 
@@ -54,15 +55,15 @@ export default function Carros() {
       ))}
 
       <div className="row-between">
-        <h2>Meus carros</h2>
-        {!adding && cars.length > 0 && <button className="btn ghost sm" onClick={() => setAdding(true)}>+ Adicionar carro</button>}
+        <h2>Meus veículos</h2>
+        {!adding && cars.length > 0 && <button className="btn ghost sm" onClick={() => setAdding(true)}>+ Adicionar veículo</button>}
       </div>
 
       {cars.length === 0 && !adding && (
         <div className="card empty">
-          <p>Você ainda não cadastrou nenhum carro.</p>
+          <p>Você ainda não cadastrou nenhum veículo.</p>
           <p className="mut small">Cadastre pela placa. As oficinas que você aprovar lançam os serviços, e o histórico fica guardado aqui.</p>
-          <button className="btn primary" onClick={() => setAdding(true)}>Cadastrar meu carro</button>
+          <button className="btn primary" onClick={() => setAdding(true)}>Cadastrar meu veículo</button>
         </div>
       )}
 
@@ -84,19 +85,20 @@ export default function Carros() {
 
 function NovoCarro({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
   const { session } = useAuth()
-  const [f, setF] = useState({ plate: '', brand: '', model: '', version: '', model_year: '', color: '' })
+  const [f, setF] = useState({ plate: '', version: '', model_year: '', color: '' })
+  const [v, setV] = useState<Picked>({ type: 'carro', brand: '', model: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }))
+  const set = (k: keyof typeof f, val: string) => setF((p) => ({ ...p, [k]: val }))
   const year = new Date().getFullYear()
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     const er: Record<string, string> = {}
     if (!validPlate(f.plate)) er.plate = 'Placa inválida. Ex.: ABC1D23 ou ABC-1234.'
-    if (!f.brand.trim()) er.brand = 'Informe a marca.'
-    if (!f.model.trim()) er.model = 'Informe o modelo.'
+    if (!v.brand.trim()) er.brand = 'Informe a marca.'
+    if (!v.model.trim()) er.model = 'Informe o modelo.'
     const y = Number(f.model_year)
     if (f.model_year && (!Number.isInteger(y) || y < 1950 || y > year + 1)) er.model_year = 'Ano inválido.'
     setErrors(er)
@@ -106,8 +108,9 @@ function NovoCarro({ onDone, onCancel }: { onDone: () => void; onCancel: () => v
     const { error } = await supabase.from('vehicles').insert({
       plate: normalizePlate(f.plate),
       owner_id: session!.user.id,
-      brand: f.brand.trim(),
-      model: f.model.trim(),
+      vehicle_type: v.type,
+      brand: v.brand.trim(),
+      model: v.model.trim(),
       version: f.version.trim() || null,
       model_year: f.model_year ? y : null,
       color: f.color.trim() || null,
@@ -125,18 +128,13 @@ function NovoCarro({ onDone, onCancel }: { onDone: () => void; onCancel: () => v
 
   return (
     <form className="card" onSubmit={submit} noValidate>
-      <h2>Cadastrar carro</h2>
+      <h2>Cadastrar veículo</h2>
       {error && <Alert>{error}</Alert>}
       <div className="grid2">
         <Field label="Placa" error={errors.plate}>
           <input value={f.plate} onChange={(e) => set('plate', normalizePlate(e.target.value))} placeholder="ABC1D23" autoCapitalize="characters" className="plate-input" />
         </Field>
-        <Field label="Marca" error={errors.brand}>
-          <input value={f.brand} onChange={(e) => set('brand', e.target.value)} placeholder="Ex.: Fiat" />
-        </Field>
-        <Field label="Modelo" error={errors.model}>
-          <input value={f.model} onChange={(e) => set('model', e.target.value)} placeholder="Ex.: Argo" />
-        </Field>
+        <VehiclePicker value={v} onChange={setV} errors={errors} />
         <Field label="Versão (opcional)">
           <input value={f.version} onChange={(e) => set('version', e.target.value)} placeholder="Ex.: Drive 1.0" />
         </Field>

@@ -5,6 +5,7 @@ import { fmtDate, normalizePlate, showPlate, validPlate } from '../lib/br'
 import { CATEGORIES, INVOICE_STATUS, SERVICE_STATUS, fmtKm, inviteText, whatsUrl, type Category, type InvoiceStatus, type LinkStatus, type ServiceStatus } from '../lib/services'
 import { dbMessage, supabase, uploadPrivate, type Shop } from '../lib/supabase'
 import { Alert, Field, Spinner } from '../ui'
+import { VehiclePicker, type Picked } from '../VehiclePicker'
 import LancarServico from './LancarServico'
 import type { ShopCar } from './OficinaCarros'
 import Shell from './Shell'
@@ -170,27 +171,27 @@ function Linha({ s, shop, plate, onChange }: { s: HistoryRow; shop: Shop | null;
 }
 
 function CarroSemDono({ busy, onSave }: { busy: boolean; onSave: (v: Record<string, unknown>) => void }) {
-  const [f, setF] = useState({ brand: '', model: '', year: '', color: '' })
+  const [f, setF] = useState({ year: '', color: '' })
+  const [v, setV] = useState<Picked>({ type: 'carro', brand: '', model: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }))
+  const set = (k: keyof typeof f, val: string) => setF((p) => ({ ...p, [k]: val }))
 
   function submit(e: FormEvent) {
     e.preventDefault()
     const er: Record<string, string> = {}
-    if (!f.brand.trim()) er.brand = 'Informe a marca.'
-    if (!f.model.trim()) er.model = 'Informe o modelo.'
+    if (!v.brand.trim()) er.brand = 'Informe a marca.'
+    if (!v.model.trim()) er.model = 'Informe o modelo.'
     const y = Number(f.year)
     if (f.year && (y < 1950 || y > new Date().getFullYear() + 1)) er.year = 'Ano inválido.'
     setErrors(er)
-    if (!Object.keys(er).length) onSave({ p_brand: f.brand, p_model: f.model, p_year: f.year ? y : null, p_color: f.color || null })
+    if (!Object.keys(er).length) onSave({ p_type: v.type, p_brand: v.brand, p_model: v.model, p_year: f.year ? y : null, p_color: f.color || null })
   }
 
   return (
     <form className="card" onSubmit={submit} noValidate>
       <p className="mut">Confira a placa com atenção: ela identifica o carro para sempre. Depois de lançar, você convida o dono pelo WhatsApp.</p>
       <div className="grid2">
-        <Field label="Marca" error={errors.brand}><input value={f.brand} onChange={(e) => set('brand', e.target.value)} placeholder="Ex.: Fiat" /></Field>
-        <Field label="Modelo" error={errors.model}><input value={f.model} onChange={(e) => set('model', e.target.value)} placeholder="Ex.: Argo" /></Field>
+        <VehiclePicker value={v} onChange={setV} errors={errors} />
         <Field label="Ano (opcional)" error={errors.year}><input inputMode="numeric" value={f.year} onChange={(e) => set('year', e.target.value.replace(/\D/g, '').slice(0, 4))} /></Field>
         <Field label="Cor (opcional)"><input value={f.color} onChange={(e) => set('color', e.target.value)} /></Field>
       </div>
