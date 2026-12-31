@@ -121,7 +121,7 @@ export default function CarImage({ car, credit, className = '' }: { car: CarLike
       {show
         ? <img src={photoUrl(show.path!)} alt={`${car.brand} ${car.model}`} loading="lazy" onError={() => setBroken(show.path!)} />
         : <div role="img" aria-label={`Desenho de ${BODIES[body].toLowerCase()}${car.color ? `, cor ${car.color}` : ''}`}><Drawing body={body} color={car.color} /></div>}
-      {credit && <figcaption>{show ? <>Imagem ilustrativa. Foto: {show.source_url ? <a href={show.source_url} target="_blank" rel="noreferrer">{show.credit}</a> : show.credit}{show.license ? `, ${show.license}, fundo removido` : ''}</> : 'Desenho ilustrativo'}</figcaption>}
+      {credit && <figcaption>{show ? <>Imagem ilustrativa.{show.credit && <> Foto original: {show.source_url ? <a href={show.source_url} target="_blank" rel="noreferrer">{show.credit}</a> : show.credit}{show.license ? `, ${show.license}, com alterações` : ''}.</>}</> : 'Desenho ilustrativo'}</figcaption>}
     </figure>
   )
 }

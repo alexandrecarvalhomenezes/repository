@@ -117,7 +117,7 @@ A equipe entra pelo mesmo app, com uma conta separada (sem carro e sem empresa).
 
 ## Imagem do carro
 
-Os modelos mais comuns têm foto por modelo e geração, sempre com licença livre ou autorização e com o nome do autor. Os outros mostram um desenho pelo formato e pela cor. A equipe troca as fotos em Mais, Imagens dos modelos. As placas dos carros fotografados são apagadas. O cartão do veículo traz a foto à esquerda e, à direita, o modelo e a placa; a seta abre os outros veículos.
+Os modelos mais comuns têm imagem por modelo e geração, em um padrão só: carro de lado, virado para a direita, fundo limpo, sem emblema da marca e sem placa; nunca de frente. São imagens de estúdio feitas para o aplicativo ou fotos de licença livre, estas com o nome do autor. Nunca se copia foto do Google, de montadora ou de outro aplicativo. A picape de cabine dupla não recebe a imagem da simples, nem o contrário. Os outros mostram um desenho pelo formato e pela cor. A equipe troca as fotos em Mais, Imagens dos modelos. As placas dos carros fotografados são apagadas. O cartão do veículo traz a foto à esquerda e, à direita, o modelo e a placa; a seta abre os outros veículos.
 
 ## De onde vêm os dados
 

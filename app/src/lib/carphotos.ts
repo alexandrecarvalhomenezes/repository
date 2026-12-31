@@ -2,7 +2,7 @@ import { supabase, type VehicleType } from './supabase'
 
 export type Body = 'hatch' | 'seda' | 'suv' | 'picape' | 'moto' | 'van' | 'caminhao' | 'onibus'
 export const BODIES: Record<Body, string> = { hatch: 'Hatch', seda: 'Sedã', suv: 'SUV', picape: 'Picape', moto: 'Moto', van: 'Van', caminhao: 'Caminhão', onibus: 'Ônibus' }
-export type CarPhoto = { id: string; vehicle_type: VehicleType; brand: string; model: string; year_from: number | null; year_to: number | null; body: Body | null; path: string | null; credit: string | null; license: string | null; source_url: string | null }
+export type CarPhoto = { id: string; vehicle_type: VehicleType; brand: string; model: string; year_from: number | null; year_to: number | null; body: Body | null; path: string | null; credit: string | null; license: string | null; source_url: string | null; cab?: 'CD' | 'CS' }
 export type CarLike = { vehicle_type?: VehicleType; brand: string; model: string; model_year?: number | null; color?: string | null }
 
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
@@ -19,6 +19,8 @@ export function brandKey(b: string) {
 /** FIPE shortens the shape of the car: "ONIX SED.", "ONIX SD.", "CORSA HAT.", "CRUZE HB", "PALIO WEEK.", "PALIO W.ADV.". */
 const modelKey = (s: string) => norm(s).replace(/\b(sed|sd)\b/g, 'sedan').replace(/\b(hat|hb|hatchback|sportback|sport6)\b/g, 'hatch').replace(/\bweek\b|\bw(?= adv)/g, 'weekend').replace(/\bp up\b/g, 'pick up')
 const starts = (model: string, start: string) => { const m = modelKey(model), s = modelKey(start); return m === s || m.startsWith(`${s} `) }
+/** FIPE tells the cab of a pickup truck in the name: "CD" has four doors, "CS" and "CE" have two. No word means two doors. */
+const hasCab = (model: string, cab: 'CD' | 'CS') => /\bcd\b/.test(norm(model)) === (cab === 'CD')
 /** The shape the name itself tells, so that the sedan does not get the picture of the hatch. */
 function namedShape(model: string) {
   const m = modelKey(model)
@@ -93,6 +95,7 @@ export function findPhoto(list: CarPhoto[], c: CarLike, has: 'path' | 'body') {
     const size = modelKey(p.model).length
     if (!p[has]) { shapeOnly = Math.max(shapeOnly, size); continue }
     if (named && p.body && named !== (namedShape(p.model) ?? p.body)) continue
+    if (has === 'path' && p.cab && !hasCab(c.model, p.cab)) continue
     const s = size * 4 + (p.id.startsWith('app-') ? 0 : 2) + (c.model_year && (p.year_from || p.year_to) ? 1 : 0)
     if (s > score) { best = p; score = s }
   }
