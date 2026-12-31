@@ -77,7 +77,7 @@ export function VehiclePicker({ value, onChange, errors }: { value: Picked; onCh
 
 const MAX = 60
 
-function Combo({ label, value, options, error, placeholder, onChange }: { label: string; value: string; options: string[]; error?: string; placeholder: string; onChange: (v: string) => void }) {
+export function Combo({ label, value, options, error, placeholder, onChange }: { label: string; value: string; options: string[]; error?: string; placeholder: string; onChange: (v: string) => void }) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)

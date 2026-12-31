@@ -7,7 +7,9 @@ import { hoursText, type Appointment, type PublicShop, type Review } from '../li
 import { rpc } from '../lib/supabase'
 import Shell from '../pages/Shell'
 import { Action, Alert, Chips, Empty, Field, Info, Load, Row, Seal, Stars, Success, useLoad } from '../ui'
-import { photoUrl, serves } from './Oficinas'
+import { BrandLogo, typesText } from '../Brands'
+import { brandName, serves } from '../lib/brands'
+import { photoUrl } from './Oficinas'
 
 function useShop(id: string) {
   return useLoad(async () => (await rpc<PublicShop[]>('shops_public', { p_id: id }))[0] ?? null, [id])
@@ -45,14 +47,17 @@ export default function PerfilOficina() {
           <Stars value={s.stars} n={s.n} />
           <div className="pills"><Seal kind="verificado">Oficina verificada</Seal>{s.founder && <span className="tag static">Oficina Fundadora</span>}</div>
           {s.about && <p>{s.about}</p>}
-          {!serves(s, car?.brand) && <Alert kind="wait">Esta oficina não informou que atende {car?.brand}. Pergunte antes de agendar.</Alert>}
+          {!serves(s, car) && <Alert kind="wait">Esta empresa não informou que atende {car?.vehicle_type === 'moto' ? 'moto ' : ''}{brandName(car!.brand)}. Pergunte antes de agendar.</Alert>}
           <section className="card list">
             <a className="row" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.lat != null ? `${s.lat},${s.lng}` : address(s))}`}><span className="ico"><MapPin size={20} /></span><span className="row-main"><span className="mut small">Endereço · abrir rota</span><b>{address(s)}</b></span></a>
             <Info icon={Clock} label="Horário">{hoursText(s.hours).map((t) => <span className="block" key={t}>{t}</span>)}{!hoursText(s.hours).length && (s.opening_hours || 'Pergunte por mensagem')}</Info>
             <Info icon={ShieldCheck} label="Verificação">CNPJ conferido pela equipe</Info>
           </section>
-          <section className="card"><h2>Serviços principais</h2><div className="tags">{s.specialties.map((x) => <span className="tag static" key={x}>{x}</span>)}</div>
-            <p className="mut small">{s.brands.length ? `Marcas atendidas: ${s.brands.join(', ')}.` : 'Atende todas as marcas.'}</p></section>
+          <section className="card"><h2>Serviços principais</h2><div className="tags">{s.specialties.map((x) => <span className="tag static" key={x}>{x}</span>)}</div></section>
+          <section className="card"><h2>Marcas que atende</h2>
+            {s.brands.length ? <div className="brand-board static">{s.brands.map((b) => <span key={b}><BrandLogo name={b} /><span>{brandName(b)}</span></span>)}</div> : <p><b>Todas as marcas</b></p>}
+            {s.vehicle_types.length > 0 && <p className="mut small">Tipos de veículo: {typesText(s.vehicle_types).toLowerCase()}.</p>}
+            {s.brands.length > 0 && <p className="mut small">As logos são das marcas e mostram só o que a empresa atende. Não indicam concessionária ou serviço autorizado.</p>}</section>
           {s.photos.length > 1 && <div className="photos">{s.photos.slice(1).map((p) => <img key={p} src={photoUrl(p)} alt="" loading="lazy" />)}</div>}
           <Load q={rev}>{(list) => (
             <section className="card">

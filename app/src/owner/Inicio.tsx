@@ -1,5 +1,5 @@
-import { CalendarClock, Car, Check, FileText, Plus, QrCode, ShieldCheck, Store } from 'lucide-react'
-import { useEffect } from 'react'
+import { CalendarClock, Car, Check, ChevronDown, FileText, Plus, QrCode, ShieldCheck, Store } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { fmtDate, fmtWhen } from '../lib/br'
@@ -8,8 +8,9 @@ import { MAINT, carStatus, osLabel, type Appointment, type Maint, type OwnerLink
 import { brl, fmtKm, serviceTitle, serviceTotal, type Service } from '../lib/services'
 import { REASONS, rpc, type TransferReason, type Vehicle } from '../lib/supabase'
 import Shell from '../pages/Shell'
-import { Action, Alert, Chips, Empty, Load, PlateTag, Row, Seal, toast, useLoad } from '../ui'
+import { Action, Alert, Empty, Load, PlateTag, Row, Seal, toast, useLoad } from '../ui'
 import CarImage from '../CarImage'
+import { shortModel } from '../lib/carphotos'
 import AtualizarKm from './AtualizarKm'
 import { ServiceRow } from './ServiceRow'
 
@@ -64,7 +65,7 @@ export default function Inicio() {
 
       <Load q={q}>{() => !car ? <SemCarro /> : (
         <>
-          {cars.length > 1 && <Chips label="Veículo" value={car.plate} onChange={choose} options={cars.map((c) => [c.plate, `${c.model.split(' ')[0]} · ${c.plate}`])} />}
+          <CarCard car={car} others={cars.filter((c) => c.plate !== car.plate)} choose={choose} key={`card${car.plate}`} />
           <Resumo car={car} key={car.plate} onKm={q.reload} />
           <Link className="btn ghost block" to="/veiculo/novo"><Plus size={20} />Adicionar veículo</Link>
         </>
@@ -107,6 +108,23 @@ function SemCarro() {
   )
 }
 
+/** Photo, name and plate. The arrow opens the other vehicles. */
+function CarCard({ car, others, choose }: { car: Vehicle; others: Vehicle[]; choose: (plate: string) => void }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <section className="car-card">
+      <div className="car-row">
+        <Link to={`/carro/${car.plate}`}><CarFace car={car} /></Link>
+        {others.length > 0 && <button className="car-more" aria-expanded={open} aria-label="Trocar de veículo" onClick={() => setOpen(!open)}><ChevronDown size={26} /></button>}
+      </div>
+      {open && others.map((c) => <button className="car-row other" key={c.plate} onClick={() => choose(c.plate)}><CarFace car={c} /></button>)}
+    </section>
+  )
+}
+function CarFace({ car }: { car: Vehicle }) {
+  return <><CarImage car={car} /><span className="car-id"><span className="car-name">{shortModel(car)}</span><b className="car-plate">{car.plate.slice(0, 3)}<span>{car.plate.slice(3)}</span></b><span className="small">{[car.model_year, car.color].filter(Boolean).join(' · ')}</span></span></>
+}
+
 function Resumo({ car, onKm }: { car: Vehicle; onKm: () => Promise<unknown> }) {
   const q = useLoad(async () => {
     const load = () => rpc<Maint[]>('maintenance_status', { p_plate: car.plate })
@@ -117,9 +135,7 @@ function Resumo({ car, onKm }: { car: Vehicle; onKm: () => Promise<unknown> }) {
   }, [car.plate])
   return (
     <>
-      <Link className="card car-card" to={`/carro/${car.plate}`}>
-        <span className="row-between"><span><b className="big-name">{car.brand} {car.model}</b><span className="mut small">{[car.model_year, car.color].filter(Boolean).join(' · ')}</span></span><PlateTag>{car.plate}</PlateTag></span>
-        <CarImage car={car} />
+      <Link className="card car-facts" to={`/carro/${car.plate}`}>
         <span className="pair">
           <span><span className="mut small">Quilometragem</span><b>{car.odometer_km != null ? fmtKm(car.odometer_km) : 'Sem registro'}</b>{car.odometer_source === 'proprietario' && <span className="mut small">Adicionada pelo proprietário</span>}</span>
           <span><span className="mut small">Status</span>{q.data ? <Seal kind={MAINT[carStatus(q.data.items)].seal}>{MAINT[carStatus(q.data.items)].label}</Seal> : '…'}</span>

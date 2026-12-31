@@ -17,6 +17,7 @@
   --badbg: #fdeceb;
   --waitbg: #fff2dc;
   --blue-ink: var(--blue);
+  --card-dark: #27303d;
   font-family: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
   line-height: 1.5;
@@ -349,8 +350,22 @@ input[type=file] { padding: .55rem; }
 @media print { .top, .nav, .foot, .btn { display: none !important; } .shell { background: none; } }
 
 /* ---------- small pieces ---------- */
-.car-card { display: block; color: inherit; font-weight: 400; text-decoration: none; }
-.car-card .pair > span, .stat { display: flex; flex-direction: column; align-items: flex-start; }
+/* The vehicle card: photo on the left, name and plate on the right, arrow to change the vehicle. */
+.car-card { background: var(--card-dark); color: #fff; border-radius: 22px; margin-bottom: .9rem; overflow: hidden; box-shadow: 0 6px 18px #0a1e4a2e; }
+.car-row { display: flex; align-items: center; width: 100%; }
+.car-row > a, .car-row.other { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: .7rem; padding: 1rem .4rem 1rem .8rem; color: inherit; text-decoration: none; }
+.car-row.other { font: inherit; text-align: left; background: none; border: 0; border-top: 1px solid #ffffff26; padding: .6rem 3.4rem .6rem .8rem; cursor: pointer; }
+.car-id { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.car-id .small { color: #cdd8ea; }
+.car-name { font-size: .95rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
+.car-plate { font-size: clamp(1.55rem, 7.4vw, 2.1rem); font-weight: 700; letter-spacing: .05em; white-space: nowrap; line-height: 1.2; }
+.car-plate span { margin-left: .28em; }
+.other .car-plate { font-size: 1.3rem; }
+.car-more { flex: none; width: 48px; height: 64px; display: grid; place-items: center; background: none; border: 0; color: #9dbbff; cursor: pointer; }
+.car-more[aria-expanded='true'] svg { transform: rotate(180deg); }
+.car-card :focus-visible { outline-color: #fff; outline-offset: -3px; }
+.car-facts { display: block; color: inherit; font-weight: 400; text-decoration: none; }
+.car-facts .pair > span, .stat { display: flex; flex-direction: column; align-items: flex-start; }
 .stat { margin: 0; color: inherit; text-decoration: none; font-weight: 400; }
 .big-name { display: block; font-size: 1.15rem; line-height: 1.3; }
 .card.row { padding: .9rem 1rem; border: 1px solid #f0c987; }
@@ -466,3 +481,19 @@ a.ident:hover { background: var(--soft); }
   .cols-chat { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; }
 }
 @media (max-width: 560px) { .parts-edit .part { grid-template-columns: 64px 1fr 44px; } }
+
+/* ---------- brands a company serves ---------- */
+.brand-logo { flex: none; width: 34px; height: 34px; object-fit: contain; display: inline-grid; place-items: center; }
+span.brand-logo { border-radius: 50%; background: var(--soft); color: var(--ink); font-size: .68rem; font-weight: 800; letter-spacing: -.01em; }
+.brand-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: .5rem; margin-bottom: .9rem; }
+.brand-board > * { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; min-height: 84px; padding: .5rem .25rem; font: inherit; font-size: .78rem; font-weight: 600; line-height: 1.15; text-align: center; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; }
+.brand-board > button { cursor: pointer; }
+.brand-board > .on { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); background: var(--blue2); }
+.brand-board i { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; }
+.brand-line { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .4rem; }
+.brand-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 600; border: 1px solid var(--line); border-radius: 999px; padding: .15rem .6rem .15rem .4rem; background: var(--bg); }
+.brand-chip .brand-logo { width: 20px; height: 20px; font-size: .5rem; }
+.brand-other { align-items: end; }
+.brand-other .combo { flex: 1; }
+.brand-other .btn { margin-bottom: .9rem; }
+.car-card .car-img img { aspect-ratio: 400 / 265; }

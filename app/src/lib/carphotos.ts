@@ -16,11 +16,23 @@ export function brandKey(b: string) {
   if (/^(mercedes)/.test(n)) return 'mercedes'
   return n
 }
-const starts = (model: string, start: string) => { const m = norm(model), s = norm(start); return m === s || m.startsWith(`${s} `) }
+/** FIPE shortens the shape of the car: "ONIX SED.", "ONIX SD.", "CORSA HAT.", "CRUZE HB", "PALIO WEEK.", "PALIO W.ADV.". */
+const modelKey = (s: string) => norm(s).replace(/\b(sed|sd)\b/g, 'sedan').replace(/\b(hat|hb|hatchback|sportback|sport6)\b/g, 'hatch').replace(/\bweek\b|\bw(?= adv)/g, 'weekend').replace(/\bp up\b/g, 'pick up')
+const starts = (model: string, start: string) => { const m = modelKey(model), s = modelKey(start); return m === s || m.startsWith(`${s} `) }
+/** The shape the name itself tells, so that the sedan does not get the picture of the hatch. */
+function namedShape(model: string) {
+  const m = modelKey(model)
+  if (/\bsedan\b/.test(m)) return 'seda'
+  if (/\bhatch\b/.test(m)) return 'hatch'
+  if (/\bpick up\b/.test(m)) return 'picape'
+  if (/\b(sw|wagon|weekend|variant|fielder|grand tour)\b/.test(m)) return 'perua'
+  if (/\b(cabrio|cabriolet|cc)\b/.test(m)) return 'conversivel'
+  return null
+}
 
 // Shape of the most common models, by the beginning of the name. Cars that are not here use the hatch.
 const SHAPES: [Body, string][] = [
-  ['seda', 'onix sedan|onix plus|hb20s|corolla|civic|city sedan|virtus|voyage|cronos|siena|grand siena|prisma|cobalt|logan|versa|sentra|cruze sedan|vectra|astra sedan|classic|corsa sedan|jetta|santana|fusion|linea|elantra|accord|camry|cerato|focus sedan|fiesta sedan|ka sedan|ka plus|yaris sedan|etios sedan|monza|omega|kadett|parati|a3 sedan|a4|320i|c 180|king|seal|passat|polo sedan|marea|tempra|megane sedan|fluence|symbol|c4 lounge|c4 pallas|408|bora'],
+  ['seda', 'onix sedan|onix plus|joy plus|hb20s|corolla|civic|city sedan|virtus|voyage|cronos|siena|grand siena|prisma|cobalt|logan|versa|sentra|cruze sedan|vectra|astra sedan|classic|corsa sedan|jetta|santana|fusion|linea|elantra|accord|camry|cerato|focus sedan|fiesta sedan|ka sedan|ka plus|yaris sedan|etios sedan|monza|omega|kadett|parati|a3 sedan|a4|320i|c 180|king|seal|passat|polo sedan|marea|tempra|megane sedan|fluence|symbol|c4 lounge|c4 pallas|408|bora'],
   ['suv', 'cr v|hr v|wr v|zr v|t cross|tcross|nivus|taos|tiguan|tera|kicks|creta|compass|renegade|commander|tracker|equinox|trailblazer|captiva|pulse|fastback|duster|kardian|captur|koleos|corolla cross|sw4|hilux sw4|rav4|yaris cross|ecosport|territory|bronco|edge|tucson|ix35|santa fe|sportage|sorento|tiggo|song|yuan|haval|h6|2008|3008|c3 aircross|aircross|basalt|outlander|asx|eclipse cross|pajero|forester|q3|q5|x1|x3|x5|gla|glb|glc|xc40|xc60|discovery|range rover|evoque|defender|cherokee|grand cherokee|wrangler|vitara|grand vitara|jimny|blazer|boreal|spin|livina|zafira|meriva|idea|doblo|stepway'],
   ['picape', 'strada|toro|saveiro|montana|s10|hilux|ranger|amarok|frontier|l200|triton|rampage|maverick|oroch|duster oroch|titano|ram|f 250|f 150|d20|d 20|courier|pampa|hoggar|silverado|gladiator|fiorino pick up|ranger cabine|poer|shark'],
   ['van', 'kombi|fiorino|ducato|sprinter|master|transit|kangoo|partner|berlingo|expert|jumpy|boxer|jumper|scudo|daily|topic|besta|h100|hr|bongo|kg|towner|express|trafic|vito|uno furgao|doblo cargo'],
@@ -32,9 +44,17 @@ export function guessBody(c: CarLike): Body {
   if (c.vehicle_type === 'caminhao') return 'caminhao'
   let best: Body = 'hatch', size = 0
   for (const [body, names] of SHAPES) for (const n of names.split('|')) if (n.length > size && starts(c.model, n)) { best = body; size = n.length }
-  if (/\bsedan\b/.test(norm(c.model))) return 'seda'
-  if (/\b(hatch|sportback)\b/.test(norm(c.model))) return 'hatch'
-  return best
+  const named = namedShape(c.model)
+  return named === 'seda' || named === 'hatch' ? named : best
+}
+
+/** "HB20S Vision 1.0 Flex 12V" is the "HB20S" on the card; the version stays on the car's page. */
+export function shortModel(c: CarLike) {
+  const words = c.model.trim().split(/\s+/)
+  let size = 1
+  for (let i = 2; i <= Math.min(4, words.length); i++) if (SHAPES.some(([, names]) => names.split('|').some((n) => modelKey(n) === modelKey(words.slice(0, i).join(' '))))) size = i
+  if (c.vehicle_type === 'moto' && /^\d{2,4}[a-z]*$/i.test(words[1] ?? '')) size = 2
+  return words.slice(0, size).join(' ').replace(/\b(sed|sd)\b\.?/i, 'Sedan').replace(/^onix sedan$/i, 'Onix Plus').replace(/[.,/]+$/, '')
 }
 
 const COLORS: [RegExp, string][] = [
@@ -59,16 +79,22 @@ export function carPhotos(fresh = false) {
 }
 export const photoUrl = (path: string) => (path.startsWith('/') ? path : supabase.storage.from('car-photos').getPublicUrl(path).data.publicUrl)
 
-/** The longest model name wins ("Corolla Cross" before "Corolla"); a row with the right years beats one without years. */
+/**
+ * The longest model name wins ("Corolla Cross" before "Corolla"); a row with the right years beats one without years.
+ * A row that only tells the shape of a longer name ("Yaris Cross") stops the photo of the shorter one ("Yaris").
+ */
 export function findPhoto(list: CarPhoto[], c: CarLike, has: 'path' | 'body') {
-  const brand = brandKey(c.brand)
-  let best: CarPhoto | null = null, score = 0
+  const brand = brandKey(c.brand), named = namedShape(c.model)
+  let best: CarPhoto | null = null, score = 0, shapeOnly = 0
   for (const p of list) {
-    if (!p[has] || brandKey(p.brand) !== brand || !starts(c.model, p.model)) continue
+    if (brandKey(p.brand) !== brand || !starts(c.model, p.model)) continue
     if ((p.vehicle_type === 'moto') !== (c.vehicle_type === 'moto')) continue
     if (c.model_year && ((p.year_from && c.model_year < p.year_from) || (p.year_to && c.model_year > p.year_to))) continue
-    const s = norm(p.model).length * 4 + (p.id.startsWith('app-') ? 0 : 2) + (c.model_year && (p.year_from || p.year_to) ? 1 : 0)
+    const size = modelKey(p.model).length
+    if (!p[has]) { shapeOnly = Math.max(shapeOnly, size); continue }
+    if (named && p.body && named !== (namedShape(p.model) ?? p.body)) continue
+    const s = size * 4 + (p.id.startsWith('app-') ? 0 : 2) + (c.model_year && (p.year_from || p.year_to) ? 1 : 0)
     if (s > score) { best = p; score = s }
   }
-  return best
+  return best && has === 'path' && shapeOnly > modelKey(best.model).length ? null : best
 }

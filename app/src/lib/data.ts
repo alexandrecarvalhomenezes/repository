@@ -1,8 +1,8 @@
-import type { Hours } from './supabase'
+import type { Hours, VehicleType } from './supabase'
 
 export type PublicShop = {
   id: string; trade_name: string; street: string; number: string; district: string; city: string; state: string
-  lat: number | null; lng: number | null; specialties: string[]; brands: string[]; hours: Hours; opening_hours: string | null; about: string | null
+  lat: number | null; lng: number | null; specialties: string[]; brands: string[]; vehicle_types: VehicleType[]; hours: Hours; opening_hours: string | null; about: string | null
   photos: string[]; founder: boolean; n: number; stars: number | null; attendance: number | null; service: number | null; agility: number | null; punctuality: number | null; score: number
 }
 export type Review = { service_id: string; author: string; rated_at: string; stars: number; comment: string | null; shop_reply: string | null; after_two_days: number | null }

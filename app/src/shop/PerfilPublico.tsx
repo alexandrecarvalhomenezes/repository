@@ -2,6 +2,7 @@ import { Crosshair, Eye, ImagePlus, X } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth'
+import { ServingPicker, servingErrors, servingRow, type Serving } from '../Brands'
 import { askPosition, type Point } from '../lib/geo'
 import { rows, supabase, type Hours } from '../lib/supabase'
 import { photoUrl } from '../owner/Oficinas'
@@ -19,28 +20,25 @@ export default function PerfilPublico() {
   const { refreshShop } = useAuth()
   const [about, setAbout] = useState(shop.about ?? '')
   const [spec, setSpec] = useState(shop.specialties)
-  const [brands, setBrands] = useState(shop.brands)
-  const [brand, setBrand] = useState('')
+  const [serving, setServing] = useState<Serving>({ vehicle_types: shop.vehicle_types, brands: shop.brands, allBrands: !shop.brands.length })
+  const [errors, setErrors] = useState<ReturnType<typeof servingErrors>>({})
   const [hours, setHours] = useState<Hours>(shop.hours)
   const [slot, setSlot] = useState(String(shop.slot_minutes))
   const [point, setPoint] = useState<Point | null>(shop.lat != null && shop.lng != null ? { lat: shop.lat, lng: shop.lng } : null)
   const [error, setError] = useState('')
-  const known = useLoad(async () => [...new Set((await rows<{ name: string }[]>(supabase.from('vehicle_brands').select('name').order('name'))).map((b) => b.name))], [])
 
   const setDay = (d: string, v: [string, string][]) => setHours((h) => { const n = { ...h }; if (v.length) n[d] = v; else delete n[d]; return n })
-  function addBrand() {
-    const b = brand.trim()
-    if (b && !brands.some((x) => x.toLowerCase() === b.toLowerCase())) setBrands([...brands, b])
-    setBrand('')
-  }
   async function save() {
     if (!spec.length) return setError('Escolha pelo menos um serviço.')
+    const wrong = servingErrors(serving)
+    setErrors(wrong)
+    if (wrong.vehicle_types || wrong.brands) return setError(wrong.vehicle_types ?? wrong.brands!)
     for (const [d, name] of DAYS) {
       const r = hours[d] ?? []
       if (r.some(([a, b]) => !a || !b || a >= b) || (r[1] && r[1][0] < r[0][1])) return setError(`Confira os horários de ${name.toLowerCase()}.`)
     }
     setError('')
-    await rows(supabase.from('shops').update({ about: about.trim() || null, specialties: spec, brands, hours, slot_minutes: Number(slot), lat: point?.lat ?? null, lng: point?.lng ?? null }).eq('id', shop.id))
+    await rows(supabase.from('shops').update({ about: about.trim() || null, specialties: spec, ...servingRow(serving), hours, slot_minutes: Number(slot), lat: point?.lat ?? null, lng: point?.lng ?? null }).eq('id', shop.id))
     await refreshShop()
     toast('Perfil salvo.')
   }
@@ -82,11 +80,7 @@ export default function PerfilPublico() {
       <section className="card">
         <h2>Serviços oferecidos</h2>
         <div className="tags">{SPECIALTIES.map((s) => <button key={s} className={spec.includes(s) ? 'tag on' : 'tag'} aria-pressed={spec.includes(s)} onClick={() => setSpec((x) => (x.includes(s) ? x.filter((y) => y !== s) : [...x, s]))}>{s}</button>)}</div>
-        <h2>Marcas atendidas</h2>
-        <p className="mut small">{brands.length ? 'O dono de um carro de outra marca não vê a empresa na busca principal.' : 'Sem marcas na lista, a empresa aparece para todos os carros.'}</p>
-        <div className="tags">{brands.map((b) => <button key={b} className="tag on" aria-label={`Remover ${b}`} onClick={() => setBrands(brands.filter((x) => x !== b))}>{b}<X size={16} /></button>)}</div>
-        <form className="inline-form" onSubmit={(e) => { e.preventDefault(); addBrand() }}><input list="brands" aria-label="Marca" placeholder="Ex.: Honda" value={brand} onChange={(e) => setBrand(e.target.value)} /><button className="btn ghost sm" disabled={!brand.trim()}>Adicionar</button></form>
-        <datalist id="brands">{known.data?.map((b) => <option key={b} value={b} />)}</datalist>
+        <ServingPicker value={serving} errors={errors} onChange={(v) => { setServing((p) => ({ ...p, ...v })); setErrors({}) }} />
       </section>
       {error && <Alert>{error}</Alert>}
       <div className="foot"><Action className="btn primary block" onRun={save}>Salvar perfil</Action>{shop.status === 'aprovada' && <Link className="btn ghost block" to={`/oficina/${shop.id}`}><Eye size={20} />Ver como o cliente vê</Link>}</div>

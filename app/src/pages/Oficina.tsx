@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { UFS, digits, lookupCep, maskCep, maskCnpj, maskPhone, validCnpj, validPhone } from '../lib/br'
 import { supabase, type Shop } from '../lib/supabase'
+import { ServingPicker, servingErrors, servingRow, type Serving } from '../Brands'
 import { Alert, Field, toast } from '../ui'
 import Shell from './Shell'
 
@@ -20,7 +21,7 @@ export default function Oficina() {
   )
 }
 
-type Form = Pick<Shop, 'legal_name' | 'trade_name' | 'cnpj' | 'phone' | 'email' | 'cep' | 'street' | 'number' | 'district' | 'city' | 'state' | 'specialties'> & { state_registration: string }
+type Form = Pick<Shop, 'legal_name' | 'trade_name' | 'cnpj' | 'phone' | 'email' | 'cep' | 'street' | 'number' | 'district' | 'city' | 'state' | 'specialties'> & Serving & { state_registration: string }
 
 function ShopForm({ shop, onSaved }: { shop: Shop | null; onSaved: () => Promise<void> }) {
   const { session, profile } = useAuth()
@@ -38,6 +39,9 @@ function ShopForm({ shop, onSaved }: { shop: Shop | null; onSaved: () => Promise
     city: shop?.city ?? '',
     state: shop?.state ?? '',
     specialties: shop?.specialties ?? [],
+    vehicle_types: shop?.vehicle_types ?? [],
+    brands: shop?.brands ?? [],
+    allBrands: shop ? !shop.brands.length : null,
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
@@ -77,6 +81,7 @@ function ShopForm({ shop, onSaved }: { shop: Shop | null; onSaved: () => Promise
     if (!f.city.trim()) e.city = 'Informe a cidade.'
     if (!UFS.includes(f.state)) e.state = 'Escolha o estado.'
     if (f.specialties.length === 0) e.specialties = 'Escolha pelo menos uma especialidade.'
+    Object.assign(e, servingErrors(f))
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -103,6 +108,7 @@ function ShopForm({ shop, onSaved }: { shop: Shop | null; onSaved: () => Promise
       city: f.city.trim(),
       state: f.state,
       specialties: f.specialties,
+      ...servingRow(f),
     }
     const { error } = shop
       ? await supabase.from('shops').update(row).eq('id', shop.id)
@@ -173,6 +179,7 @@ function ShopForm({ shop, onSaved }: { shop: Shop | null; onSaved: () => Promise
         ))}
       </div>
       {errors.specialties && <span className="err">{errors.specialties}</span>}
+      <ServingPicker value={f} errors={errors} onChange={(v) => { setF((p) => ({ ...p, ...v })); setErrors((e) => ({ ...e, vehicle_types: '', brands: '' })) }} />
 
       <div className="actions">
         <button className="btn primary block" disabled={busy}>{busy ? 'Salvando…' : shop ? 'Salvar alterações' : 'Enviar para análise'}</button>

@@ -60,6 +60,7 @@ Um histórico de manutenção do carro que pertence ao dono, é lançado pela of
    - No banco, um gatilho (`odometer_guard`) rejeita leituras menores; a regra não depende só da tela.
 10. **Ranking de oficinas:** a média bayesiana da nota de entrega e da nota de 2 dias depois (oficinas com poucas avaliações puxam para 4,2), mais um bônus pela porcentagem de notas fiscais verificadas e por responder às avaliações. As melhores aparecem no topo da busca.
 11. **Cadastro da oficina:** razão social, nome fantasia, CNPJ, inscrição estadual (opcional), telefone ou WhatsApp, e-mail, endereço completo, especialidades, no mínimo 3 fotos (fachada e espaço) e um vídeo de até 60 s. Os links do Google Maps e do Waze são gerados a partir do endereço. O perfil só aparece nas buscas depois que a equipe confere o CNPJ.
+    - **Marcas e tipos de veículo que atende (obrigatório):** carros, motos, caminhões, vans, ônibus ou outros, e "Todas as marcas" ou só as marcas escolhidas em um quadro com logos. A busca do dono mostra só as empresas que atendem a marca e o tipo do veículo dele; um botão mostra as outras. As marcas aparecem com a logo na lista e no perfil. As logos pertencem às marcas e não indicam concessionária nem serviço autorizado; o perfil avisa isso.
 
 12. **Mensagens, agendamento, agenda e CRM:**
    - **Mensagens:** chat interno entre o dono e a empresa, como um WhatsApp dentro do app. Uma conversa por dono e empresa. O dono abre a conversa pelo perfil da empresa (botão "Mensagem"). O telefone de ninguém aparece; o dono só compartilha se quiser. O perfil mostra "Costuma responder em…", calculado pelo tempo médio de resposta, e isso entra no ranking como bônus.
@@ -116,7 +117,7 @@ A equipe entra pelo mesmo app, com uma conta separada (sem carro e sem empresa).
 
 ## Imagem do carro
 
-Os modelos mais comuns têm foto por modelo e geração, sempre com licença livre ou autorização e com o nome do autor. Os outros mostram um desenho pelo formato e pela cor. A equipe troca as fotos em Mais, Imagens dos modelos.
+Os modelos mais comuns têm foto por modelo e geração, sempre com licença livre ou autorização e com o nome do autor. Os outros mostram um desenho pelo formato e pela cor. A equipe troca as fotos em Mais, Imagens dos modelos. As placas dos carros fotografados são apagadas. O cartão do veículo traz a foto à esquerda e, à direita, o modelo e a placa; a seta abre os outros veículos.
 
 ## De onde vêm os dados
 

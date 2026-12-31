@@ -42,6 +42,7 @@ export type Shop = {
   specialties: string[]
   opening_hours: string | null
   brands: string[]
+  vehicle_types: VehicleType[]
   hours: Hours
   slot_minutes: number
   about: string | null

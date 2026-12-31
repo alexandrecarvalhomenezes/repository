@@ -2,6 +2,9 @@ import { ExternalLink, PencilLine, X } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { fmtDate, maskCep, maskCnpj, maskPhone, UFS, validCnpj } from '../lib/br'
 import { whatsUrl } from '../lib/services'
+import { typesText } from '../Brands'
+import { BRANDS } from '../lib/brands'
+import { VEHICLE_TYPES } from '../VehiclePicker'
 import { rpc, supabase, type Plan } from '../lib/supabase'
 import { photoUrl } from '../owner/Oficinas'
 import { SPECIALTIES } from '../pages/Oficina'
@@ -35,7 +38,7 @@ export default function Empresa() {
 
             {s.status === 'em_analise' && s.account && (
               <Block title="Decidir: cadastro da empresa" className="decide">
-                <Kv rows={[['CNPJ', cnpj], ['Razão social', s.legal_name], ['Endereço', `${s.street}, ${s.number}, ${s.district}, ${s.city} ${s.state}, ${maskCep(s.cep)}`], ['Especialidades', s.specialties.join(', ')]]} />
+                <Kv rows={[['CNPJ', cnpj], ['Razão social', s.legal_name], ['Endereço', `${s.street}, ${s.number}, ${s.district}, ${s.city} ${s.state}, ${maskCep(s.cep)}`], ['Especialidades', s.specialties.join(', ')], ['Veículos', typesText(s.vehicle_types)], ['Marcas', s.brands.join(', ') || 'Todas as marcas']]} />
                 {!validCnpj(s.cnpj) && <Alert title="CNPJ inválido">Os números não formam um CNPJ válido.</Alert>}
                 {s.review_note && <Alert kind="wait" title="Correção já pedida">{s.review_note}</Alert>}
                 <p><a href="https://solucoes.receita.fazenda.gov.br/servicos/cnpjreva/cnpjreva_solicitacao.asp" target="_blank" rel="noreferrer">Consultar o CNPJ na Receita <ExternalLink size={15} /></a></p>
@@ -57,10 +60,10 @@ export default function Empresa() {
                 title: 'Corrigir dados da empresa', target, ok: 'Salvar correção', presets: ['Conforme o cartão do CNPJ.', 'Pedido da empresa no atendimento.'],
                 fields: [{ k: 'trade_name', label: 'Nome fantasia', value: s.trade_name }, { k: 'legal_name', label: 'Razão social', value: s.legal_name }, { k: 'cnpj', label: 'CNPJ', value: s.cnpj, mask: maskCnpj, clean: digits }, { k: 'state_registration', label: 'Inscrição estadual', value: s.state_registration }, { k: 'phone', label: 'Telefone', value: s.phone, mask: maskPhone, clean: digits }, { k: 'email', label: 'E-mail', value: s.email },
                   { k: 'cep', label: 'CEP', value: s.cep, mask: maskCep, clean: digits }, { k: 'street', label: 'Rua', value: s.street }, { k: 'number', label: 'Número', value: s.number }, { k: 'district', label: 'Bairro', value: s.district }, { k: 'city', label: 'Cidade', value: s.city }, { k: 'state', label: 'UF', type: 'select', value: s.state, options: UFS.map((u) => [u, u]) },
-                  { k: 'lat', label: 'Latitude no mapa', type: 'number', value: s.lat }, { k: 'lng', label: 'Longitude no mapa', type: 'number', value: s.lng }, { k: 'specialties', label: 'Especialidades', type: 'tags', value: s.specialties, options: SPECIALTIES.map((x) => [x, x]) }, { k: 'about', label: 'Sobre a empresa', type: 'textarea', value: s.about, max: 1000 }],
+                  { k: 'lat', label: 'Latitude no mapa', type: 'number', value: s.lat }, { k: 'lng', label: 'Longitude no mapa', type: 'number', value: s.lng }, { k: 'specialties', label: 'Especialidades', type: 'tags', value: s.specialties, options: SPECIALTIES.map((x) => [x, x]) }, { k: 'vehicle_types', label: 'Veículos que atende', type: 'tags', value: s.vehicle_types, options: VEHICLE_TYPES.map((t) => [t.id, t.label]) }, { k: 'brands', label: 'Marcas que atende (nenhuma marcada = todas)', type: 'tags', value: s.brands, options: [...new Set([...BRANDS.map((b) => b.name), ...s.brands])].map((b) => [b, b]) }, { k: 'about', label: 'Sobre a empresa', type: 'textarea', value: s.about, max: 1000 }],
                 run: async (_, r, d) => { if (d.cnpj && !validCnpj(String(d.cnpj))) throw new Error('Confira o CNPJ.'); await act('staff_edit_shop', { p_id: id, p_changes: d, p_reason: r }) },
               })}><PencilLine size={18} />Corrigir</button>}>
-                <Kv rows={[['Telefone', s.phone && maskPhone(s.phone)], ['E-mail', s.email], ['Endereço', s.street && `${s.street}, ${s.number}, ${s.district}, ${s.city} ${s.state}, ${maskCep(s.cep)}`], ['Ponto no mapa', s.lat != null ? <a href={`https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lng}#map=18/${s.lat}/${s.lng}`} target="_blank" rel="noreferrer">Ver no mapa</a> : 'Não marcado'], ['Inscrição estadual', s.state_registration], ['Especialidades', s.specialties.join(', ')], ['Marcas', s.brands.join(', ')], ['Sobre', s.about], ['Carros com acesso', String(s.cars)], ['Cadastro', stamp(s.created_at)]]} />
+                <Kv rows={[['Telefone', s.phone && maskPhone(s.phone)], ['E-mail', s.email], ['Endereço', s.street && `${s.street}, ${s.number}, ${s.district}, ${s.city} ${s.state}, ${maskCep(s.cep)}`], ['Ponto no mapa', s.lat != null ? <a href={`https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lng}#map=18/${s.lat}/${s.lng}`} target="_blank" rel="noreferrer">Ver no mapa</a> : 'Não marcado'], ['Inscrição estadual', s.state_registration], ['Especialidades', s.specialties.join(', ')], ['Veículos', typesText(s.vehicle_types)], ['Marcas', s.brands.join(', ') || 'Todas as marcas'], ['Sobre', s.about], ['Carros com acesso', String(s.cars)], ['Cadastro', stamp(s.created_at)]]} />
               </Block>
               {s.account && (
                 <Block title="Situação e plano">
