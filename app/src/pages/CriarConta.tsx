@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { maskPhone, validPhone } from '../lib/br'
 import { authMessage, supabase } from '../lib/supabase'
 import { Alert, AuthShell, Field } from '../ui'
+import Google from './Google'
 
 type Kind = 'owner' | 'shop'
 
@@ -22,8 +23,8 @@ export default function CriarConta() {
   function validate() {
     const e: Record<string, string> = {}
     if (name.trim().length < 3) e.name = kind === 'shop' ? 'Informe o nome do responsável.' : 'Informe seu nome.'
-    if (!validPhone(phone)) e.phone = 'Informe o telefone com DDD.'
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = 'Email inválido.'
+    if (kind === 'shop' && !validPhone(phone)) e.phone = 'Informe o telefone com DDD.'
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = 'E-mail inválido.'
     if (password.length < 8) e.password = 'Use pelo menos 8 caracteres.'
     if (!accept) e.accept = 'Para criar a conta, aceite os termos.'
     setErrors(e)
@@ -40,7 +41,7 @@ export default function CriarConta() {
       password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { kind, full_name: name.trim(), phone: phone.replace(/\D/g, '') },
+        data: { kind, full_name: name.trim(), ...(kind === 'shop' && { phone: phone.replace(/\D/g, '') }) },
       },
     })
     setBusy(false)
@@ -50,9 +51,9 @@ export default function CriarConta() {
 
   if (sentTo) {
     return (
-      <AuthShell title="Confirme seu email" footer={<Link to="/entrar">Voltar para entrar</Link>}>
+      <AuthShell title="Confirme seu e-mail" footer={<Link to="/entrar">Voltar para entrar</Link>}>
         <p>Enviamos um link de confirmação para <b>{sentTo}</b>.</p>
-        <p className="mut">Abra o email e toque no link para ativar a conta. Se não encontrar, olhe a pasta de spam ou promoções.</p>
+        <p className="mut">Abra o e-mail e toque no link para ativar a conta. Se não encontrar, olhe a pasta de spam ou promoções.</p>
       </AuthShell>
     )
   }
@@ -72,10 +73,10 @@ export default function CriarConta() {
         <Field label={kind === 'shop' ? 'Nome do responsável' : 'Seu nome'} error={errors.name}>
           <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <Field label="Celular com DDD" hint="Usamos para avisos importantes. Nada de spam." error={errors.phone}>
+        {kind === 'shop' && <Field label="Celular com DDD" hint="Usamos para avisos importantes. Nada de spam." error={errors.phone}>
           <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(11) 91234-5678" />
-        </Field>
-        <Field label="Email" error={errors.email}>
+        </Field>}
+        <Field label="E-mail" error={errors.email}>
           <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label="Senha" hint="Pelo menos 8 caracteres." error={errors.password}>
@@ -87,7 +88,8 @@ export default function CriarConta() {
         </label>
         {errors.accept && <span className="err">{errors.accept}</span>}
         <button className="btn primary block" disabled={busy}>{busy ? 'Criando conta…' : 'Criar conta'}</button>
-        {kind === 'shop' && <p className="mut small">Depois de confirmar o email, você cadastra os dados da empresa. O perfil aparece nas buscas quando a equipe confere o CNPJ.</p>}
+        {kind === 'owner' && <Google />}
+        {kind === 'shop' && <p className="mut small">Depois de confirmar o e-mail, você cadastra os dados da empresa. O perfil aparece nas buscas quando a equipe confere o CNPJ.</p>}
       </form>
     </AuthShell>
   )

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth'
 import { daysBetween, fmtDate, fmtMonth, monthISO, todayISO } from '../lib/br'
 import { COVERAGE_KIND, supabase, uploadPrivate, type Coverage, type CoverageKind, type Vehicle } from '../lib/supabase'
-import { Alert, Field } from '../ui'
+import { ShieldCheck, Users } from 'lucide-react'
+import { Alert, Field, ask } from '../ui'
 
 const BUCKET = 'coverage-docs'
 const ACCEPT = 'application/pdf,image/jpeg,image/png,image/webp,image/heic'
@@ -134,7 +135,7 @@ function CoverageItem({ c, car, today, onChanged }: { c: Coverage; car: Vehicle;
   }
 
   async function cancel() {
-    if (!confirm('Remover esta cobertura do carro?')) return
+    if (!(await ask({ title: 'Remover esta cobertura?', text: 'O selo sai do carro e do relatório de venda.', ok: 'Remover cobertura', danger: true }))) return
     const { error } = await supabase.from('vehicle_coverages').update({ status: 'cancelada' }).eq('id', c.id)
     onChanged(error ? { kind: 'bad', text: 'Não foi possível remover.' } : { kind: 'ok', text: 'Cobertura removida.' })
   }
@@ -144,7 +145,7 @@ function CoverageItem({ c, car, today, onChanged }: { c: Coverage; car: Vehicle;
   return (
     <div className={`seal ${seal.tone}`}>
       <div className="seal-head">
-        <span className="seal-badge" aria-hidden="true">{c.kind === 'seguro' ? '🛡️' : '🤝'}</span>
+        <span className="ico" aria-hidden="true">{c.kind === 'seguro' ? <ShieldCheck size={20} /> : <Users size={20} />}</span>
         <div>
           <b>{seal.title}</b>
           <p className="small">{seal.text}</p>

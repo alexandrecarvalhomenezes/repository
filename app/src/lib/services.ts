@@ -31,16 +31,21 @@ export const INVOICE_STATUS: Record<InvoiceStatus, string> = {
 
 export type ContestReason = 'nao_feito' | 'valor_diferente' | 'incompleto' | 'km_errado'
 export const CONTEST: Record<ContestReason, string> = {
-  nao_feito: 'O serviço não foi feito',
-  valor_diferente: 'Paguei um valor diferente',
-  incompleto: 'O serviço ficou incompleto',
-  km_errado: 'A quilometragem está errada',
+  nao_feito: 'Serviço não realizado',
+  valor_diferente: 'Valor diferente do combinado',
+  incompleto: 'Serviço incompleto',
+  km_errado: 'Quilometragem incorreta',
 }
 
+// What owner_services() returns. Without "mine" the values and the invoice stay out: they belong to who paid.
 export type Service = {
   id: string
   plate: string
-  owner_id: string | null
+  brand: string
+  model: string
+  shop_id: string | null
+  shop_name: string | null
+  mine: boolean
   category: Category
   service_date: string
   odometer_km: number | null
@@ -48,21 +53,35 @@ export type Service = {
   odometer_photo_path: string | null
   problem: string
   work_done: string
-  labor_hours: number
-  labor_value: number
-  parts_value: number
-  detailing_value: number
   status: ServiceStatus
   invoice_status: InvoiceStatus
-  invoice_path: string | null
   declared: boolean
   declared_shop_name: string | null
-  contest_reason: ContestReason | null
-  shops: { trade_name: string } | null
-  service_detailing: { detailing_services: { emoji: string; name: string } }[]
-  service_parts: { id: string; name: string; quantity: number; unit_value: number }[]
+  confirmed_at: string | null
+  mechanic: string | null
+  detailing: string[]
+  parts: { id: string; name: string; quantity: number; unit_value: number | null }[]
+  labor_value?: number
+  parts_value?: number
+  detailing_value?: number
+  invoice_path?: string | null
+  contest_reason?: ContestReason | null
+  contest_paid?: number | null
+  contest_note?: string | null
+  rating?: Rating | null
 }
-export const SERVICE_SELECT = '*, shops(trade_name), service_parts(id, name, quantity, unit_value), service_detailing(detailing_services(emoji, name))'
+export type Rating = { attendance: number; service: number; proactivity: number; punctuality: number; after_two_days: number | null; comment: string | null; shop_reply: string | null }
+export const serviceTotal = (s: Service) => Number(s.labor_value ?? 0) + Number(s.parts_value ?? 0) + Number(s.detailing_value ?? 0)
+/** Short title from the first sentence of what was done. */
+export const serviceTitle = (s: { work_done: string }) => {
+  const t = s.work_done.split(/[\n.;]/)[0].trim() || s.work_done
+  return t.length > 60 ? `${t.slice(0, 57)}…` : t
+}
+export type ServiceGroup = 'todos' | 'revisoes' | 'trocas' | 'outros'
+export function serviceGroup(s: { work_done: string; problem: string }): Exclude<ServiceGroup, 'todos'> {
+  const t = `${s.work_done} ${s.problem}`.toLowerCase()
+  return /revis/.test(t) ? 'revisoes' : /troca|substitu|óleo|oleo/.test(t) ? 'trocas' : 'outros'
+}
 
 export const brl = (n: number) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 export const fmtKm = (n: number) => `${n.toLocaleString('pt-BR')} km`

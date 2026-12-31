@@ -55,13 +55,28 @@ export const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN 
 // Plates: old format ABC1234 or Mercosul ABC1D23. Stored uppercase without dash.
 export const normalizePlate = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7)
 export const validPlate = (v: string) => /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(normalizePlate(v))
-export const showPlate = (p: string) => (/^[A-Z]{3}[0-9]{4}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : p)
+// The brand manual writes every plate without a dash: ABC1D34.
+export const showPlate = (p: string) => p
 
-// "2026-12-09" -> "09/12/2026" (dates without time zone shift)
+const SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+// "2025-05-15" -> "15 mai. 2025" (dates without time zone shift)
 export function fmtDate(d: string | null | undefined) {
   if (!d) return ''
   const [y, m, day] = d.slice(0, 10).split('-')
-  return `${day}/${m}/${y}`
+  return `${Number(day)} ${SHORT[Number(m) - 1]}. ${y}`
+}
+const DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+export const weekday = (d: Date) => DAYS[d.getDay()]
+export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const addDays = (iso: string, n: number) => { const [y, m, d] = iso.split('-').map(Number); return isoDay(new Date(y, m - 1, d + n)) }
+export const fmtTime = (t: string) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+// "Ter, 20 mai. 2025 · 09:30"
+export const fmtWhen = (t: string) => { const d = new Date(t); return `${weekday(d)}, ${fmtDate(isoDay(d))} · ${fmtTime(t)}` }
+// "Hoje", "Ontem" or the date
+export function fmtDay(t: string) {
+  const day = isoDay(new Date(t))
+  const today = todayISO()
+  return day === today ? 'Hoje' : day === addDays(today, -1) ? 'Ontem' : day === addDays(today, 1) ? 'Amanhã' : fmtDate(day)
 }
 
 export const todayISO = () => {

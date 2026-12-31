@@ -3,14 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/icon-192.png" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-apple-180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b3fd1" />
     <meta name="description" content="O histórico de manutenção do seu carro, lançado pela oficina e confirmado por você." />
     <title>O Meu Mecânico</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <style>
+        .splash { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; background: #0b3fd1; color: #fff; font-family: 'Figtree Variable', system-ui, sans-serif; text-align: center; }
+        .splash img { width: 150px; margin-bottom: 10px; }
+        .splash b { font-size: 26px; font-weight: 800; }
+        .splash svg { position: absolute; right: 0; bottom: 0; width: 70%; max-width: 420px; }
+      </style>
+      <div class="splash">
+        <img src="/logo.svg" alt="" /><b>O Meu Mecânico</b><i>Cada placa, uma história.</i>
+        <svg viewBox="0 0 243 167" aria-hidden="true"><path d="M243 0C172 82 97 135 0 167H243Z" fill="#ff5a1f" /></svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

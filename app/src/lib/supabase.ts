@@ -17,7 +17,12 @@ export type Profile = {
   phone: string | null
   whatsapp: string | null
   whatsapp_opt_in: boolean
+  notify_prefs: Record<string, boolean>
 }
+
+export type Plan = 'gratis' | 'pro' | 'plus'
+// Opening hours by weekday, 0 = Sunday: { "1": [["08:00", "12:00"], ["13:30", "18:00"]] }
+export type Hours = Record<string, [string, string][]>
 
 export type Shop = {
   id: string
@@ -36,18 +41,34 @@ export type Shop = {
   state: string
   specialties: string[]
   opening_hours: string | null
+  brands: string[]
+  hours: Hours
+  slot_minutes: number
+  about: string | null
+  lat: number | null
+  lng: number | null
+  plan: Plan
+  founder: boolean
   status: 'em_analise' | 'aprovada' | 'suspensa'
+}
+
+/** Sign-in methods switched on in the Supabase project; the Google button only appears when it works. */
+let methods: Promise<boolean> | null = null
+export const hasGoogle = () => (methods ??= fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } }).then((r) => r.json()).then((s) => !!s?.external?.google).catch(() => { methods = null; return false }))
+export async function signInWithGoogle() {
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } })
+  if (error) throw new Error('Não foi possível abrir o Google. Tente de novo ou use o e-mail.')
 }
 
 // Supabase Auth answers in English; show the common cases in Portuguese.
 export function authMessage(message: string): string {
   const m = message.toLowerCase()
-  if (m.includes('invalid login credentials')) return 'Email ou senha incorretos.'
-  if (m.includes('email not confirmed')) return 'Confirme seu email antes de entrar. Procure a mensagem na sua caixa de entrada.'
-  if (m.includes('user already registered')) return 'Já existe uma conta com este email. Tente entrar ou recuperar a senha.'
+  if (m.includes('invalid login credentials')) return 'E-mail ou senha incorretos.'
+  if (m.includes('email not confirmed')) return 'Confirme seu e-mail antes de entrar. Procure a mensagem na sua caixa de entrada.'
+  if (m.includes('user already registered')) return 'Já existe uma conta com este e-mail. Tente entrar ou recuperar a senha.'
   if (m.includes('password should be at least')) return 'A senha precisa ter pelo menos 6 caracteres.'
   if (m.includes('rate limit') || m.includes('too many')) return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.'
-  if (m.includes('unable to validate email') || m.includes('invalid format')) return 'Email inválido.'
+  if (m.includes('unable to validate email') || m.includes('invalid format')) return 'E-mail inválido.'
   if (m.includes('failed to fetch') || m.includes('network')) return 'Sem conexão. Verifique a internet e tente de novo.'
   return message
 }
@@ -65,6 +86,11 @@ export type Vehicle = {
   manufacture_year: number | null
   color: string | null
   odometer_km: number | null
+  engine: string | null
+  power: string | null
+  fuel: string | null
+  transmission: string | null
+  usage: 'particular' | 'app' | 'frota'
   previous_owners_declared: number | null
 }
 
@@ -103,7 +129,7 @@ export type OwnerRow = {
 
 // Postgres errors raised by our functions are already in Portuguese.
 export function dbMessage(message: string, fallback = 'Não foi possível concluir. Tente de novo.') {
-  return /[áàâãéêíóôõúç]|^(Só|Já|Para|Informe|Explique|Entre|Est[ea]|Você|O contato|A data|Transferência)/i.test(message) ? message : fallback
+  return /[áàâãéêíóôõúç]|^(Só|Já|Para|Dê|Preencha|Escolha|Confira|Confirme|Inclua|Digite|Avalie|Mude|Informe|Explique|Entre|Est[ea]|Você|O contato|A data|Transferência)/i.test(message) ? message : fallback
 }
 
 export type CoverageKind = 'seguro' | 'protecao_veicular'
@@ -131,4 +157,21 @@ export async function uploadPrivate(bucket: string, userId: string, plate: strin
   const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type || undefined })
   if (error) throw error
   return path
+}
+
+/** Calls a database function and throws the message ready to show. */
+export async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.rpc(fn, args)
+  if (error) throw new Error(friendly(error.message))
+  return data as T
+}
+/** Same for a table query. */
+export async function rows<T>(q: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T> {
+  const { data, error } = await q
+  if (error) throw new Error(friendly(error.message))
+  return data as T
+}
+function friendly(m: string) {
+  if (/failed to fetch|network|load failed/i.test(m)) return 'Sem conexão. Verifique a internet e tente de novo.'
+  return dbMessage(m)
 }

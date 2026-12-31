@@ -15,11 +15,11 @@ export default function MeusDados() {
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (name.trim().length < 3) return setMsg({ kind: 'bad', text: 'Informe seu nome.' })
-    if (!validPhone(phone)) return setMsg({ kind: 'bad', text: 'Informe o celular com DDD.' })
+    if ((phone || optIn || profile?.kind === 'shop') && !validPhone(phone)) return setMsg({ kind: 'bad', text: 'Informe o celular com DDD.' })
     setBusy(true)
     const { error } = await supabase
       .from('profiles')
-      .update({ full_name: name.trim(), phone: digits(phone), whatsapp: optIn ? digits(phone) : null, whatsapp_opt_in: optIn })
+      .update({ full_name: name.trim(), phone: digits(phone) || null, whatsapp: optIn ? digits(phone) : null, whatsapp_opt_in: optIn })
       .eq('id', session!.user.id)
     setBusy(false)
     if (error) return setMsg({ kind: 'bad', text: 'Não foi possível salvar. Tente de novo.' })
@@ -34,17 +34,17 @@ export default function MeusDados() {
       <Field label="Nome">
         <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
-      <Field label="Celular com DDD">
+      <Field label={profile?.kind === 'shop' ? 'Celular com DDD' : 'Celular com DDD (opcional)'}>
         <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} />
       </Field>
-      <Field label="Email" hint="Para trocar o email, fale com o suporte.">
+      <Field label="E-mail" hint="Para trocar o e-mail, fale com o suporte.">
         <input value={session?.user.email ?? ''} disabled />
       </Field>
       <label className="check">
         <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} />
         <span>Quero receber lembretes e avisos pelo WhatsApp neste número.</span>
       </label>
-      <button className="btn primary" disabled={busy}>{busy ? 'Salvando…' : 'Salvar'}</button>
+      <button className="btn primary block" disabled={busy}>{busy ? 'Salvando…' : 'Salvar'}</button>
     </form>
   )
 }

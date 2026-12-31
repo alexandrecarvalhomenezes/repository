@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth'
-import { fmtDate, showPlate } from '../lib/br'
+import { fmtDate } from '../lib/br'
 import { pendingCode } from '../lib/services'
 import { REASONS, dbMessage, supabase, type TransferReason } from '../lib/supabase'
-import { Alert, AuthShell, Spinner } from '../ui'
+import { Alert, AuthShell, PlateTag, Spinner } from '../ui'
 import Shell from './Shell'
 
 type Preview = {
@@ -53,14 +53,13 @@ export default function Receber() {
       </AuthShell>
     )
   }
-  if (car === undefined) return <Shell><Spinner /></Shell>
   return (
-    <Shell>
-      <Link to="/" className="back">← Início</Link>
+    <Shell title="Receber veículo" back="/">
+      {car === undefined && !error && <Spinner />}
       {error && <Alert>{error}</Alert>}
-      {car === null ? !error && <Alert>Este link já foi usado, foi cancelado ou está incompleto. Peça outro a quem enviou.</Alert> : (
+      {!car ? car === null && !error && <Alert>Este link já foi usado, foi cancelado ou está incompleto. Peça outro a quem enviou.</Alert> : (
         <section className="card">
-          <h1>{car.brand} {car.model} <span className="plate-tag">{showPlate(car.plate)}</span></h1>
+          <h1>{car.brand} {car.model} <PlateTag>{car.plate}</PlateTag></h1>
           <p className="mut">{[car.model_year, car.color].filter(Boolean).join(' · ')}</p>
           <p>
             {car.kind === 'convite'

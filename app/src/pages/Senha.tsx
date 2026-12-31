@@ -26,9 +26,9 @@ export function EsqueciSenha() {
         <p>Se existir uma conta com <b>{email.trim()}</b>, você vai receber um link para criar uma senha nova.</p>
       ) : (
         <form onSubmit={submit} noValidate>
-          <p className="mut">Informe o email da sua conta. Enviaremos um link para criar uma senha nova.</p>
+          <p className="mut">Informe o e-mail da sua conta. Enviaremos um link para criar uma senha nova.</p>
           {error && <Alert>{error}</Alert>}
-          <Field label="Email">
+          <Field label="E-mail">
             <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <button className="btn primary block" disabled={busy || !email}>{busy ? 'Enviando…' : 'Enviar link'}</button>

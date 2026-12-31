@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert } from '../ui'
 
-// The dashboard photo is taken here, never picked from the gallery, so an old or edited image can't be sent.
-export default function Camera({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onClose: () => void }) {
+// Photos are taken here, never picked from the gallery, so an old or edited image can't be sent.
+export default function Camera({ onPhoto, onClose, label = 'Tirar foto do painel' }: { label?: string; onPhoto: (photo: Blob) => void; onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
@@ -43,7 +43,7 @@ export default function Camera({ onPhoto, onClose }: { onPhoto: (photo: Blob) =>
       )}
       <div className="actions">
         <button type="button" className="btn ghost" onClick={onClose}>Fechar</button>
-        {!error && <button type="button" className="btn primary" disabled={!ready} onClick={shoot}>Tirar foto do painel</button>}
+        {!error && <button type="button" className="btn primary" disabled={!ready} onClick={shoot}>{label}</button>}
       </div>
     </div>
   )
